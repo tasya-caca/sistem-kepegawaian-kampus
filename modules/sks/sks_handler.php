@@ -1,0 +1,60 @@
+<?php
+/**
+ * Modul Beban Mengajar Dosen (SKS) & Honor Mengajar
+ * Pengembang: Agustina Tasya Tara (24.N1.0019)
+ * Peran: Backend & Database Specialist
+ */
+
+require_once __DIR__ . '/../../config/database.php';
+
+class SksHandler {
+    private $pdo;
+
+    public function __construct($pdo) {
+        $this->pdo = $pdo;
+    }
+
+    /**
+     * Input Beban Mengajar Dosen
+     */
+    public function tambahBebanMengajar($dosenId, $semester, $thnAkademik, $kodeMk, $namaMk, $sks, $kelas, $honorPerSks = 100000.00) {
+        $stmt = $this->pdo->prepare("
+            INSERT INTO beban_mengajar_dosen 
+            (dosen_id, semester, tahun_akademik, kode_mata_kuliah, nama_mata_kuliah, jumlah_sks, kelas, honor_per_sks)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ");
+        $stmt->execute([$dosenId, $semester, $thnAkademik, $kodeMk, $namaMk, $sks, $kelas, $honorPerSks]);
+
+        return [
+            'status'  => 'success',
+            'message' => "Data beban mengajar {$namaMk} ({$sks} SKS) berhasil ditambahkan."
+        ];
+    }
+
+    /**
+     * Dapatkan Daftar Beban Mengajar dan Total Honor Dosen
+     */
+    public function getBebanMengajarDosen($dosenId, $thnAkademik = '2026/2027') {
+        $stmt = $this->pdo->prepare("
+            SELECT * FROM beban_mengajar_dosen
+            WHERE dosen_id = ? AND tahun_akademik = ?
+            ORDER BY created_at DESC
+        ");
+        $stmt->execute([$dosenId, $thnAkademik]);
+        $list = $stmt->fetchAll();
+
+        // Hitung total SKS dan total Honor
+        $totalSks = 0;
+        $totalHonor = 0;
+        foreach ($list as $item) {
+            $totalSks += $item['jumlah_sks'];
+            $totalHonor += ($item['jumlah_sks'] * $item['honor_per_sks']);
+        }
+
+        return [
+            'daftar'     => $list,
+            'total_sks'  => $totalSks,
+            'total_honor'=> $totalHonor
+        ];
+    }
+}
