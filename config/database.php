@@ -7,16 +7,63 @@
 $host     = '127.0.0.1';
 $username = 'root';
 $password = '';
-$database = 'kepegawaian';
 $port     = 3306;
 
-try {
-    $pdo = new PDO("mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4", $username, $password, [
-        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES   => false,
-    ]);
-} catch (PDOException $e) {
-    // Tangani jika database belum di-import agar tidak langsung crash
-    $pdo = null;
+// Cek otomatis nama basis data yang ada di MySQL
+$databaseCandidates = ['db_kepegawaian_kampus', 'kepegawaian'];
+$pdo = null;
+$database = 'db_kepegawaian_kampus';
+
+foreach ($databaseCandidates as $dbName) {
+    try {
+        $testPdo = new PDO("mysql:host={$host};port={$port};dbname={$dbName};charset=utf8mb4", $username, $password, [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ]);
+        $pdo = $testPdo;
+        $database = $dbName;
+        break;
+    } catch (PDOException $e) {
+        // Lanjutkan percobaan ke database kandidat berikutnya
+    }
+}
+
+// Auto-seed: Jika tabel pegawai masih kosong, otomatis isi data awal
+if ($pdo) {
+    try {
+        $check = $pdo->query("SELECT COUNT(*) FROM pegawai")->fetchColumn();
+        if ($check == 0) {
+            $pdo->exec("
+                INSERT INTO `users` (`id`, `username`, `password`, `role`, `status_aktif`) VALUES
+                (1, 'admin', MD5('admin123'), 'admin', 1),
+                (2, '199208152020122001', MD5('password123'), 'pegawai', 1),
+                (3, 'rektor', MD5('rektor123'), 'rektor', 1)
+                ON DUPLICATE KEY UPDATE `status_aktif` = VALUES(`status_aktif`);
+
+                INSERT INTO `pegawai` (`id`, `user_id`, `nip`, `nidn`, `nama_lengkap`, `jenis_pegawai`, `unit_kerja_id`, `jabatan_id`, `email`, `no_hp`, `gaji_pokok`, `tunjangan_presensi`) VALUES
+                (1, 2, '199208152020122001', '0615089201', 'Agustina Tasya Tara, S.Kom., M.Kom.', 'Dosen', 1, 1, 'tasya.tara@unika.ac.id', '081234567890', 4500000.00, 500000.00)
+                ON DUPLICATE KEY UPDATE `nama_lengkap` = VALUES(`nama_lengkap`);
+
+                INSERT INTO `presensi` (`pegawai_id`, `tanggal`, `jam_masuk`, `jam_keluar`, `status_kehadiran`, `keterangan`) VALUES
+                (1, '2026-11-13', '07:45:10', '16:30:20', 'Hadir', 'Presensi tepat waktu'),
+                (1, '2026-11-14', '08:05:00', '16:15:00', 'Terlambat', 'Terlambat 5 menit'),
+                (1, '2026-11-15', '07:50:30', '16:00:10', 'Hadir', 'Presensi tepat waktu')
+                ON DUPLICATE KEY UPDATE `status_kehadiran` = VALUES(`status_kehadiran`);
+
+                INSERT INTO `pengajuan_izin` (`pegawai_id`, `jenis_pengajuan`, `tanggal_mulai`, `tanggal_selesai`, `jumlah_hari`, `alasan`, `status_verifikasi`, `catatan_verifikasi`) VALUES
+                (1, 'Cuti Tahunan', '2026-11-01', '2026-11-03', 3, 'Keperluan keluarga di luar kota', 'Disetujui', 'Disetujui Dekan Fakultas')
+                ON DUPLICATE KEY UPDATE `status_verifikasi` = VALUES(`status_verifikasi`);
+
+                INSERT INTO `beban_mengajar_dosen` (`dosen_id`, `semester`, `tahun_akademik`, `kode_mata_kuliah`, `nama_mata_kuliah`, `jumlah_sks`, `kelas`, `honor_per_sks`) VALUES
+                (1, 'Gasal', '2026/2027', 'SI-204', 'Manajemen Proyek SI', 3, 'A', 100000.00),
+                (1, 'Gasal', '2026/2027', 'SI-301', 'Basis Data Terdistribusi', 3, 'B', 100000.00),
+                (1, 'Gasal', '2026/2027', 'SI-102', 'Algoritma & Pemrograman', 4, 'A', 100000.00),
+                (1, 'Gasal', '2026/2027', 'SI-405', 'Kapita Selekta Sistem Informasi', 2, '01', 100000.00)
+                ON DUPLICATE KEY UPDATE `honor_per_sks` = VALUES(`honor_per_sks`);
+            ");
+        }
+    } catch (Exception $ex) {
+        // Abaikan jika query belum dapat dieksekusi
+    }
 }
