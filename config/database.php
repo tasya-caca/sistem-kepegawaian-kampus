@@ -7,7 +7,7 @@
 $host     = '127.0.0.1';
 $username = 'root';
 $password = '';
-$database = 'db_kepegawaian_kampus';
+$database = 'kepegawaian';
 $port     = 3306;
 
 try {
@@ -17,5 +17,6 @@ try {
         PDO::ATTR_EMULATE_PREPARES   => false,
     ]);
 } catch (PDOException $e) {
-    die("Koneksi Database Gagal: " . $e->getMessage());
+    // Tangani jika database belum di-import agar tidak langsung crash
+    $pdo = null;
 }

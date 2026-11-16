@@ -1,12 +1,10 @@
 -- ==============================================================
 -- SKEMA DATABASE SISTEM INFORMASI KEPEGAWAIAN KAMPUS
--- Dirancang oleh: Agustina Tasya Tara (24.N1.0019)
--- Peran: Backend & Database Specialist
--- Fase 1 Proyek Manajemen Proyek (06 - 09 Nov 2026)
+-- Database: kepegawaian
 -- ==============================================================
 
-CREATE DATABASE IF NOT EXISTS `db_kepegawaian_kampus` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `db_kepegawaian_kampus`;
+CREATE DATABASE IF NOT EXISTS `kepegawaian` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `kepegawaian`;
 
 -- 1. Tabel Unit Kerja (Biro, Lembaga, Fakultas, UPT)
 CREATE TABLE IF NOT EXISTS `unit_kerja` (
@@ -59,7 +57,7 @@ CREATE TABLE IF NOT EXISTS `pegawai` (
     FOREIGN KEY (`jabatan_id`) REFERENCES `jabatan`(`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- 5. Tabel Presensi Harian Real-time (Tanggung Jawab: Tasya)
+-- 5. Tabel Presensi Harian Real-time
 CREATE TABLE IF NOT EXISTS `presensi` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `pegawai_id` INT NOT NULL,
@@ -75,7 +73,7 @@ CREATE TABLE IF NOT EXISTS `presensi` (
     FOREIGN KEY (`pegawai_id`) REFERENCES `pegawai`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- 6. Tabel Pengajuan Cuti dan Izin Pegawai (Tanggung Jawab: Tasya)
+-- 6. Tabel Pengajuan Cuti dan Izin Pegawai
 CREATE TABLE IF NOT EXISTS `pengajuan_izin` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `pegawai_id` INT NOT NULL,
@@ -84,9 +82,9 @@ CREATE TABLE IF NOT EXISTS `pengajuan_izin` (
     `tanggal_selesai` DATE NOT NULL,
     `jumlah_hari` INT NOT NULL DEFAULT 1,
     `alasan` TEXT NOT NULL,
-    `dokumen_pendukung` VARCHAR(255) NULL, -- Path upload surat keterangan sakit / lampiran
+    `dokumen_pendukung` VARCHAR(255) NULL,
     `status_verifikasi` ENUM('Pending', 'Disetujui', 'Ditolak') NOT NULL DEFAULT 'Pending',
-    `diverifikasi_oleh` INT NULL, -- ID User admin/atasan
+    `diverifikasi_oleh` INT NULL,
     `catatan_verifikasi` TEXT NULL,
     `tanggal_verifikasi` DATETIME NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -94,12 +92,12 @@ CREATE TABLE IF NOT EXISTS `pengajuan_izin` (
     FOREIGN KEY (`diverifikasi_oleh`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- 7. Tabel Beban Mengajar Dosen (SKS - Tambahan Honor Dosen) (Tanggung Jawab: Tasya)
+-- 7. Tabel Beban Mengajar Dosen (SKS)
 CREATE TABLE IF NOT EXISTS `beban_mengajar_dosen` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `dosen_id` INT NOT NULL,
     `semester` ENUM('Gasal', 'Genap', 'Pendek') NOT NULL,
-    `tahun_akademik` VARCHAR(15) NOT NULL, -- Contoh: '2026/2027'
+    `tahun_akademik` VARCHAR(15) NOT NULL,
     `kode_mata_kuliah` VARCHAR(20) NOT NULL,
     `nama_mata_kuliah` VARCHAR(150) NOT NULL,
     `jumlah_sks` INT NOT NULL DEFAULT 1,
@@ -111,19 +109,19 @@ CREATE TABLE IF NOT EXISTS `beban_mengajar_dosen` (
 ) ENGINE=InnoDB;
 
 -- ==============================================================
--- DATA DUMMY AWAL (SEEDER) UNTUK PENGUJIAN
+-- DATA DUMMY AWAL (SEEDER)
 -- ==============================================================
 
--- Insert Unit Kerja
 INSERT INTO `unit_kerja` (`kode_unit`, `nama_unit`, `kategori`) VALUES
 ('UK-01', 'Fakultas Ilmu Komputer', 'Fakultas'),
 ('UK-02', 'Biro Kepegawaian & BAUK', 'Biro'),
 ('UK-03', 'Rektorat', 'Rektorat'),
-('UK-04', 'UPT Perpustakaan', 'UPT');
+('UK-04', 'UPT Perpustakaan', 'UPT')
+ON DUPLICATE KEY UPDATE `nama_unit` = VALUES(`nama_unit`);
 
--- Insert Jabatan
 INSERT INTO `jabatan` (`nama_jabatan`, `kategori`, `tunjangan_jabatan`) VALUES
 ('Dosen Tetap', 'Fungsional', 1500000.00),
 ('Staf Administrasi', 'Staf', 750000.00),
 ('Kepala Biro Kepegawaian', 'Struktural', 3000000.00),
-('Rektor Universitas', 'Struktural', 7000000.00);
+('Rektor Universitas', 'Struktural', 7000000.00)
+ON DUPLICATE KEY UPDATE `tunjangan_jabatan` = VALUES(`tunjangan_jabatan`);
