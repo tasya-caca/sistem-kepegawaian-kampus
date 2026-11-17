@@ -1,0 +1,22 @@
+# Environment & Config
+.env
+config/config.local.php
+
+# Operating System Files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Log files
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/

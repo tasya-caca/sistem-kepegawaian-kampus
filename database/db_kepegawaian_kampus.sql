@@ -1,0 +1,161 @@
+-- ==============================================================
+-- SKEMA DATABASE SISTEM INFORMASI KEPEGAWAIAN KAMPUS
+-- Database: db_kepegawaian_kampus (atau kepegawaian)
+-- ==============================================================
+
+CREATE DATABASE IF NOT EXISTS `db_kepegawaian_kampus` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `db_kepegawaian_kampus`;
+
+-- 1. Tabel Unit Kerja (Biro, Lembaga, Fakultas, UPT)
+CREATE TABLE IF NOT EXISTS `unit_kerja` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `kode_unit` VARCHAR(20) NOT NULL UNIQUE,
+    `nama_unit` VARCHAR(150) NOT NULL,
+    `kategori` ENUM('Biro', 'Fakultas', 'Lembaga', 'UPT', 'Rektorat') NOT NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- 2. Tabel Jabatan (Struktural & Fungsional)
+CREATE TABLE IF NOT EXISTS `jabatan` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `nama_jabatan` VARCHAR(100) NOT NULL,
+    `kategori` ENUM('Struktural', 'Fungsional', 'Staf') NOT NULL,
+    `tunjangan_jabatan` DECIMAL(15,2) DEFAULT 0.00,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- 3. Tabel Akun Pengguna (Single Gateway Multi-role)
+CREATE TABLE IF NOT EXISTS `users` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `username` VARCHAR(50) NOT NULL UNIQUE, -- Menggunakan NIP/NIDN
+    `password` VARCHAR(255) NOT NULL,
+    `role` ENUM('admin', 'pegawai', 'rektor') NOT NULL DEFAULT 'pegawai',
+    `status_aktif` TINYINT(1) DEFAULT 1,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- 4. Tabel Master Pegawai (Dosen & Staf/Tendik)
+CREATE TABLE IF NOT EXISTS `pegawai` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `user_id` INT NOT NULL UNIQUE,
+    `nip` VARCHAR(30) NOT NULL UNIQUE,
+    `nidn` VARCHAR(30) NULL,
+    `nama_lengkap` VARCHAR(150) NOT NULL,
+    `jenis_pegawai` ENUM('Dosen', 'Staf/Tendik') NOT NULL,
+    `unit_kerja_id` INT NOT NULL,
+    `jabatan_id` INT NOT NULL,
+    `email` VARCHAR(100) NOT NULL,
+    `no_hp` VARCHAR(20) NULL,
+    `gaji_pokok` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    `tunjangan_presensi` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    `foto` VARCHAR(255) DEFAULT 'default.png',
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`unit_kerja_id`) REFERENCES `unit_kerja`(`id`) ON DELETE RESTRICT,
+    FOREIGN KEY (`jabatan_id`) REFERENCES `jabatan`(`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- 5. Tabel Presensi Harian Real-time
+CREATE TABLE IF NOT EXISTS `presensi` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `pegawai_id` INT NOT NULL,
+    `tanggal` DATE NOT NULL,
+    `jam_masuk` TIME NULL,
+    `jam_keluar` TIME NULL,
+    `status_kehadiran` ENUM('Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa') NOT NULL DEFAULT 'Alpa',
+    `keterangan` TEXT NULL,
+    `ip_address` VARCHAR(45) NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY `unique_presensi_harian` (`pegawai_id`, `tanggal`),
+    FOREIGN KEY (`pegawai_id`) REFERENCES `pegawai`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 6. Tabel Pengajuan Cuti dan Izin Pegawai
+CREATE TABLE IF NOT EXISTS `pengajuan_izin` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `pegawai_id` INT NOT NULL,
+    `jenis_pengajuan` ENUM('Cuti Tahunan', 'Cuti Melahirkan', 'Izin Penting', 'Sakit') NOT NULL,
+    `tanggal_mulai` DATE NOT NULL,
+    `tanggal_selesai` DATE NOT NULL,
+    `jumlah_hari` INT NOT NULL DEFAULT 1,
+    `alasan` TEXT NOT NULL,
+    `dokumen_pendukung` VARCHAR(255) NULL,
+    `status_verifikasi` ENUM('Pending', 'Disetujui', 'Ditolak') NOT NULL DEFAULT 'Pending',
+    `diverifikasi_oleh` INT NULL,
+    `catatan_verifikasi` TEXT NULL,
+    `tanggal_verifikasi` DATETIME NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (`pegawai_id`) REFERENCES `pegawai`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`diverifikasi_oleh`) REFERENCES `users`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- 7. Tabel Beban Mengajar Dosen (SKS)
+CREATE TABLE IF NOT EXISTS `beban_mengajar_dosen` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `dosen_id` INT NOT NULL,
+    `semester` ENUM('Gasal', 'Genap', 'Pendek') NOT NULL,
+    `tahun_akademik` VARCHAR(15) NOT NULL,
+    `kode_mata_kuliah` VARCHAR(20) NOT NULL,
+    `nama_mata_kuliah` VARCHAR(150) NOT NULL,
+    `jumlah_sks` INT NOT NULL DEFAULT 1,
+    `kelas` VARCHAR(10) NOT NULL,
+    `honor_per_sks` DECIMAL(15,2) NOT NULL DEFAULT 100000.00,
+    `total_honor` DECIMAL(15,2) GENERATED ALWAYS AS (`jumlah_sks` * `honor_per_sks`) STORED,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (`dosen_id`) REFERENCES `pegawai`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ==============================================================
+-- DATA DUMMY AWAL (SEEDER LENGKAP)
+-- ==============================================================
+
+-- 1. Unit Kerja
+INSERT INTO `unit_kerja` (`id`, `kode_unit`, `nama_unit`, `kategori`) VALUES
+(1, 'UK-01', 'Fakultas Ilmu Komputer', 'Fakultas'),
+(2, 'UK-02', 'Biro Kepegawaian & BAUK', 'Biro'),
+(3, 'UK-03', 'Rektorat', 'Rektorat'),
+(4, 'UK-04', 'UPT Perpustakaan', 'UPT')
+ON DUPLICATE KEY UPDATE `nama_unit` = VALUES(`nama_unit`);
+
+-- 2. Jabatan
+INSERT INTO `jabatan` (`id`, `nama_jabatan`, `kategori`, `tunjangan_jabatan`) VALUES
+(1, 'Dosen Tetap', 'Fungsional', 1500000.00),
+(2, 'Staf Administrasi', 'Staf', 750000.00),
+(3, 'Kepala Biro Kepegawaian', 'Struktural', 3000000.00),
+(4, 'Rektor Universitas', 'Struktural', 7000000.00)
+ON DUPLICATE KEY UPDATE `tunjangan_jabatan` = VALUES(`tunjangan_jabatan`);
+
+-- 3. Akun Pengguna (Users)
+INSERT INTO `users` (`id`, `username`, `password`, `role`, `status_aktif`) VALUES
+(1, 'admin', MD5('admin123'), 'admin', 1),
+(2, '199208152020122001', MD5('password123'), 'pegawai', 1),
+(3, 'rektor', MD5('rektor123'), 'rektor', 1)
+ON DUPLICATE KEY UPDATE `status_aktif` = VALUES(`status_aktif`);
+
+-- 4. Data Master Pegawai
+INSERT INTO `pegawai` (`id`, `user_id`, `nip`, `nidn`, `nama_lengkap`, `jenis_pegawai`, `unit_kerja_id`, `jabatan_id`, `email`, `no_hp`, `gaji_pokok`, `tunjangan_presensi`) VALUES
+(1, 2, '199208152020122001', '0615089201', 'Agustina Tasya Tara, S.Kom., M.Kom.', 'Dosen', 1, 1, 'tasya.tara@unika.ac.id', '081234567890', 4500000.00, 500000.00)
+ON DUPLICATE KEY UPDATE `nama_lengkap` = VALUES(`nama_lengkap`);
+
+-- 5. Data Dummy Presensi
+INSERT INTO `presensi` (`pegawai_id`, `tanggal`, `jam_masuk`, `jam_keluar`, `status_kehadiran`, `keterangan`) VALUES
+(1, '2026-11-13', '07:45:10', '16:30:20', 'Hadir', 'Presensi tepat waktu'),
+(1, '2026-11-14', '08:05:00', '16:15:00', 'Terlambat', 'Terlambat 5 menit'),
+(1, '2026-11-15', '07:50:30', '16:00:10', 'Hadir', 'Presensi tepat waktu')
+ON DUPLICATE KEY UPDATE `status_kehadiran` = VALUES(`status_kehadiran`);
+
+-- 6. Data Dummy Pengajuan Izin
+INSERT INTO `pengajuan_izin` (`pegawai_id`, `jenis_pengajuan`, `tanggal_mulai`, `tanggal_selesai`, `jumlah_hari`, `alasan`, `status_verifikasi`, `catatan_verifikasi`) VALUES
+(1, 'Cuti Tahunan', '2026-11-01', '2026-11-03', 3, 'Keperluan keluarga di luar kota', 'Disetujui', 'Disetujui Dekan Fakultas')
+ON DUPLICATE KEY UPDATE `status_verifikasi` = VALUES(`status_verifikasi`);
+
+-- 7. Data Dummy Beban SKS Dosen
+INSERT INTO `beban_mengajar_dosen` (`dosen_id`, `semester`, `tahun_akademik`, `kode_mata_kuliah`, `nama_mata_kuliah`, `jumlah_sks`, `kelas`, `honor_per_sks`) VALUES
+(1, 'Gasal', '2026/2027', 'SI-204', 'Manajemen Proyek SI', 3, 'A', 100000.00),
+(1, 'Gasal', '2026/2027', 'SI-301', 'Basis Data Terdistribusi', 3, 'B', 100000.00),
+(1, 'Gasal', '2026/2027', 'SI-102', 'Algoritma & Pemrograman', 4, 'A', 100000.00),
+(1, 'Gasal', '2026/2027', 'SI-405', 'Kapita Selekta Sistem Informasi', 2, '01', 100000.00)
+ON DUPLICATE KEY UPDATE `honor_per_sks` = VALUES(`honor_per_sks`);
