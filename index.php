@@ -63,7 +63,7 @@ if ($pdo) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal SIMPEG - Sistem Kepegawaian Kampus</title>
+    <title>KEPEGAWAIAN - Sistem Kepegawaian Kampus</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
@@ -196,7 +196,7 @@ if ($pdo) {
         <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="index.php">
             <span class="brand-logo"><i class="bi bi-buildings"></i></span>
             <div>
-                <span class="d-block lh-1 fs-5">SIMPEG KAMPUS</span>
+                <span class="d-block lh-1 fs-5">KEPEGAWAIAN KAMPUS</span>
                 <small class="text-muted fw-normal" style="font-size: 0.75rem;">Sistem Informasi Kepegawaian Terpadu</small>
             </div>
         </a>
