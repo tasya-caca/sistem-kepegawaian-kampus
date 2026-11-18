@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS `presensi` (
     `jam_masuk` TIME NULL,
     `jam_keluar` TIME NULL,
     `status_kehadiran` ENUM('Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa') NOT NULL DEFAULT 'Alpa',
+    `kategori_disiplin` ENUM('Sangat Baik', 'Terlambat Ringan', 'Terlambat Berat') DEFAULT 'Sangat Baik',
     `keterangan` TEXT NULL,
     `ip_address` VARCHAR(45) NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

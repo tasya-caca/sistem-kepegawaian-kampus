@@ -32,6 +32,16 @@ foreach ($databaseCandidates as $dbName) {
 // Auto-seed: Jika tabel pegawai masih kosong, otomatis isi data awal
 if ($pdo) {
     try {
+        // Pastikan kolom kategori_disiplin ada pada tabel presensi
+        $cols = $pdo->query("SHOW COLUMNS FROM `presensi` LIKE 'kategori_disiplin'")->fetchAll();
+        if (empty($cols)) {
+            $pdo->exec("ALTER TABLE `presensi` ADD COLUMN `kategori_disiplin` VARCHAR(30) DEFAULT 'Sangat Baik' AFTER `status_kehadiran`");
+        }
+    } catch (Exception $e) {
+        // Abaikan jika migrasi ringan belum diperlukan
+    }
+
+    try {
         $check = $pdo->query("SELECT COUNT(*) FROM pegawai")->fetchColumn();
         if ($check == 0) {
             $pdo->exec("

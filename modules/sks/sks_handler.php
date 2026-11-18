@@ -46,15 +46,35 @@ class SksHandler {
         // Hitung total SKS dan total Honor
         $totalSks = 0;
         $totalHonor = 0;
-        foreach ($list as $item) {
-            $totalSks += $item['jumlah_sks'];
-            $totalHonor += ($item['jumlah_sks'] * $item['honor_per_sks']);
+        foreach ($list as &$item) {
+            $itemHonor = $item['jumlah_sks'] * $item['honor_per_sks'];
+            $item['item_honor'] = $itemHonor;
+            $totalSks += (int)$item['jumlah_sks'];
+            $totalHonor += $itemHonor;
         }
+        unset($item);
 
         return [
-            'daftar'     => $list,
-            'total_sks'  => $totalSks,
-            'total_honor'=> $totalHonor
+            'daftar'        => $list,
+            'total_sks'     => $totalSks,
+            'total_honor'   => $totalHonor,
+            'is_overload'   => $totalSks > 16,
+            'sks_overload'  => max(0, $totalSks - 16)
+        ];
+    }
+
+    /**
+     * Hapus Mata Kuliah Beban Mengajar
+     */
+    public function hapusBebanMengajar($id, $dosenId) {
+        if (!$this->pdo) {
+            return ['status' => 'error', 'message' => 'Koneksi database tidak tersedia.'];
+        }
+        $stmt = $this->pdo->prepare("DELETE FROM beban_mengajar_dosen WHERE id = ? AND dosen_id = ?");
+        $stmt->execute([$id, $dosenId]);
+        return [
+            'status'  => 'success',
+            'message' => 'Data mata kuliah beban mengajar berhasil dihapus.'
         ];
     }
 }

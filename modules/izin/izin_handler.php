@@ -64,8 +64,22 @@ class IzinHandler {
 
     /**
      * Verifikasi Pengajuan Izin (Hak Akses Admin / Atasan)
+     * Sinkronisasi otomatis ke tabel presensi jika status 'Disetujui'
      */
-    public function verifikasiIzin($izinId, $status, $catatan, $adminUserId) {
+    public function verifikasiIzin($izinId, $status, $catatan = '', $adminUserId = 1) {
+        if (!$this->pdo) {
+            return ['status' => 'error', 'message' => 'Koneksi database tidak tersedia.'];
+        }
+
+        // Ambil data detail izin
+        $stmtDetail = $this->pdo->prepare("SELECT * FROM pengajuan_izin WHERE id = ?");
+        $stmtDetail->execute([$izinId]);
+        $izin = $stmtDetail->fetch();
+
+        if (!$izin) {
+            return ['status' => 'error', 'message' => 'Data pengajuan cuti/izin tidak ditemukan.'];
+        }
+
         $stmt = $this->pdo->prepare("
             UPDATE pengajuan_izin 
             SET status_verifikasi = ?, catatan_verifikasi = ?, diverifikasi_oleh = ?, tanggal_verifikasi = NOW()
@@ -73,9 +87,48 @@ class IzinHandler {
         ");
         $stmt->execute([$status, $catatan, $adminUserId, $izinId]);
 
+        // Jika disetujui, otomatis sinkronkan ke tabel presensi sebagai 'Izin' atau 'Sakit'
+        if ($status === 'Disetujui') {
+            $statusPresensi = ($izin['jenis_pengajuan'] === 'Sakit') ? 'Sakit' : 'Izin';
+            $tglMulai = new DateTime($izin['tanggal_mulai']);
+            $tglSelesai = new DateTime($izin['tanggal_selesai']);
+            $interval = new DateInterval('P1D');
+            $period = new DatePeriod($tglMulai, $interval, (clone $tglSelesai)->modify('+1 day'));
+
+            $stmtPresensi = $this->pdo->prepare("
+                INSERT INTO presensi (pegawai_id, tanggal, status_kehadiran, kategori_disiplin, keterangan)
+                VALUES (?, ?, ?, 'Sangat Baik', ?)
+                ON DUPLICATE KEY UPDATE status_kehadiran = VALUES(status_kehadiran), keterangan = VALUES(keterangan)
+            ");
+
+            foreach ($period as $dt) {
+                // Lewati akhir pekan (Minggu=7, Sabtu=6)
+                if ($dt->format('N') < 6) {
+                    $stmtPresensi->execute([
+                        $izin['pegawai_id'],
+                        $dt->format('Y-m-d'),
+                        $statusPresensi,
+                        $izin['jenis_pengajuan'] . ": " . $izin['alasan']
+                    ]);
+                }
+            }
+        }
+
         return [
             'status'  => 'success',
-            'message' => 'Status pengajuan berhasil diubah menjadi ' . $status
+            'message' => 'Status pengajuan berhasil diubah menjadi ' . $status . ($status === 'Disetujui' ? ' dan otomatis tersinkronisasi ke presensi.' : '.')
         ];
+    }
+
+    /**
+     * Batalkan Pengajuan Izin (Jika masih berstatus Pending)
+     */
+    public function batalkanIzin($izinId, $pegawaiId) {
+        if (!$this->pdo) {
+            return ['status' => 'error', 'message' => 'Koneksi database tidak tersedia.'];
+        }
+        $stmt = $this->pdo->prepare("DELETE FROM pengajuan_izin WHERE id = ? AND pegawai_id = ? AND status_verifikasi = 'Pending'");
+        $stmt->execute([$izinId, $pegawaiId]);
+        return ['status' => 'success', 'message' => 'Permohonan izin berhasil dibatalkan.'];
     }
 }

@@ -26,9 +26,19 @@ $pegawaiAktif = [
 ];
 
 // Inisialisasi Handler jika Database terhubung
-$dataPresensi = ['statistik' => ['total_hadir' => 18, 'total_terlambat' => 1, 'total_izin' => 1, 'total_sakit' => 0, 'total_alpa' => 0], 'riwayat' => []];
+$dataPresensi = ['statistik' => ['total_hadir' => 18, 'total_terlambat' => 1, 'total_sangat_baik' => 17, 'total_terlambat_ringan' => 1, 'total_terlambat_berat' => 0, 'total_izin' => 1, 'total_sakit' => 0, 'total_alpa' => 0, 'indeks_disiplin' => 97.2], 'riwayat' => []];
 $riwayatIzin = [];
 $dataSks = ['daftar' => [], 'total_sks' => 12, 'total_honor' => 1200000];
+$statusHariIni = [
+    'sudah_masuk'       => false,
+    'sudah_keluar'      => false,
+    'jam_masuk'         => null,
+    'jam_keluar'        => null,
+    'kategori_disiplin' => null,
+    'bisa_absen_masuk'  => true,
+    'bisa_absen_keluar' => false,
+    'status_label'      => 'Belum Melakukan Presensi'
+];
 
 if ($pdo) {
     $presensiHandler = new PresensiHandler($pdo);
@@ -51,6 +61,7 @@ if ($pdo) {
 
     try {
         $dataPresensi = $presensiHandler->getRekapBulanan($pegawaiAktif['id'], date('m'), date('Y'));
+        $statusHariIni = $presensiHandler->getStatusHariIni($pegawaiAktif['id']);
         $riwayatIzin = $izinHandler->getRiwayatIzinPegawai($pegawaiAktif['id']);
         $dataSks = $sksHandler->getBebanMengajarDosen($pegawaiAktif['id']);
     } catch (Exception $e) {
@@ -274,13 +285,25 @@ if ($pdo) {
 
                 <div class="text-center py-2">
                     <div id="liveClock" class="clock-display mb-1"><?= date('H:i:s') ?> WIB</div>
-                    <small class="text-muted d-block mb-3">Batas masuk tepat waktu: <strong>08:00 WIB</strong></small>
+                    
+                    <!-- Indikator Toleransi 3-Tier -->
+                    <div class="d-flex justify-content-center gap-1 my-2 flex-wrap" style="font-size: 0.72rem;">
+                        <span class="badge bg-success-subtle text-success border border-success-subtle" title="Disiplin Penuh">
+                            <i class="bi bi-check-circle"></i> &le; 08:15 Tepat Waktu
+                        </span>
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" title="Toleransi Terlambat Ringan">
+                            <i class="bi bi-exclamation-circle"></i> 08:16-08:30 Toleransi
+                        </span>
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle" title="Terlambat Berat Evaluasi Pimpinan">
+                            <i class="bi bi-x-circle"></i> &gt; 08:30 Terlambat
+                        </span>
+                    </div>
 
-                    <form method="POST" class="d-flex gap-2 justify-content-center">
-                        <button type="submit" name="quick_absen" value="masuk" class="btn btn-success px-3 py-2 fw-medium shadow-sm">
+                    <form method="POST" class="d-flex gap-2 justify-content-center mt-3">
+                        <button type="submit" name="quick_absen" value="masuk" class="btn btn-success px-3 py-2 fw-medium shadow-sm" <?= !$statusHariIni['bisa_absen_masuk'] ? 'disabled' : '' ?>>
                             <i class="bi bi-box-arrow-in-right me-1"></i> Absen Masuk
                         </button>
-                        <button type="submit" name="quick_absen" value="keluar" class="btn btn-outline-danger px-3 py-2 fw-medium">
+                        <button type="submit" name="quick_absen" value="keluar" class="btn btn-outline-danger px-3 py-2 fw-medium shadow-sm" <?= !$statusHariIni['bisa_absen_keluar'] ? 'disabled' : '' ?>>
                             <i class="bi bi-box-arrow-right me-1"></i> Absen Keluar
                         </button>
                     </form>
@@ -288,7 +311,16 @@ if ($pdo) {
 
                 <div class="border-top pt-2 mt-3 d-flex justify-content-between align-items-center small">
                     <span class="text-muted">Status Hari Ini:</span>
-                    <span class="badge bg-success-subtle text-success fw-semibold"><i class="bi bi-check2"></i> Siap Catat Kehadiran</span>
+                    <?php if ($statusHariIni['sudah_keluar']): ?>
+                        <span class="badge bg-secondary-subtle text-secondary fw-semibold border"><i class="bi bi-check-all"></i> <?= htmlspecialchars($statusHariIni['status_label']) ?></span>
+                    <?php elseif ($statusHariIni['sudah_masuk']): ?>
+                        <?php 
+                            $badgeColor = ($statusHariIni['kategori_disiplin'] === 'Sangat Baik') ? 'success' : (($statusHariIni['kategori_disiplin'] === 'Terlambat Ringan') ? 'warning' : 'danger');
+                        ?>
+                        <span class="badge bg-<?= $badgeColor ?>-subtle text-<?= $badgeColor ?>-emphasis fw-semibold border"><i class="bi bi-clock-history"></i> <?= htmlspecialchars($statusHariIni['status_label']) ?></span>
+                    <?php else: ?>
+                        <span class="badge bg-primary-subtle text-primary fw-semibold border"><i class="bi bi-shield-check"></i> Siap Catat Kehadiran</span>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -304,7 +336,7 @@ if ($pdo) {
                         <div>
                             <span class="text-muted small d-block">Kehadiran Bulan Ini</span>
                             <h4 class="fw-bold mb-0 text-dark"><?= $dataPresensi['statistik']['total_hadir'] ?? 18 ?> Hari</h4>
-                            <small class="text-success"><i class="bi bi-arrow-up"></i> Disiplin 95%</small>
+                            <small class="text-success"><i class="bi bi-award"></i> Indeks Disiplin: <?= $dataPresensi['statistik']['indeks_disiplin'] ?? 100 ?>%</small>
                         </div>
                     </div>
                 </div>
@@ -315,9 +347,9 @@ if ($pdo) {
                             <i class="bi bi-hourglass-split"></i>
                         </div>
                         <div>
-                            <span class="text-muted small d-block">Keterlambatan</span>
+                            <span class="text-muted small d-block">Evaluasi Kedisiplinan</span>
                             <h4 class="fw-bold mb-0 text-dark"><?= $dataPresensi['statistik']['total_terlambat'] ?? 1 ?> Kali</h4>
-                            <small class="text-muted">Bulan berjalan</small>
+                            <small class="text-muted"><?= $dataPresensi['statistik']['total_sangat_baik'] ?? 0 ?> Sangat Baik | <?= $dataPresensi['statistik']['total_terlambat_ringan'] ?? 0 ?> Ringan</small>
                         </div>
                     </div>
                 </div>
