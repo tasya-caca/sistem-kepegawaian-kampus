@@ -94,11 +94,16 @@ function redirect_by_role(string $role): void {
 function get_base_url(): string {
     $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
     
-    // Cari posisi folder root 'sistem-kepegawaian-kampus' jika ada
-    $pos = strpos($scriptDir, '/sistem-kepegawaian-kampus');
-    if ($pos !== false) {
-        return substr($scriptDir, 0, $pos + strlen('/sistem-kepegawaian-kampus'));
+    // 1. Jika URL berada di dalam subfolder modul (misal /tugas manpro/modules/...)
+    $posModules = strpos($scriptDir, '/modules');
+    if ($posModules !== false) {
+        return substr($scriptDir, 0, $posModules);
     }
     
-    return '';
+    // 2. Jika URL berada langsung di root (misal /tugas manpro/login.php atau /login.php)
+    if ($scriptDir === '/' || $scriptDir === '.' || $scriptDir === '') {
+        return '';
+    }
+    
+    return rtrim($scriptDir, '/');
 }

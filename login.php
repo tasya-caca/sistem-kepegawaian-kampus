@@ -238,7 +238,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="brand-badge">
                 <i class="bi bi-mortarboard-fill"></i>
             </div>
-            <h4 class="fw-bold mb-1">SIMPEG KAMPUS</h4>
+            <h4 class="fw-bold mb-1">SISTEM KEPEGAWAIAN KAMPUS</h4>
             <p class="mb-0 text-white-50 small">Single Gateway Login Multi-role</p>
         </div>
 

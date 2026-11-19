@@ -77,7 +77,7 @@ if ($pdo) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal SIMPEG - Sistem Kepegawaian Kampus</title>
+    <title>Sistem Kepegawaian Kampus</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -232,6 +232,11 @@ if ($pdo) {
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/izin/index.php"><i class="bi bi-file-earmark-medical text-info me-2"></i> Layanan Cuti & Izin</a></li>
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/sks/index.php"><i class="bi bi-mortarboard text-success me-2"></i> Beban SKS Dosen</a></li>
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/kalkulator/index.php"><i class="bi bi-calculator text-danger me-2"></i> Gaji Karyawan</a></li>
+                    <li><hr class="dropdown-divider my-2"></li>
+                    <li><h6 class="dropdown-header text-uppercase text-muted fw-bold px-3 py-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Modul Auth & User (Mia)</h6></li>
+                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/users/index.php"><i class="bi bi-people-fill text-primary me-2"></i> Manajemen Akun User</a></li>
+                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/pegawai/index.php"><i class="bi bi-person-badge-fill text-success me-2"></i> Master Data Pegawai</a></li>
+                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="login.php"><i class="bi bi-box-arrow-in-right text-dark me-2"></i> Halaman Login Multi-Role</a></li>
                 </ul>
             </div>
         </div>
