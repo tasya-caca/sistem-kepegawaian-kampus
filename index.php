@@ -207,7 +207,7 @@ if ($pdo) {
         <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="index.php">
             <span class="brand-logo"><i class="bi bi-buildings"></i></span>
             <div>
-                <span class="d-block lh-1 fs-5">SIMPEG KAMPUS</span>
+                <span class="d-block lh-1 fs-5">SISTEM KEPEGAWAIAN KAMPUS</span>
                 <small class="text-muted fw-normal" style="font-size: 0.75rem;">Sistem Informasi Kepegawaian Terpadu</small>
             </div>
         </a>
@@ -218,16 +218,20 @@ if ($pdo) {
                 <span class="text-muted" style="font-size: 0.75rem;"><?= htmlspecialchars($pegawaiAktif['jabatan']) ?></span>
             </div>
             <div class="dropdown">
-                <button class="btn btn-light rounded-circle p-2 border" type="button" data-bs-toggle="dropdown">
+                <button class="btn btn-light rounded-circle p-2 border shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="bi bi-person-circle fs-5 text-primary"></i>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
-                    <li><h6 class="dropdown-header">Profil Pegawai</h6></li>
-                    <li><span class="dropdown-item-text small text-muted">NIP: <?= $pegawaiAktif['nip'] ?></span></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="modules/presensi/index.php"><i class="bi bi-clock-history me-2"></i> Presensi Saya</a></li>
-                    <li><a class="dropdown-item" href="modules/izin/index.php"><i class="bi bi-file-earmark-text me-2"></i> Pengajuan Cuti</a></li>
-                    <li><a class="dropdown-item" href="modules/sks/index.php"><i class="bi bi-mortarboard me-2"></i> Beban SKS Dosen</a></li>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-2" style="min-width: 270px;">
+                    <li class="px-3 py-2 bg-light rounded-2 mb-2">
+                        <div class="fw-bold text-dark small"><?= htmlspecialchars($pegawaiAktif['nama']) ?></div>
+                        <div class="text-muted" style="font-size: 0.75rem;">NIP: <?= $pegawaiAktif['nip'] ?></div>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle mt-1" style="font-size: 0.7rem;"><?= $pegawaiAktif['unit_kerja'] ?></span>
+                    </li>
+                    <li><h6 class="dropdown-header text-uppercase text-muted fw-bold px-3 py-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Menu Kepegawaian</h6></li>
+                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/presensi/index.php"><i class="bi bi-clock-history text-primary me-2"></i> Presensi & Kehadiran</a></li>
+                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/izin/index.php"><i class="bi bi-file-earmark-medical text-info me-2"></i> Layanan Cuti & Izin</a></li>
+                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/sks/index.php"><i class="bi bi-mortarboard text-success me-2"></i> Beban SKS Dosen</a></li>
+                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/kalkulator/index.php"><i class="bi bi-calculator text-danger me-2"></i> Gaji Karyawan</a></li>
                 </ul>
             </div>
         </div>
@@ -383,67 +387,7 @@ if ($pdo) {
         </div>
     </div>
 
-    <!-- Baris 2: Menu Layanan Utama Kepegawaian -->
-    <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-grid-fill text-primary me-2"></i>Layanan Mandiri Pegawai (Self-Service)</h5>
-    <div class="row g-3 mb-4">
-        <!-- Menu 1: Presensi -->
-        <div class="col-md-3">
-            <a href="modules/presensi/index.php" class="menu-portal-card">
-                <div class="icon-circle bg-primary text-white shadow-sm">
-                    <i class="bi bi-clock-history"></i>
-                </div>
-                <div class="flex-grow-1">
-                    <h6 class="fw-bold mb-1 text-dark">Presensi & Kehadiran</h6>
-                    <p class="text-muted small mb-0">Catat absen harian & pantau rekapitulasi kehadiran bulanan mandiri.</p>
-                </div>
-                <i class="bi bi-chevron-right text-muted"></i>
-            </a>
-        </div>
-
-        <!-- Menu 2: Pengajuan Cuti & Izin -->
-        <div class="col-md-3">
-            <a href="modules/izin/index.php" class="menu-portal-card">
-                <div class="icon-circle bg-info text-white shadow-sm">
-                    <i class="bi bi-file-earmark-medical"></i>
-                </div>
-                <div class="flex-grow-1">
-                    <h6 class="fw-bold mb-1 text-dark">Layanan Cuti & Izin</h6>
-                    <p class="text-muted small mb-0">Pengajuan cuti tahunan, sakit, serta pantau status verifikasi atasan.</p>
-                </div>
-                <i class="bi bi-chevron-right text-muted"></i>
-            </a>
-        </div>
-
-        <!-- Menu 3: Beban Mengajar Dosen -->
-        <div class="col-md-3">
-            <a href="modules/sks/index.php" class="menu-portal-card">
-                <div class="icon-circle bg-success text-white shadow-sm">
-                    <i class="bi bi-mortarboard"></i>
-                </div>
-                <div class="flex-grow-1">
-                    <h6 class="fw-bold mb-1 text-dark">Beban SKS Dosen</h6>
-                    <p class="text-muted small mb-0">Input mata kuliah, kelas ampu, dan kalkulasi tambahan honor SKS.</p>
-                </div>
-                <i class="bi bi-chevron-right text-muted"></i>
-            </a>
-        </div>
-
-        <!-- Menu 4: Gaji Karyawan -->
-        <div class="col-md-3">
-            <a href="modules/kalkulator/index.php" class="menu-portal-card">
-                <div class="icon-circle bg-danger text-white shadow-sm">
-                    <i class="bi bi-calculator"></i>
-                </div>
-                <div class="flex-grow-1">
-                    <h6 class="fw-bold mb-1 text-dark">Gaji Karyawan</h6>
-                    <p class="text-muted small mb-0">Lihat rincian gaji otomatis berdasarkan data presensi & beban mengajar.</p>
-                </div>
-                <i class="bi bi-chevron-right text-muted"></i>
-            </a>
-        </div>
-    </div>
-
-    <!-- Baris 3: Tabel Aktivitas Terkini -->
+    <!-- Baris 2: Tabel Aktivitas Terkini -->
     <div class="row g-3">
         <!-- Ringkasan Presensi Terkini -->
         <div class="col-lg-7">
