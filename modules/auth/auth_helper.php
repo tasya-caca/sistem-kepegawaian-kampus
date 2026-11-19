@@ -79,7 +79,7 @@ function redirect_by_role(string $role): void {
             header("Location: {$root}/modules/users/index.php");
             exit;
         case 'rektor':
-            header("Location: {$root}/modules/kalkulator/index.php");
+            header("Location: {$root}/modules/rektor/index.php");
             exit;
         case 'pegawai':
         default:

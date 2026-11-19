@@ -234,9 +234,9 @@ class PresensiHandler {
             SELECT 
                 COUNT(CASE WHEN status_kehadiran IN ('Hadir', 'Terlambat') THEN 1 END) AS total_hadir,
                 COUNT(CASE WHEN status_kehadiran = 'Terlambat' THEN 1 END) AS total_terlambat,
-                COUNT(CASE WHEN kategori_disiplin = 'Sangat Baik' OR (status_kehadiran = 'Hadir' AND jam_masuk <= '08:15:00') THEN 1 END) AS total_sangat_baik,
-                COUNT(CASE WHEN kategori_disiplin = 'Terlambat Ringan' OR (status_kehadiran = 'Terlambat' AND jam_masuk > '08:15:00' AND jam_masuk <= '08:30:00') THEN 1 END) AS total_terlambat_ringan,
-                COUNT(CASE WHEN kategori_disiplin = 'Terlambat Berat' OR (status_kehadiran = 'Terlambat' AND jam_masuk > '08:30:00') THEN 1 END) AS total_terlambat_berat,
+                COUNT(CASE WHEN status_kehadiran = 'Hadir' AND (kategori_disiplin = 'Sangat Baik' OR jam_masuk <= '08:15:00' OR kategori_disiplin IS NULL) THEN 1 END) AS total_sangat_baik,
+                COUNT(CASE WHEN status_kehadiran = 'Terlambat' AND (kategori_disiplin = 'Terlambat Ringan' OR (jam_masuk > '08:15:00' AND jam_masuk <= '08:30:00')) THEN 1 END) AS total_terlambat_ringan,
+                COUNT(CASE WHEN status_kehadiran = 'Terlambat' AND (kategori_disiplin = 'Terlambat Berat' OR jam_masuk > '08:30:00' OR jam_masuk IS NULL) THEN 1 END) AS total_terlambat_berat,
                 COUNT(CASE WHEN jam_keluar IS NOT NULL AND jam_keluar < '16:00:00' THEN 1 END) AS total_pulang_cepat,
                 COUNT(CASE WHEN status_kehadiran = 'Izin' THEN 1 END) AS total_izin,
                 COUNT(CASE WHEN status_kehadiran = 'Sakit' THEN 1 END) AS total_sakit,
@@ -253,9 +253,9 @@ class PresensiHandler {
             $bobotSangatBaik = (int)$rekap['total_sangat_baik'] * 100;
             $bobotRingan     = (int)$rekap['total_terlambat_ringan'] * 80;
             $bobotBerat      = (int)$rekap['total_terlambat_berat'] * 40;
-            $indeks = round(($bobotSangatBaik + $bobotRingan + $bobotBerat) / ($totalMasuk * 100) * 100, 1);
+            $indeks = min(100.0, max(0.0, round(($bobotSangatBaik + $bobotRingan + $bobotBerat) / ($totalMasuk * 100) * 100, 1)));
         } else {
-            $indeks = 100;
+            $indeks = 100.0;
         }
         $rekap['indeks_disiplin'] = $indeks;
 

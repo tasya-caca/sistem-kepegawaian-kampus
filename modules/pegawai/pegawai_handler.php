@@ -470,4 +470,137 @@ class PegawaiHandler {
             return ['status' => false, 'message' => 'Gagal menghapus jabatan: ' . $e->getMessage()];
         }
     }
+
+    /**
+     * Employee 360° View: Agregasi Profil Lengkap, Presensi, SKS, dan Finansial Gaji
+     * Sesuai fokus utama proposal sistem kepegawaian kampus
+     */
+    public function getPegawai360Detail(int $pegawaiId, int $bulan = null, int $tahun = null): ?array {
+        if (!$this->pdo) return null;
+
+        $bulan = $bulan ?? (int)date('m');
+        $tahun = $tahun ?? (int)date('Y');
+
+        // 1. Data Profil & Struktur Organisasi
+        $pegawai = $this->getPegawaiById($pegawaiId);
+        if (!$pegawai) return null;
+
+        // 2. Data Rekap Presensi Bulan Berjalan (Modul Tasya)
+        $statPresensi = [
+            'total_hadir'            => 0,
+            'total_terlambat'        => 0,
+            'total_sangat_baik'      => 0,
+            'total_terlambat_ringan' => 0,
+            'total_terlambat_berat'  => 0,
+            'total_izin'             => 0,
+            'total_sakit'            => 0,
+            'total_alpa'             => 0,
+            'indeks_disiplin'        => 100.0,
+            'riwayat'                => []
+        ];
+
+        try {
+            $stmtP = $this->pdo->prepare("
+                SELECT 
+                    COUNT(CASE WHEN status_kehadiran IN ('Hadir', 'Terlambat') THEN 1 END) AS total_hadir,
+                    COUNT(CASE WHEN status_kehadiran = 'Terlambat' THEN 1 END) AS total_terlambat,
+                    COUNT(CASE WHEN status_kehadiran = 'Hadir' AND (kategori_disiplin = 'Sangat Baik' OR jam_masuk <= '08:15:00' OR kategori_disiplin IS NULL) THEN 1 END) AS total_sangat_baik,
+                    COUNT(CASE WHEN status_kehadiran = 'Terlambat' AND (kategori_disiplin = 'Terlambat Ringan' OR (jam_masuk > '08:15:00' AND jam_masuk <= '08:30:00')) THEN 1 END) AS total_terlambat_ringan,
+                    COUNT(CASE WHEN status_kehadiran = 'Terlambat' AND (kategori_disiplin = 'Terlambat Berat' OR jam_masuk > '08:30:00' OR jam_masuk IS NULL) THEN 1 END) AS total_terlambat_berat,
+                    COUNT(CASE WHEN status_kehadiran = 'Izin' THEN 1 END) AS total_izin,
+                    COUNT(CASE WHEN status_kehadiran = 'Sakit' THEN 1 END) AS total_sakit,
+                    COUNT(CASE WHEN status_kehadiran = 'Alpa' THEN 1 END) AS total_alpa
+                FROM presensi
+                WHERE pegawai_id = ? AND MONTH(tanggal) = ? AND YEAR(tanggal) = ?
+            ");
+            $stmtP->execute([$pegawaiId, $bulan, $tahun]);
+            $rowP = $stmtP->fetch();
+            if ($rowP) {
+                $statPresensi['total_hadir'] = (int)$rowP['total_hadir'];
+                $statPresensi['total_terlambat'] = (int)$rowP['total_terlambat'];
+                $statPresensi['total_sangat_baik'] = (int)$rowP['total_sangat_baik'];
+                $statPresensi['total_terlambat_ringan'] = (int)$rowP['total_terlambat_ringan'];
+                $statPresensi['total_terlambat_berat'] = (int)$rowP['total_terlambat_berat'];
+                $statPresensi['total_izin'] = (int)$rowP['total_izin'];
+                $statPresensi['total_sakit'] = (int)$rowP['total_sakit'];
+                $statPresensi['total_alpa'] = (int)$rowP['total_alpa'];
+
+                $totalMasuk = $statPresensi['total_hadir'];
+                if ($totalMasuk > 0) {
+                    $bobot = ($statPresensi['total_sangat_baik'] * 100) + ($statPresensi['total_terlambat_ringan'] * 80) + ($statPresensi['total_terlambat_berat'] * 40);
+                    $statPresensi['indeks_disiplin'] = min(100.0, max(0.0, round($bobot / ($totalMasuk * 100) * 100, 1)));
+                }
+            }
+
+            // Riwayat 5 kehadiran terakhir
+            $stmtR = $this->pdo->prepare("
+                SELECT tanggal, jam_masuk, jam_keluar, status_kehadiran, kategori_disiplin
+                FROM presensi
+                WHERE pegawai_id = ?
+                ORDER BY tanggal DESC
+                LIMIT 5
+            ");
+            $stmtR->execute([$pegawaiId]);
+            $statPresensi['riwayat'] = $stmtR->fetchAll();
+        } catch (Exception $e) {}
+
+        // 3. Data Beban Mengajar SKS Dosen (Modul Tasya)
+        $dataSks = [
+            'total_sks'   => 0,
+            'total_honor' => 0.0,
+            'daftar_mk'   => []
+        ];
+        if ($pegawai['jenis_pegawai'] === 'Dosen') {
+            try {
+                $semester = ($bulan >= 7) ? 'Gasal' : 'Genap';
+                $stmtSks = $this->pdo->prepare("
+                    SELECT kode_mata_kuliah, nama_mata_kuliah, kelas, jumlah_sks, honor_per_sks,
+                           (jumlah_sks * honor_per_sks) AS honor_kelas
+                    FROM beban_mengajar_dosen
+                    WHERE dosen_id = ? AND (semester = ? OR tahun_akademik LIKE ?)
+                    ORDER BY id ASC
+                ");
+                $stmtSks->execute([$pegawaiId, $semester, "%$tahun%"]);
+                $listMk = $stmtSks->fetchAll();
+
+                $totSks = 0;
+                $totHonor = 0.0;
+                foreach ($listMk as $mk) {
+                    $totSks += (int)$mk['jumlah_sks'];
+                    $totHonor += (float)$mk['honor_kelas'];
+                }
+                $dataSks['total_sks'] = $totSks;
+                $dataSks['total_honor'] = $totHonor;
+                $dataSks['daftar_mk'] = $listMk;
+            } catch (Exception $e) {}
+        }
+
+        // 4. Komputasi Finansial Remunerasi Bulan Ini (Modul Jenny)
+        $gajiPokok = (float)($pegawai['gaji_pokok'] ?? 0);
+        $tunjanganJabatan = (float)($pegawai['tunjangan_jabatan'] ?? 0);
+        $tarifTunjPresensi = (float)($pegawai['tunjangan_presensi'] ?? 0);
+        $tunjanganPresensiDiterima = $statPresensi['total_hadir'] * $tarifTunjPresensi;
+        $honorSks = $dataSks['total_honor'];
+
+        $totalGaji = $gajiPokok + $tunjanganJabatan + $tunjanganPresensiDiterima + $honorSks;
+
+        $finansial = [
+            'gaji_pokok'          => $gajiPokok,
+            'tunjangan_jabatan'   => $tunjanganJabatan,
+            'tarif_presensi'      => $tarifTunjPresensi,
+            'hari_hadir'          => $statPresensi['total_hadir'],
+            'tunjangan_presensi'  => $tunjanganPresensiDiterima,
+            'honor_sks'           => $honorSks,
+            'total_sks'           => $dataSks['total_sks'],
+            'total_pendapatan'    => $totalGaji,
+            'bulan_label'         => date('F Y', mktime(0, 0, 0, $bulan, 10, $tahun))
+        ];
+
+        return [
+            'pegawai'   => $pegawai,
+            'presensi'  => $statPresensi,
+            'sks'       => $dataSks,
+            'finansial' => $finansial
+        ];
+    }
 }

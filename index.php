@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/modules/auth/auth_helper.php';
 require_once __DIR__ . '/modules/presensi/presensi_handler.php';
 require_once __DIR__ . '/modules/izin/izin_handler.php';
 require_once __DIR__ . '/modules/sks/sks_handler.php';
@@ -12,7 +13,7 @@ require_once __DIR__ . '/modules/sks/sks_handler.php';
 $message = '';
 $messageType = '';
 
-// Data Pegawai Simulasi Sesi Aktif
+// Profil Pegawai Aktif (Dinamis dari Sesi atau Fallback Default Dosen Tasya)
 $pegawaiAktif = [
     'id'            => 1,
     'nip'           => '199208152020122001',
@@ -24,6 +25,39 @@ $pegawaiAktif = [
     'status'        => 'Pegawai Aktif',
     'email'         => 'tasya.tara@unika.ac.id'
 ];
+
+if ($pdo) {
+    // Jika ada sesi login aktif, ambil data riil pegawai dari basis data
+    if (is_logged_in() && !empty($_SESSION['user_id'])) {
+        try {
+            $stmtUserPegawai = $pdo->prepare("
+                SELECT p.*, uk.nama_unit, j.nama_jabatan 
+                FROM pegawai p
+                LEFT JOIN unit_kerja uk ON p.unit_kerja_id = uk.id
+                LEFT JOIN jabatan j ON p.jabatan_id = j.id
+                WHERE p.user_id = ?
+                LIMIT 1
+            ");
+            $stmtUserPegawai->execute([$_SESSION['user_id']]);
+            $rowP = $stmtUserPegawai->fetch();
+            if ($rowP) {
+                $pegawaiAktif = [
+                    'id'            => (int)$rowP['id'],
+                    'nip'           => $rowP['nip'] ?? '-',
+                    'nidn'          => $rowP['nidn'] ?? '-',
+                    'nama'          => $rowP['nama_lengkap'],
+                    'jenis_pegawai' => $rowP['jenis_pegawai'] ?? 'Dosen Tetap',
+                    'unit_kerja'    => $rowP['nama_unit'] ?? 'Universitas Katolik Soegijapranata',
+                    'jabatan'       => $rowP['nama_jabatan'] ?? 'Pegawai Universitas',
+                    'status'        => 'Pegawai Aktif',
+                    'email'         => $rowP['email'] ?? '-'
+                ];
+            }
+        } catch (Exception $e) {
+            // Gunakan fallback profil default
+        }
+    }
+}
 
 // Inisialisasi Handler jika Database terhubung
 $dataPresensi = ['statistik' => ['total_hadir' => 18, 'total_terlambat' => 1, 'total_sangat_baik' => 17, 'total_terlambat_ringan' => 1, 'total_terlambat_berat' => 0, 'total_izin' => 1, 'total_sakit' => 0, 'total_alpa' => 0, 'indeks_disiplin' => 97.2], 'riwayat' => []];
@@ -214,14 +248,21 @@ if ($pdo) {
 
         <div class="d-flex align-items-center gap-3 ms-auto">
             <div class="d-none d-md-flex flex-column text-end">
-                <span class="fw-semibold small"><?= htmlspecialchars($pegawaiAktif['nama']) ?></span>
+                <div class="d-flex align-items-center justify-content-end gap-2">
+                    <span class="fw-semibold small"><?= htmlspecialchars($pegawaiAktif['nama']) ?></span>
+                    <?php if (is_logged_in()): ?>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.65rem;">
+                            <i class="bi bi-circle-fill" style="font-size: 0.4rem;"></i> <?= ucfirst($_SESSION['role'] ?? 'pegawai') ?>
+                        </span>
+                    <?php endif; ?>
+                </div>
                 <span class="text-muted" style="font-size: 0.75rem;"><?= htmlspecialchars($pegawaiAktif['jabatan']) ?></span>
             </div>
             <div class="dropdown">
                 <button class="btn btn-light rounded-circle p-2 border shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="bi bi-person-circle fs-5 text-primary"></i>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-2" style="min-width: 270px;">
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-2" style="min-width: 275px;">
                     <li class="px-3 py-2 bg-light rounded-2 mb-2">
                         <div class="fw-bold text-dark small"><?= htmlspecialchars($pegawaiAktif['nama']) ?></div>
                         <div class="text-muted" style="font-size: 0.75rem;">NIP: <?= $pegawaiAktif['nip'] ?></div>
@@ -233,10 +274,11 @@ if ($pdo) {
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/sks/index.php"><i class="bi bi-mortarboard text-success me-2"></i> Beban SKS Dosen</a></li>
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/kalkulator/index.php"><i class="bi bi-calculator text-danger me-2"></i> Gaji Karyawan</a></li>
                     <li><hr class="dropdown-divider my-2"></li>
-                    <li><h6 class="dropdown-header text-uppercase text-muted fw-bold px-3 py-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Modul Auth & User (Mia)</h6></li>
-                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/users/index.php"><i class="bi bi-people-fill text-primary me-2"></i> Manajemen Akun User</a></li>
-                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/pegawai/index.php"><i class="bi bi-person-badge-fill text-success me-2"></i> Master Data Pegawai</a></li>
-                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="login.php"><i class="bi bi-box-arrow-in-right text-dark me-2"></i> Halaman Login Multi-Role</a></li>
+                    <?php if (is_logged_in()): ?>
+                        <li><a class="dropdown-item py-2 px-3 rounded-2 text-danger fw-semibold" href="logout.php"><i class="bi bi-box-arrow-right me-2"></i> Keluar Sistem (Logout)</a></li>
+                    <?php else: ?>
+                        <li><a class="dropdown-item py-2 px-3 rounded-2 text-primary fw-semibold" href="login.php"><i class="bi bi-box-arrow-in-right me-2"></i> Masuk Sistem (Login)</a></li>
+                    <?php endif; ?>
                 </ul>
             </div>
         </div>
