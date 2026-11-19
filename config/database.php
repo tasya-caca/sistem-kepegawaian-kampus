@@ -4,6 +4,9 @@
  * Sistem Informasi Kepegawaian Kampus
  */
 
+// Set zona waktu aplikasi ke Waktu Indonesia Barat (WIB)
+date_default_timezone_set('Asia/Jakarta');
+
 $host     = '127.0.0.1';
 $username = 'root';
 $password = '';
@@ -23,6 +26,8 @@ foreach ($databaseCandidates as $dbName) {
         ]);
         $pdo = $testPdo;
         $database = $dbName;
+        // Set zona waktu MySQL ke +07:00 (WIB)
+        $pdo->exec("SET time_zone = '+07:00';");
         break;
     } catch (PDOException $e) {
         // Lanjutkan percobaan ke database kandidat berikutnya
