@@ -100,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Sistem Informasi Kepegawaian Kampus</title>
+    <title>Login - Sistem Kepegawaian</title>
     <!-- Framework & Fonts Seragam dengan SIMPEG -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -238,7 +238,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="brand-badge">
                 <i class="bi bi-mortarboard-fill"></i>
             </div>
-            <h4 class="fw-bold mb-1">SISTEM KEPEGAWAIAN KAMPUS</h4>
+            <h4 class="fw-bold mb-1">SISTEM KEPEGAWAIAN</h4>
             <p class="mb-0 text-white-50 small">Single Gateway Login Multi-role</p>
         </div>
 
@@ -338,7 +338,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <div class="bg-light py-2 text-center border-top">
             <small class="text-muted" style="font-size: 0.72rem;">
-                Sistem Informasi Kepegawaian Kampus &copy; <?= date('Y') ?> &bull; Modul Autentikasi
+                Sistem Kepegawaian &copy; <?= date('Y') ?> &bull; Modul Autentikasi
             </small>
         </div>
     </div>

@@ -55,7 +55,7 @@ $sisaCuti = max(0, $kuotaTahunan - $totalHariDisetujui);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Layanan Pengajuan & Verifikasi Cuti / Izin - SIMPEG Kampus</title>
+    <title>Layanan Pengajuan & Verifikasi Cuti / Izin - Sistem Kepegawaian</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -321,7 +321,7 @@ $sisaCuti = max(0, $kuotaTahunan - $totalHariDisetujui);
                 <div class="mt-3 p-3 bg-light rounded-3 border">
                     <small class="text-muted d-block">
                         <i class="bi bi-info-circle text-primary me-1"></i>
-                        <strong>Catatan Integrasi:</strong> Apabila permohonan berstatus <strong>Disetujui</strong>, sistem SIMPEG secara otomatis memasukkan jadwal tersebut ke rekapitulasi presensi harian sebagai status <em>Izin</em> atau <em>Sakit</em> sehingga pegawai tidak tercatat Alpa.
+                        <strong>Catatan Integrasi:</strong> Apabila permohonan berstatus <strong>Disetujui</strong>, sistem Kepegawaian secara otomatis memasukkan jadwal tersebut ke rekapitulasi presensi harian sebagai status <em>Izin</em> atau <em>Sakit</em> sehingga pegawai tidak tercatat Alpa.
                     </small>
                 </div>
             </div>

@@ -28,17 +28,17 @@ if ($pdo) {
     }
 }
 
-// Fallback data jika tabel belum diisi
+// Identitas Pegawai Aktif (Default Dosen Dr. Aulia Rahmawati)
 if (!$pegawai) {
     $pegawai = [
         'id'                 => 1,
         'nip'                => '199208152020122001',
         'nidn'               => '0615089201',
-        'nama_lengkap'       => 'Agustina Tasya Tara, S.Kom., M.Kom.',
+        'nama_lengkap'       => 'Dr. Aulia Rahmawati, S.Kom., M.Kom.',
         'jenis_pegawai'      => 'Dosen',
         'nama_unit'          => 'Fakultas Ilmu Komputer',
         'nama_jabatan'       => 'Dosen Tetap',
-        'email'              => 'tasya.tara@unika.ac.id',
+        'email'              => 'aulia.rahmawati@unika.ac.id',
         'gaji_pokok'         => 4500000.00,
         'tunjangan_presensi' => 500000.00,
         'tunjangan_jabatan'  => 1500000.00,
@@ -166,7 +166,7 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kalkulator Gaji & Remunerasi - SIMPEG Kampus</title>
+    <title>Kalkulator Gaji & Remunerasi - Sistem Kepegawaian</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -269,7 +269,7 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
 
     <!-- Kop Slip Gaji Saat Print -->
     <div class="print-header text-center mb-4 pb-3 border-bottom">
-        <h4 class="fw-bold mb-1">UNIVERSITAS KATOLIK SOEGIJAPRANATA</h4>
+        <h4 class="fw-bold mb-1">UNIVERSITAS</h4>
         <h5 class="fw-semibold text-secondary mb-1">SLIP GAJI DAN REMUNERASI DOSEN</h5>
         <small class="text-muted">Periode: <?= $namaBulanList[$bulanDipilih] ?> <?= $tahunDipilih ?></small>
     </div>
@@ -286,7 +286,7 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
                         <?= htmlspecialchars($pegawai['jenis_pegawai'] ?? 'Dosen') ?>
                     </span>
                 </div>
-                <h3 class="fw-bold mb-1 text-white"><?= htmlspecialchars($pegawai['nama_lengkap'] ?? 'Agustina Tasya Tara, S.Kom., M.Kom.') ?></h3>
+                <h3 class="fw-bold mb-1 text-white"><?= htmlspecialchars($pegawai['nama_lengkap'] ?? 'Dr. Aulia Rahmawati, S.Kom., M.Kom.') ?></h3>
                 <div class="text-white-50 small d-flex flex-wrap gap-3">
                     <span><i class="bi bi-person-badge me-1"></i>NIP: <?= htmlspecialchars($pegawai['nip'] ?? '-') ?></span>
                     <span><i class="bi bi-building me-1"></i><?= htmlspecialchars($pegawai['nama_unit'] ?? 'Fakultas Ilmu Komputer') ?></span>
@@ -558,7 +558,7 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
 <!-- Footer -->
 <footer class="mt-5 py-3 bg-white border-top text-center text-muted small no-print">
     <div class="container">
-        <span>&copy; <?= date('Y') ?> Sistem Informasi Kepegawaian Kampus — Universitas Katolik Soegijapranata.</span>
+        <span>&copy; <?= date('Y') ?> Sistem Kepegawaian — Universitas.</span>
     </div>
 </footer>
 

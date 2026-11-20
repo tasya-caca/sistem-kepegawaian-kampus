@@ -1,539 +1,231 @@
 <?php
 /**
+ * Portal Utama (Landing Gateway)
  * Sistem Informasi Kepegawaian Kampus (SIMPEG)
- * Dashboard Utama Portal Pegawai & Dosen
+ * Universitas Katolik Soegijapranata
  */
 
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/modules/auth/auth_helper.php';
-require_once __DIR__ . '/modules/presensi/presensi_handler.php';
-require_once __DIR__ . '/modules/izin/izin_handler.php';
-require_once __DIR__ . '/modules/sks/sks_handler.php';
 
-$message = '';
-$messageType = '';
-
-// Profil Pegawai Aktif (Dinamis dari Sesi atau Fallback Default Dosen Tasya)
-$pegawaiAktif = [
-    'id'            => 1,
-    'nip'           => '199208152020122001',
-    'nidn'          => '0615089201',
-    'nama'          => 'Agustina Tasya Tara, S.Kom., M.Kom.',
-    'jenis_pegawai' => 'Dosen Tetap',
-    'unit_kerja'    => 'Fakultas Ilmu Komputer',
-    'jabatan'       => 'Lektor / Dosen Sistem Informasi',
-    'status'        => 'Pegawai Aktif',
-    'email'         => 'tasya.tara@unika.ac.id'
-];
-
-if ($pdo) {
-    // Jika ada sesi login aktif, ambil data riil pegawai dari basis data
-    if (is_logged_in() && !empty($_SESSION['user_id'])) {
-        try {
-            $stmtUserPegawai = $pdo->prepare("
-                SELECT p.*, uk.nama_unit, j.nama_jabatan 
-                FROM pegawai p
-                LEFT JOIN unit_kerja uk ON p.unit_kerja_id = uk.id
-                LEFT JOIN jabatan j ON p.jabatan_id = j.id
-                WHERE p.user_id = ?
-                LIMIT 1
-            ");
-            $stmtUserPegawai->execute([$_SESSION['user_id']]);
-            $rowP = $stmtUserPegawai->fetch();
-            if ($rowP) {
-                $pegawaiAktif = [
-                    'id'            => (int)$rowP['id'],
-                    'nip'           => $rowP['nip'] ?? '-',
-                    'nidn'          => $rowP['nidn'] ?? '-',
-                    'nama'          => $rowP['nama_lengkap'],
-                    'jenis_pegawai' => $rowP['jenis_pegawai'] ?? 'Dosen Tetap',
-                    'unit_kerja'    => $rowP['nama_unit'] ?? 'Universitas Katolik Soegijapranata',
-                    'jabatan'       => $rowP['nama_jabatan'] ?? 'Pegawai Universitas',
-                    'status'        => 'Pegawai Aktif',
-                    'email'         => $rowP['email'] ?? '-'
-                ];
-            }
-        } catch (Exception $e) {
-            // Gunakan fallback profil default
-        }
+// Jika sudah login, langsung arahkan ke dashboard masing-masing
+if (is_logged_in()) {
+    $role = strtolower($_SESSION['role'] ?? 'pegawai');
+    $root = get_base_url();
+    if ($role === 'rektor') {
+        header("Location: {$root}/modules/rektor/index.php");
+    } elseif ($role === 'admin') {
+        header("Location: {$root}/modules/users/index.php");
+    } else {
+        header("Location: {$root}/dashboard.php");
     }
+    exit;
 }
-
-// Inisialisasi Handler jika Database terhubung
-$dataPresensi = ['statistik' => ['total_hadir' => 18, 'total_terlambat' => 1, 'total_sangat_baik' => 17, 'total_terlambat_ringan' => 1, 'total_terlambat_berat' => 0, 'total_izin' => 1, 'total_sakit' => 0, 'total_alpa' => 0, 'indeks_disiplin' => 97.2], 'riwayat' => []];
-$riwayatIzin = [];
-$dataSks = ['daftar' => [], 'total_sks' => 12, 'total_honor' => 1200000];
-$statusHariIni = [
-    'sudah_masuk'       => false,
-    'sudah_keluar'      => false,
-    'jam_masuk'         => null,
-    'jam_keluar'        => null,
-    'kategori_disiplin' => null,
-    'bisa_absen_masuk'  => true,
-    'bisa_absen_keluar' => false,
-    'status_label'      => 'Belum Melakukan Presensi'
-];
-
-if ($pdo) {
-    $presensiHandler = new PresensiHandler($pdo);
-    $izinHandler = new IzinHandler($pdo);
-    $sksHandler = new SksHandler($pdo);
-
-    // Proses Quick Action Absen dari Dashboard
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['quick_absen'])) {
-        $aksi = $_POST['quick_absen'];
-        if ($aksi === 'masuk') {
-            $res = $presensiHandler->absenMasuk($pegawaiAktif['id'], $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
-            $message = $res['message'];
-            $messageType = $res['status'];
-        } elseif ($aksi === 'keluar') {
-            $res = $presensiHandler->absenKeluar($pegawaiAktif['id']);
-            $message = $res['message'];
-            $messageType = $res['status'];
-        }
-    }
-
-    try {
-        $dataPresensi = $presensiHandler->getRekapBulanan($pegawaiAktif['id'], date('m'), date('Y'));
-        $statusHariIni = $presensiHandler->getStatusHariIni($pegawaiAktif['id']);
-        $riwayatIzin = $izinHandler->getRiwayatIzinPegawai($pegawaiAktif['id']);
-        $dataSks = $sksHandler->getBebanMengajarDosen($pegawaiAktif['id']);
-    } catch (Exception $e) {
-        // Fallback jika tabel baru dibuat
-    }
-}
-
-
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Kepegawaian Kampus</title>
+    <title>Sistem Kepegawaian — Universitas</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        :root {
-            --primary-color: #2563eb;
-            --primary-dark: #1d4ed8;
-            --secondary-color: #475569;
-            --bg-body: #f8fafc;
-            --surface-card: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Inter', sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+            color: white;
             min-height: 100vh;
-        }
-
-        .navbar-simpeg {
-            background-color: #ffffff;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .brand-logo {
-            width: 38px;
-            height: 38px;
-            background: linear-gradient(135deg, #2563eb, #1e40af);
-            color: white;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-            font-size: 1.25rem;
-            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
-        }
-
-        .profile-banner {
-            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #2563eb 100%);
-            border-radius: 16px;
-            color: white;
-            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
             position: relative;
-            overflow: hidden;
-            box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.25);
+            overflow-x: hidden;
         }
 
-        .profile-banner::after {
+        /* Dekorasi Lingkaran Halus */
+        body::before {
             content: '';
             position: absolute;
-            top: -50%;
+            top: -20%;
             right: -10%;
-            width: 320px;
-            height: 320px;
-            background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%);
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, rgba(96, 165, 250, 0.18) 0%, transparent 70%);
             border-radius: 50%;
+            pointer-events: none;
         }
 
-        .stat-card {
-            background: var(--surface-card);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 1.3rem;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            left: -10%;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
         }
 
-        .stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        .portal-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1rem;
+            position: relative;
+            z-index: 1;
         }
 
-        .icon-circle {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
+        .portal-card {
+            max-width: 680px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .campus-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.45rem 1.15rem;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.6px;
+            color: #93c5fd;
+            backdrop-filter: blur(8px);
+            margin-bottom: 1.5rem;
+        }
+
+        .portal-icon {
+            width: 76px;
+            height: 76px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 20px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.4rem;
+            font-size: 2.2rem;
+            color: white;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
         }
 
-        .menu-portal-card {
-            background: var(--surface-card);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 1.5rem;
-            text-decoration: none;
-            color: inherit;
-            display: flex;
+        .portal-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.5px;
+            margin-bottom: 1rem;
+        }
+
+        .portal-title .highlight {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .portal-desc {
+            font-size: 1.05rem;
+            color: #cbd5e1;
+            line-height: 1.7;
+            margin-bottom: 2.25rem;
+            max-width: 580px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-enter {
+            display: inline-flex;
             align-items: center;
-            gap: 1.25rem;
-            transition: all 0.2s ease;
+            gap: 0.75rem;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 0.95rem 2.5rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 12px;
+            text-decoration: none;
+            box-shadow: 0 10px 25px -3px rgba(37, 99, 235, 0.45);
+            transition: all 0.25s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
-        .menu-portal-card:hover {
-            border-color: var(--primary-color);
-            background-color: #f1f5f9;
+        .btn-enter:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
             transform: translateY(-2px);
-            box-shadow: 0 8px 16px -4px rgba(37, 99, 235, 0.08);
-            color: inherit;
+            box-shadow: 0 14px 28px -3px rgba(37, 99, 235, 0.55);
+            color: white;
         }
 
-        .clock-display {
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: var(--primary-color);
-            letter-spacing: 1px;
+        .portal-footer {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            z-index: 1;
         }
 
-        .badge-soft-success { background-color: #dcfce7; color: #15803d; }
-        .badge-soft-warning { background-color: #fef9c3; color: #854d0e; }
-        .badge-soft-info { background-color: #e0f2fe; color: #0369a1; }
-        .badge-soft-primary { background-color: #dbeafe; color: #1d4ed8; }
+        @media (max-width: 576px) {
+            .portal-title { font-size: 1.85rem; }
+            .portal-desc { font-size: 0.95rem; }
+            .btn-enter { width: 100%; justify-content: center; }
+        }
     </style>
 </head>
 <body>
 
-<!-- Navbar Atas -->
-<nav class="navbar navbar-expand-lg navbar-simpeg sticky-top py-2 shadow-sm">
-    <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="index.php">
-            <span class="brand-logo"><i class="bi bi-buildings"></i></span>
+    <!-- Konten Utama Portal (Center Gateway) -->
+    <main class="portal-container">
+        <div class="portal-card">
+            
+            <div class="campus-badge">
+                <i class="bi bi-shield-check"></i>
+                UNIVERSITAS
+            </div>
+
             <div>
-                <span class="d-block lh-1 fs-5">SISTEM KEPEGAWAIAN KAMPUS</span>
-                <small class="text-muted fw-normal" style="font-size: 0.75rem;">Sistem Informasi Kepegawaian Terpadu</small>
-            </div>
-        </a>
-
-        <div class="d-flex align-items-center gap-3 ms-auto">
-            <div class="d-none d-md-flex flex-column text-end">
-                <div class="d-flex align-items-center justify-content-end gap-2">
-                    <span class="fw-semibold small"><?= htmlspecialchars($pegawaiAktif['nama']) ?></span>
-                    <?php if (is_logged_in()): ?>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.65rem;">
-                            <i class="bi bi-circle-fill" style="font-size: 0.4rem;"></i> <?= ucfirst($_SESSION['role'] ?? 'pegawai') ?>
-                        </span>
-                    <?php endif; ?>
+                <div class="portal-icon">
+                    <i class="bi bi-buildings"></i>
                 </div>
-                <span class="text-muted" style="font-size: 0.75rem;"><?= htmlspecialchars($pegawaiAktif['jabatan']) ?></span>
             </div>
-            <div class="dropdown">
-                <button class="btn btn-light rounded-circle p-2 border shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="bi bi-person-circle fs-5 text-primary"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-2" style="min-width: 275px;">
-                    <li class="px-3 py-2 bg-light rounded-2 mb-2">
-                        <div class="fw-bold text-dark small"><?= htmlspecialchars($pegawaiAktif['nama']) ?></div>
-                        <div class="text-muted" style="font-size: 0.75rem;">NIP: <?= $pegawaiAktif['nip'] ?></div>
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle mt-1" style="font-size: 0.7rem;"><?= $pegawaiAktif['unit_kerja'] ?></span>
-                    </li>
-                    <li><h6 class="dropdown-header text-uppercase text-muted fw-bold px-3 py-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Menu Kepegawaian</h6></li>
-                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/presensi/index.php"><i class="bi bi-clock-history text-primary me-2"></i> Presensi & Kehadiran</a></li>
-                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/izin/index.php"><i class="bi bi-file-earmark-medical text-info me-2"></i> Layanan Cuti & Izin</a></li>
-                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/sks/index.php"><i class="bi bi-mortarboard text-success me-2"></i> Beban SKS Dosen</a></li>
-                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/kalkulator/index.php"><i class="bi bi-calculator text-danger me-2"></i> Gaji Karyawan</a></li>
-                    <li><hr class="dropdown-divider my-2"></li>
-                    <?php if (is_logged_in()): ?>
-                        <li><a class="dropdown-item py-2 px-3 rounded-2 text-danger fw-semibold" href="logout.php"><i class="bi bi-box-arrow-right me-2"></i> Keluar Sistem (Logout)</a></li>
-                    <?php else: ?>
-                        <li><a class="dropdown-item py-2 px-3 rounded-2 text-primary fw-semibold" href="login.php"><i class="bi bi-box-arrow-in-right me-2"></i> Masuk Sistem (Login)</a></li>
-                    <?php endif; ?>
-                </ul>
+
+            <h1 class="portal-title">
+                <span class="highlight">Sistem Kepegawaian</span>
+            </h1>
+
+            <p class="portal-desc">
+                Portal layanan kepegawaian terpadu untuk Dosen dan Tenaga Kependidikan di lingkungan Universitas.
+            </p>
+
+            <div>
+                <a href="login.php" class="btn-enter">
+                    <i class="bi bi-box-arrow-in-right fs-5"></i>
+                    <span>Masuk ke Sistem</span>
+                </a>
             </div>
+
         </div>
-    </div>
-</nav>
+    </main>
 
-<div class="container py-4">
+    <!-- Footer Bersih -->
+    <footer class="portal-footer">
+        <div>&copy; <?= date('Y') ?> Sistem Kepegawaian &bull; Universitas</div>
+    </footer>
 
-    <!-- Notifikasi Alert jika ada aksi -->
-    <?php if ($message): ?>
-        <div class="alert alert-<?= $messageType === 'success' ? 'success' : 'danger' ?> alert-dismissible fade show border-0 shadow-sm" role="alert">
-            <i class="bi bi-info-circle-fill me-2"></i> <?= htmlspecialchars($message) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    <?php endif; ?>
-
-    <!-- Banner Profil Pegawai -->
-    <div class="profile-banner mb-4">
-        <div class="row align-items-center">
-            <div class="col-lg-8">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <span class="badge bg-white text-primary px-3 py-1 rounded-pill fw-semibold">
-                        <i class="bi bi-check-circle-fill me-1 text-success"></i> <?= $pegawaiAktif['status'] ?>
-                    </span>
-                    <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill">
-                        <?= $pegawaiAktif['jenis_pegawai'] ?>
-                    </span>
-                </div>
-                <h3 class="fw-bold mb-1"><?= htmlspecialchars($pegawaiAktif['nama']) ?></h3>
-                <p class="mb-0 text-white-50">
-                    <i class="bi bi-upc me-1"></i> NIP: <?= $pegawaiAktif['nip'] ?> &nbsp;|&nbsp;
-                    <i class="bi bi-building me-1"></i> <?= $pegawaiAktif['unit_kerja'] ?>
-                </p>
-            </div>
-            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-                <span class="d-inline-block bg-white bg-opacity-10 px-3 py-2 rounded-3 border border-white border-opacity-25">
-                    <i class="bi bi-calendar3 me-1"></i> <?= date('l, d F Y') ?>
-                </span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Baris 1: Widget Presensi Real-Time & Ringkasan Metrik -->
-    <div class="row g-3 mb-4">
-        <!-- Widget Presensi Harian -->
-        <div class="col-lg-5">
-            <div class="stat-card h-100 d-flex flex-column justify-content-between">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div>
-                        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-fingerprint text-primary me-1"></i> Presensi Harian Real-Time</h6>
-                        <small class="text-muted">Pencatatan stempel waktu server otomatis</small>
-                    </div>
-                    <span class="badge badge-soft-primary px-2 py-1 small">WIB</span>
-                </div>
-
-                <div class="text-center py-2">
-                    <div id="liveClock" class="clock-display mb-1"><?= date('H:i:s') ?> WIB</div>
-                    
-                    <!-- Indikator Toleransi 3-Tier -->
-                    <div class="d-flex justify-content-center gap-1 my-2 flex-wrap" style="font-size: 0.72rem;">
-                        <span class="badge bg-success-subtle text-success border border-success-subtle" title="Disiplin Penuh">
-                            <i class="bi bi-check-circle"></i> &le; 08:15 Tepat Waktu
-                        </span>
-                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" title="Toleransi Terlambat Ringan">
-                            <i class="bi bi-exclamation-circle"></i> 08:16-08:30 Toleransi
-                        </span>
-                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle" title="Terlambat Berat Evaluasi Pimpinan">
-                            <i class="bi bi-x-circle"></i> &gt; 08:30 Terlambat
-                        </span>
-                    </div>
-
-                    <form method="POST" class="d-flex gap-2 justify-content-center mt-3">
-                        <button type="submit" name="quick_absen" value="masuk" class="btn btn-success px-3 py-2 fw-medium shadow-sm" <?= !$statusHariIni['bisa_absen_masuk'] ? 'disabled' : '' ?>>
-                            <i class="bi bi-box-arrow-in-right me-1"></i> Absen Masuk
-                        </button>
-                        <button type="submit" name="quick_absen" value="keluar" class="btn btn-outline-danger px-3 py-2 fw-medium shadow-sm" <?= !$statusHariIni['bisa_absen_keluar'] ? 'disabled' : '' ?>>
-                            <i class="bi bi-box-arrow-right me-1"></i> Absen Keluar
-                        </button>
-                    </form>
-                </div>
-
-                <div class="border-top pt-2 mt-3 d-flex justify-content-between align-items-center small">
-                    <span class="text-muted">Status Hari Ini:</span>
-                    <?php if ($statusHariIni['sudah_keluar']): ?>
-                        <span class="badge bg-secondary-subtle text-secondary fw-semibold border"><i class="bi bi-check-all"></i> <?= htmlspecialchars($statusHariIni['status_label']) ?></span>
-                    <?php elseif ($statusHariIni['sudah_masuk']): ?>
-                        <?php 
-                            $badgeColor = ($statusHariIni['kategori_disiplin'] === 'Sangat Baik') ? 'success' : (($statusHariIni['kategori_disiplin'] === 'Terlambat Ringan') ? 'warning' : 'danger');
-                        ?>
-                        <span class="badge bg-<?= $badgeColor ?>-subtle text-<?= $badgeColor ?>-emphasis fw-semibold border"><i class="bi bi-clock-history"></i> <?= htmlspecialchars($statusHariIni['status_label']) ?></span>
-                    <?php else: ?>
-                        <span class="badge bg-primary-subtle text-primary fw-semibold border"><i class="bi bi-shield-check"></i> Siap Catat Kehadiran</span>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-
-        <!-- 4 Kotak Metrik Ringkasan -->
-        <div class="col-lg-7">
-            <div class="row g-3 h-100">
-                <div class="col-sm-6">
-                    <div class="stat-card h-100 d-flex align-items-center gap-3">
-                        <div class="icon-circle bg-primary bg-opacity-10 text-primary">
-                            <i class="bi bi-calendar-check"></i>
-                        </div>
-                        <div>
-                            <span class="text-muted small d-block">Kehadiran Bulan Ini</span>
-                            <h4 class="fw-bold mb-0 text-dark"><?= $dataPresensi['statistik']['total_hadir'] ?? 18 ?> Hari</h4>
-                            <small class="text-success"><i class="bi bi-award"></i> Indeks Disiplin: <?= $dataPresensi['statistik']['indeks_disiplin'] ?? 100 ?>%</small>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-sm-6">
-                    <div class="stat-card h-100 d-flex align-items-center gap-3">
-                        <div class="icon-circle bg-warning bg-opacity-10 text-warning">
-                            <i class="bi bi-hourglass-split"></i>
-                        </div>
-                        <div>
-                            <span class="text-muted small d-block">Evaluasi Kedisiplinan</span>
-                            <h4 class="fw-bold mb-0 text-dark"><?= $dataPresensi['statistik']['total_terlambat'] ?? 1 ?> Kali</h4>
-                            <small class="text-muted"><?= $dataPresensi['statistik']['total_sangat_baik'] ?? 0 ?> Sangat Baik | <?= $dataPresensi['statistik']['total_terlambat_ringan'] ?? 0 ?> Ringan</small>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-sm-6">
-                    <div class="stat-card h-100 d-flex align-items-center gap-3">
-                        <div class="icon-circle bg-info bg-opacity-10 text-info">
-                            <i class="bi bi-file-earmark-medical"></i>
-                        </div>
-                        <div>
-                            <span class="text-muted small d-block">Sisa Cuti Tahunan</span>
-                            <h4 class="fw-bold mb-0 text-dark">11 Hari</h4>
-                            <small class="text-muted">Dari total 12 hari</small>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-sm-6">
-                    <div class="stat-card h-100 d-flex align-items-center gap-3">
-                        <div class="icon-circle bg-success bg-opacity-10 text-success">
-                            <i class="bi bi-mortarboard"></i>
-                        </div>
-                        <div>
-                            <span class="text-muted small d-block">Beban Mengajar</span>
-                            <h4 class="fw-bold mb-0 text-dark"><?= $dataSks['total_sks'] ?? 12 ?> SKS</h4>
-                            <small class="text-muted">Semester Gasal</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Baris 2: Tabel Aktivitas Terkini -->
-    <div class="row g-3">
-        <!-- Ringkasan Presensi Terkini -->
-        <div class="col-lg-7">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-list-check text-primary me-2"></i>Catatan Presensi Terkini</h6>
-                    <a href="modules/presensi/index.php" class="text-decoration-none small fw-semibold">Lihat Semua <i class="bi bi-arrow-right"></i></a>
-                </div>
-                <div class="table-responsive">
-                    <table class="table table-sm table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Tanggal</th>
-                                <th>Jam Masuk</th>
-                                <th>Jam Keluar</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (empty($dataPresensi['riwayat'])): ?>
-                                <tr>
-                                    <td><strong>16 Nov 2026</strong></td>
-                                    <td>07:45:10</td>
-                                    <td>16:30:20</td>
-                                    <td><span class="badge bg-success">Hadir</span></td>
-                                </tr>
-                                <tr>
-                                    <td><strong>15 Nov 2026</strong></td>
-                                    <td>07:50:00</td>
-                                    <td>16:05:15</td>
-                                    <td><span class="badge bg-success">Hadir</span></td>
-                                </tr>
-                                <tr>
-                                    <td><strong>14 Nov 2026</strong></td>
-                                    <td>08:15:30</td>
-                                    <td>16:00:00</td>
-                                    <td><span class="badge bg-warning text-dark">Terlambat</span></td>
-                                </tr>
-                            <?php else: ?>
-                                <?php foreach (array_slice($dataPresensi['riwayat'], 0, 4) as $row): ?>
-                                    <tr>
-                                        <td><strong><?= date('d M Y', strtotime($row['tanggal'])) ?></strong></td>
-                                        <td><?= $row['jam_masuk'] ?? '-' ?></td>
-                                        <td><?= $row['jam_keluar'] ?? '-' ?></td>
-                                        <td><span class="badge bg-success"><?= $row['status_kehadiran'] ?></span></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Ringkasan Status Pengajuan Terakhir -->
-        <div class="col-lg-5">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-bell text-primary me-2"></i>Status Izin / Cuti Terakhir</h6>
-                    <a href="modules/izin/index.php" class="text-decoration-none small fw-semibold">Ajukan Izin <i class="bi bi-arrow-right"></i></a>
-                </div>
-                <div class="list-group list-group-flush small">
-                    <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
-                        <div>
-                            <div class="fw-semibold">Cuti Tahunan (3 Hari)</div>
-                            <small class="text-muted">10 Nov 2026 - 12 Nov 2026</small>
-                        </div>
-                        <span class="badge bg-success">Disetujui</span>
-                    </div>
-                    <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
-                        <div>
-                            <div class="fw-semibold">Izin Seminar Nasional</div>
-                            <small class="text-muted">04 Nov 2026 (1 Hari)</small>
-                        </div>
-                        <span class="badge bg-success">Disetujui</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-</div>
-
-<!-- Footer Resmi Portal -->
-<footer class="mt-5 py-3 bg-white border-top text-center text-muted small">
-    <div class="container">
-        <span>&copy; 2026 Sistem Informasi Kepegawaian Kampus — Universitas Katolik Soegijapranata. Hak Cipta Dilindungi.</span>
-    </div>
-</footer>
-
-<script>
-    function updateLiveClock() {
-        const now = new Date();
-        const timeString = now.toLocaleTimeString('id-ID', { hour12: false }) + ' WIB';
-        const el = document.getElementById('liveClock');
-        if (el) el.innerText = timeString;
-    }
-    setInterval(updateLiveClock, 1000);
-</script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ if (!is_logged_in()) {
     $_SESSION['nama_lengkap'] = 'Prof. Dr. Ridwan Sanjaya, S.E., S.Kom., MS.IEC.';
     $_SESSION['nip']          = '197705152002121001';
     $_SESSION['unit_kerja']   = 'Rektorat Universitas';
-    $_SESSION['jabatan']      = 'Rektor Universitas Katolik Soegijapranata';
+    $_SESSION['jabatan']      = 'Rektor Universitas';
 }
 
 // Proteksi Hak Akses: Rektor & Admin
@@ -117,7 +117,7 @@ if ($pdo) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Executive Dashboard Rektor - SIMPEG Kampus</title>
+    <title>Executive Dashboard Rektor - Sistem Kepegawaian</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -190,7 +190,7 @@ if ($pdo) {
         <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-white" href="../../index.php">
             <span class="badge bg-primary p-2 rounded-3"><i class="bi bi-buildings"></i></span>
             <div>
-                <span class="d-block lh-1 fs-5">SIMPEG UNIVERSITAS</span>
+                <span class="d-block lh-1 fs-5">SISTEM KEPEGAWAIAN</span>
                 <small class="text-white-50 fw-normal" style="font-size: 0.72rem;">Executive Information System (EIS)</small>
             </div>
         </a>

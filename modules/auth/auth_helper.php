@@ -61,7 +61,7 @@ function require_role(array $allowedRoles, string $redirectUrl = null): void {
     $normalizedRoles = array_map('strtolower', $allowedRoles);
     if (!in_array($currentRole, $normalizedRoles, true)) {
         $rootPath = get_base_url();
-        $target = $redirectUrl ?? ($rootPath . '/index.php');
+        $target = $redirectUrl ?? ($rootPath . '/dashboard.php');
         header("Location: {$target}?error=" . urlencode("Akses ditolak! Anda tidak memiliki izin untuk membuka halaman tersebut."));
         exit;
     }
@@ -83,7 +83,7 @@ function redirect_by_role(string $role): void {
             exit;
         case 'pegawai':
         default:
-            header("Location: {$root}/index.php");
+            header("Location: {$root}/dashboard.php");
             exit;
     }
 }

@@ -141,7 +141,7 @@ $pctStaf  = $stats['total_pegawai'] > 0 ? round(($stats['total_staf'] / $stats['
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Master Data Kepegawaian & Pencarian Terpusat - SIMPEG Kampus</title>
+    <title>Master Data Kepegawaian & Pencarian Terpusat - Sistem Kepegawaian</title>
     <!-- Framework & Fonts Seragam SIMPEG -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -332,7 +332,7 @@ $pctStaf  = $stats['total_pegawai'] > 0 ? round(($stats['total_staf'] / $stats['
         <a class="navbar-brand d-flex align-items-center gap-2" href="../../index.php">
             <span class="brand-logo"><i class="bi bi-mortarboard-fill"></i></span>
             <div class="d-flex flex-column">
-                <span class="fw-bold fs-5 text-dark lh-1">SIMPEG KAMPUS</span>
+                <span class="fw-bold fs-5 text-dark lh-1">SISTEM KEPEGAWAIAN</span>
                 <small class="text-muted fw-normal" style="font-size: 0.75rem;">Master Data & Biro Kepegawaian</small>
             </div>
         </a>
@@ -369,7 +369,7 @@ $pctStaf  = $stats['total_pegawai'] > 0 ? round(($stats['total_staf'] / $stats['
 
     <!-- Header Dokumen Cetak Fisik (Khusus Print) -->
     <div class="print-header">
-        <h3 class="fw-bold mb-0">UNIVERSITAS KATOLIK SOEGIJAPRANATA</h3>
+        <h3 class="fw-bold mb-0">UNIVERSITAS</h3>
         <h5 class="mb-1">BIRO KEPEGAWAIAN & BAUK UNIVERSITAS</h5>
         <p class="small text-muted mb-0">Laporan Rekapitulasi Data Kepegawaian & Struktur Jabatan - Dicetak pada: <?= date('d F Y H:i') ?> WIB</p>
     </div>
@@ -1382,7 +1382,7 @@ $pctStaf  = $stats['total_pegawai'] > 0 ? round(($stats['total_staf'] / $stats['
             </div>
             
             <div class="modal-footer bg-white border-top py-2 px-4 justify-content-between">
-                <small class="text-muted"><i class="bi bi-shield-check text-success me-1"></i> Terverifikasi SIMPEG Terpadu</small>
+                <small class="text-muted"><i class="bi bi-shield-check text-success me-1"></i> Terverifikasi Sistem Kepegawaian</small>
                 <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>

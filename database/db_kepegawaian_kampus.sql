@@ -138,7 +138,7 @@ ON DUPLICATE KEY UPDATE `status_aktif` = VALUES(`status_aktif`);
 
 -- 4. Data Master Pegawai
 INSERT INTO `pegawai` (`id`, `user_id`, `nip`, `nidn`, `nama_lengkap`, `jenis_pegawai`, `unit_kerja_id`, `jabatan_id`, `email`, `no_hp`, `gaji_pokok`, `tunjangan_presensi`) VALUES
-(1, 2, '199208152020122001', '0615089201', 'Agustina Tasya Tara, S.Kom., M.Kom.', 'Dosen', 1, 1, 'tasya.tara@unika.ac.id', '081234567890', 4500000.00, 500000.00)
+(1, 2, '199208152020122001', '0615089201', 'Dr. Aulia Rahmawati, S.Kom., M.Kom.', 'Dosen', 1, 1, 'aulia.rahmawati@unika.ac.id', '081234567890', 4500000.00, 500000.00)
 ON DUPLICATE KEY UPDATE `nama_lengkap` = VALUES(`nama_lengkap`);
 
 -- 5. Data Dummy Presensi
