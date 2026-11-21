@@ -41,7 +41,7 @@ function get_logged_in_user(): ?array {
 /**
  * Proteksi halaman: WAJIB Login
  */
-function require_login(string $redirectUrl = null): void {
+function require_login(?string $redirectUrl = null): void {
     if (!is_logged_in()) {
         $rootPath = get_base_url();
         $target = $redirectUrl ?? ($rootPath . '/login.php');
@@ -54,7 +54,7 @@ function require_login(string $redirectUrl = null): void {
  * Proteksi halaman berdasarkan Role tertentu
  * Contoh: require_role(['admin']);
  */
-function require_role(array $allowedRoles, string $redirectUrl = null): void {
+function require_role(array $allowedRoles, ?string $redirectUrl = null): void {
     require_login($redirectUrl);
     $currentRole = strtolower($_SESSION['role'] ?? '');
 
