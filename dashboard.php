@@ -281,6 +281,9 @@ if ($pdo) {
                         </div>
                     </li>
                     <li><h6 class="dropdown-header text-uppercase text-muted fw-bold px-3 py-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Menu Kepegawaian</h6></li>
+                    <?php if (isset($_SESSION['role']) && in_array(strtolower($_SESSION['role']), ['rektor', 'admin'])): ?>
+                        <li><a class="dropdown-item py-2 px-3 rounded-2 fw-semibold text-primary bg-primary-subtle mb-1" href="modules/rektor/index.php"><i class="bi bi-speedometer2 me-2"></i> Executive Dashboard Rektor</a></li>
+                    <?php endif; ?>
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/presensi/index.php"><i class="bi bi-clock-history text-primary me-2"></i> Presensi & Kehadiran</a></li>
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/izin/index.php"><i class="bi bi-file-earmark-medical text-info me-2"></i> Layanan Cuti & Izin</a></li>
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/sks/index.php"><i class="bi bi-mortarboard text-success me-2"></i> Beban SKS Dosen</a></li>
