@@ -475,7 +475,7 @@ class PegawaiHandler {
      * Employee 360° View: Agregasi Profil Lengkap, Presensi, SKS, dan Finansial Gaji
      * Sesuai fokus utama proposal sistem kepegawaian kampus
      */
-    public function getPegawai360Detail(int $pegawaiId, int $bulan = null, int $tahun = null): ?array {
+    public function getPegawai360Detail(int $pegawaiId, ?int $bulan = null, ?int $tahun = null): ?array {
         if (!$this->pdo) return null;
 
         $bulan = $bulan ?? (int)date('m');

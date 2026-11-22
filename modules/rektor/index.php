@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../auth/auth_helper.php';
+require_once __DIR__ . '/../pegawai/pegawai_handler.php';
 
 // Inisialisasi sesi rektor otomatis jika dibuka langsung (agar memudahkan peninjauan lokal)
 if (!is_logged_in()) {
@@ -106,6 +107,10 @@ if ($pdo) {
             $dataJumlahUnit[] = (int)$u['jumlah_pegawai'];
             $dataGajiUnit[] = (float)$u['estimasi_anggaran'];
         }
+
+        // F. Ambil Semua Daftar Pegawai untuk Monitoring Rektor
+        $pegawaiHandler = new PegawaiHandler($pdo);
+        $daftarPegawaiKampus = $pegawaiHandler->searchPegawai();
 
     } catch (Exception $e) {
         // Graceful fallback
@@ -209,9 +214,8 @@ if ($pdo) {
                         <div class="fw-bold text-dark small"><?= htmlspecialchars($currentUser['nama_lengkap']) ?></div>
                         <span class="badge bg-warning text-dark border mt-1" style="font-size: 0.7rem;">Hak Akses: Rektor / Pimpinan</span>
                     </li>
-                    <li><a class="dropdown-item py-2 rounded-2" href="../../index.php"><i class="bi bi-house me-2 text-primary"></i> Portal Dashboard Pegawai</a></li>
-                    <li><a class="dropdown-item py-2 rounded-2" href="../pegawai/index.php"><i class="bi bi-people-fill me-2 text-success"></i> Master Data SDM Kampus</a></li>
-                    <li><a class="dropdown-item py-2 rounded-2" href="../kalkulator/index.php"><i class="bi bi-calculator me-2 text-info"></i> Modul Penggajian & Slip</a></li>
+                    <li><a class="dropdown-item py-2 rounded-2" href="index.php"><i class="bi bi-speedometer2 me-2 text-primary"></i> Dashboard Rektor (Grafik)</a></li>
+                    <li><a class="dropdown-item py-2 rounded-2" href="pegawai.php"><i class="bi bi-people-fill me-2 text-primary"></i> Direktori & Kinerja Pegawai</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item py-2 rounded-2 text-danger fw-semibold" href="../../logout.php"><i class="bi bi-box-arrow-right me-2"></i> Keluar Sistem</a></li>
                 </ul>
@@ -387,9 +391,6 @@ if ($pdo) {
                     <?php endif; ?>
                 </tbody>
             </table>
-        </div>
-    </div>
-
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
