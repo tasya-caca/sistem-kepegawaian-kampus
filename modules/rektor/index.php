@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../auth/auth_helper.php';
+require_once __DIR__ . '/../pegawai/pegawai_handler.php';
 
 // Inisialisasi sesi rektor otomatis jika dibuka langsung (agar memudahkan peninjauan lokal)
 if (!is_logged_in()) {
@@ -106,6 +107,10 @@ if ($pdo) {
             $dataJumlahUnit[] = (int)$u['jumlah_pegawai'];
             $dataGajiUnit[] = (float)$u['estimasi_anggaran'];
         }
+
+        // F. Ambil Semua Daftar Pegawai untuk Monitoring Rektor
+        $pegawaiHandler = new PegawaiHandler($pdo);
+        $daftarPegawaiKampus = $pegawaiHandler->searchPegawai();
 
     } catch (Exception $e) {
         // Graceful fallback
@@ -209,7 +214,7 @@ if ($pdo) {
                         <div class="fw-bold text-dark small"><?= htmlspecialchars($currentUser['nama_lengkap']) ?></div>
                         <span class="badge bg-warning text-dark border mt-1" style="font-size: 0.7rem;">Hak Akses: Rektor / Pimpinan</span>
                     </li>
-                    <li><a class="dropdown-item py-2 rounded-2" href="../../index.php"><i class="bi bi-house me-2 text-primary"></i> Portal Dashboard Pegawai</a></li>
+                    <li><a class="dropdown-item py-2 rounded-2" href="../../dashboard.php"><i class="bi bi-person-workspace me-2 text-primary"></i> Portal Dashboard Pegawai</a></li>
                     <li><a class="dropdown-item py-2 rounded-2" href="../pegawai/index.php"><i class="bi bi-people-fill me-2 text-success"></i> Master Data SDM Kampus</a></li>
                     <li><a class="dropdown-item py-2 rounded-2" href="../kalkulator/index.php"><i class="bi bi-calculator me-2 text-info"></i> Modul Penggajian & Slip</a></li>
                     <li><hr class="dropdown-divider"></li>
@@ -390,9 +395,329 @@ if ($pdo) {
         </div>
     </div>
 
+    <!-- 4. TABEL DIREKTORI DOSEN & PEGAWAI KAMPUS (MONITORING REKTOR) -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white mb-4">
+        <div class="card-header bg-white border-0 pt-4 px-4 pb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-people-fill text-primary me-2"></i>Direktori Dosen & Pegawai Kampus</h5>
+                <p class="text-muted small mb-0">Klik nama dosen atau tombol <strong>Detail 360°</strong> untuk melihat rekap kehadiran, SKS, dan gajinya secara instan.</p>
+            </div>
+            <a href="../pegawai/index.php" class="btn btn-outline-primary btn-sm rounded-3 px-3">
+                <i class="bi bi-sliders me-1"></i> Kelola di Master Data
+            </a>
+        </div>
+
+        <div class="table-responsive p-3">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Nama Pegawai / NIP</th>
+                        <th>Kategori</th>
+                        <th>Unit Kerja & Jabatan</th>
+                        <th>Email Resmi</th>
+                        <th class="text-end pe-3">Aksi Monitoring</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($daftarPegawaiKampus)): ?>
+                        <tr><td colspan="5" class="text-center py-4 text-muted">Belum ada pegawai terdaftar.</td></tr>
+                    <?php else: ?>
+                        <?php foreach ($daftarPegawaiKampus as $p): ?>
+                            <tr>
+                                <td class="ps-3">
+                                    <a href="javascript:void(0)" onclick='openDetailModal(<?= json_encode($p) ?>)' class="fw-bold text-primary text-decoration-none d-block">
+                                        <?= htmlspecialchars($p['nama_lengkap']) ?>
+                                    </a>
+                                    <small class="text-muted">NIP: <?= htmlspecialchars($p['nip']) ?></small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                        <?= htmlspecialchars($p['jenis_pegawai']) ?>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-dark"><?= htmlspecialchars($p['nama_unit']) ?></div>
+                                    <small class="text-muted"><?= htmlspecialchars($p['nama_jabatan']) ?></small>
+                                </td>
+                                <td>
+                                    <a href="mailto:<?= htmlspecialchars($p['email']) ?>" class="text-muted text-decoration-none">
+                                        <?= htmlspecialchars($p['email']) ?>
+                                    </a>
+                                </td>
+                                <td class="text-end pe-3">
+                                    <button class="btn btn-sm btn-primary px-3 rounded-pill" onclick='openDetailModal(<?= json_encode($p) ?>)'>
+                                        <i class="bi bi-eye me-1"></i> Rekap 360°
+                                    </button>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- MODAL: EMPLOYEE 360° INTEGRATED DETAIL UNTUK REKTOR -->
+<div class="modal fade" id="modalDetailPegawai" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header text-white p-3" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="bg-white bg-opacity-20 rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                        <i class="bi bi-person-bounding-box fs-5"></i>
+                    </div>
+                    <div>
+                        <h6 class="modal-title fw-bold mb-0">Rekapitulasi Kinerja Pegawai Terpadu (Employee 360°)</h6>
+                        <small class="text-white-50" style="font-size: 0.72rem;">Supervisi Eksekutif Rektor &bull; Presensi Real-Time &bull; Beban SKS &bull; Remunerasi</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            
+            <div class="modal-body p-4 bg-light">
+                <!-- Header Profil Pegawai -->
+                <div class="card border-0 shadow-sm rounded-3 p-3 bg-white mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle bg-primary bg-opacity-10 border border-primary border-opacity-25 d-flex align-items-center justify-content-center text-primary fw-bold" style="width: 60px; height: 60px; font-size: 1.6rem;" id="detailAvatar">
+                            -
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                <h5 class="fw-bold mb-0 text-dark" id="detailNama">-</h5>
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-0" id="detailJenis">-</span>
+                            </div>
+                            <div class="text-muted small">
+                                <i class="bi bi-upc me-1"></i> NIP: <strong id="detailNip">-</strong> &nbsp;&bull;&nbsp; 
+                                <span id="detailNidnWrap"><i class="bi bi-mortarboard me-1"></i> NIDN: <strong id="detailNidn">-</strong> &nbsp;&bull;&nbsp;</span>
+                                <i class="bi bi-building me-1"></i> <span id="detailUnit">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nav Tabs -->
+                <ul class="nav nav-pills nav-fill mb-3 bg-white p-1 rounded-3 border shadow-sm small fw-semibold" id="pills-tab-360">
+                    <li class="nav-item">
+                        <button class="nav-link active py-2" data-bs-toggle="pill" data-bs-target="#tab-360-profil">
+                            <i class="bi bi-person-lines-fill me-1"></i> 1. Struktur & Jabatan
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link py-2" data-bs-toggle="pill" data-bs-target="#tab-360-presensi">
+                            <i class="bi bi-clock-history me-1"></i> 2. Presensi & Disiplin
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link py-2" data-bs-toggle="pill" data-bs-target="#tab-360-gaji">
+                            <i class="bi bi-cash-coin me-1"></i> 3. Remunerasi & Gaji
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content" id="pills-tabContent-360">
+                    <!-- Tab 1: Struktur & Jabatan -->
+                    <div class="tab-pane fade show active" id="tab-360-profil">
+                        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                            <div class="row g-3 small">
+                                <div class="col-sm-6">
+                                    <span class="text-muted d-block">Jabatan Fungsional</span>
+                                    <strong class="text-dark fs-6" id="detailJabatan">-</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="text-muted d-block">Unit Kerja / Fakultas</span>
+                                    <strong class="text-dark fs-6" id="detailUnitKerjaTab">-</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="text-muted d-block">Email Resmi Kampus</span>
+                                    <a href="#" id="detailEmail" class="text-primary text-decoration-none fw-medium">-</a>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="text-muted d-block">Nomor Telepon / WhatsApp</span>
+                                    <span id="detailNoHp" class="text-dark fw-medium">-</span>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="text-muted d-block">Gaji Pokok Terdaftar</span>
+                                    <span id="detailGajiPokokTab" class="text-success fw-bold fs-6">-</span>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="text-muted d-block">Tunjangan Jabatan</span>
+                                    <span id="detailTunjanganJabatanTab" class="text-success fw-bold fs-6">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Presensi & Kedisiplinan -->
+                    <div class="tab-pane fade" id="tab-360-presensi">
+                        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="fw-bold small text-dark"><i class="bi bi-calendar-check text-primary me-1"></i> Rekapitulasi Presensi Bulan Berjalan</span>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" id="detailIndeksDisiplin">
+                                    Indeks Disiplin: 100%
+                                </span>
+                            </div>
+
+                            <div class="row g-2 text-center mb-3">
+                                <div class="col-3">
+                                    <div class="p-2 bg-light rounded-2 border">
+                                        <small class="text-muted d-block" style="font-size: 0.7rem;">Hadir</small>
+                                        <strong class="text-success fs-5" id="detailTotalHadir">0</strong>
+                                        <small class="text-muted d-block" style="font-size: 0.65rem;">Hari</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="p-2 bg-light rounded-2 border">
+                                        <small class="text-muted d-block" style="font-size: 0.7rem;">Terlambat</small>
+                                        <strong class="text-warning fs-5" id="detailTotalTerlambat">0</strong>
+                                        <small class="text-muted d-block" style="font-size: 0.65rem;">Kali</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="p-2 bg-light rounded-2 border">
+                                        <small class="text-muted d-block" style="font-size: 0.7rem;">Izin / Cuti</small>
+                                        <strong class="text-info fs-5" id="detailTotalIzin">0</strong>
+                                        <small class="text-muted d-block" style="font-size: 0.65rem;">Hari</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="p-2 bg-light rounded-2 border">
+                                        <small class="text-muted d-block" style="font-size: 0.7rem;">Sakit / Alpa</small>
+                                        <strong class="text-danger fs-5" id="detailTotalSakit">0</strong>
+                                        <small class="text-muted d-block" style="font-size: 0.65rem;">Hari</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Remunerasi & Gaji -->
+                    <div class="tab-pane fade" id="tab-360-gaji">
+                        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                                <span class="fw-bold small text-dark"><i class="bi bi-calculator text-primary me-1"></i> Rincian Komponen Pendapatan Bulan Ini</span>
+                                <span class="badge bg-light text-muted border small" id="detailBulanGaji">Bulan Berjalan</span>
+                            </div>
+
+                            <table class="table table-sm table-borderless small mb-2">
+                                <tbody>
+                                    <tr>
+                                        <td class="text-muted">Gaji Pokok</td>
+                                        <td class="text-end fw-medium" id="detailGajiPokokVal">-</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">Tunjangan Jabatan</td>
+                                        <td class="text-end fw-medium" id="detailTunjanganJabatanVal">-</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">Tunjangan Presensi (<span id="detailHariPresensiVal">0</span> hari hadir)</td>
+                                        <td class="text-end fw-medium" id="detailTunjanganPresensiVal">-</td>
+                                    </tr>
+                                    <tr id="rowHonorSksWrap">
+                                        <td class="text-muted">Honor SKS Mengajar (<span id="detailTotalSksVal">0</span> SKS)</td>
+                                        <td class="text-end fw-medium" id="detailHonorSksVal">-</td>
+                                    </tr>
+                                    <tr class="border-top fw-bold fs-6">
+                                        <td class="text-dark pt-2">TOTAL PENDAPATAN DITERIMA</td>
+                                        <td class="text-end text-success pt-2" id="detailTotalGajiVal">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="text-end mt-2 pt-2 border-top">
+                                <a href="../kalkulator/index.php" class="btn btn-outline-primary btn-sm px-3 fw-medium">
+                                    <i class="bi bi-printer me-1"></i> Buka Modul Slip Gaji
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer bg-white border-top py-2 px-4 justify-content-between">
+                <small class="text-muted"><i class="bi bi-shield-check text-success me-1"></i> Akses Monitoring Eksekutif Rektorat</small>
+                <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Buka Modal Detail Profil Terpadu (Employee 360°)
+    function openDetailModal(p) {
+        document.getElementById('detailAvatar').innerText = (p.nama_lengkap || 'P').charAt(0).toUpperCase();
+        document.getElementById('detailNama').innerText = p.nama_lengkap;
+        document.getElementById('detailJenis').innerText = p.jenis_pegawai;
+        document.getElementById('detailNip').innerText = p.nip;
+        
+        const nidnWrap = document.getElementById('detailNidnWrap');
+        if (p.nidn) {
+            nidnWrap.style.display = 'inline';
+            document.getElementById('detailNidn').innerText = p.nidn;
+        } else {
+            nidnWrap.style.display = 'none';
+        }
+
+        const unitName = p.nama_unit + (p.kategori_unit ? ' (' + p.kategori_unit + ')' : '');
+        document.getElementById('detailUnit').innerText = unitName;
+        document.getElementById('detailUnitKerjaTab').innerText = unitName;
+        document.getElementById('detailJabatan').innerText = p.nama_jabatan;
+        
+        const emailLink = document.getElementById('detailEmail');
+        emailLink.innerText = p.email;
+        emailLink.href = 'mailto:' + p.email;
+
+        document.getElementById('detailNoHp').innerText = p.no_hp ? p.no_hp : '-';
+        document.getElementById('detailGajiPokokTab').innerText = 'Rp ' + Number(p.gaji_pokok).toLocaleString('id-ID');
+        document.getElementById('detailTunjanganJabatanTab').innerText = 'Rp ' + Number(p.tunjangan_jabatan || 0).toLocaleString('id-ID');
+
+        // Reset Tab ke Tab 1
+        const firstTab = document.querySelector('#pills-tab-360 button:first-child');
+        const tabTrigger = new bootstrap.Tab(firstTab);
+        tabTrigger.show();
+
+        // Tampilkan Modal
+        const modal = new bootstrap.Modal(document.getElementById('modalDetailPegawai'));
+        modal.show();
+
+        // Fetch Data Terpadu Employee 360° via AJAX dari modul pegawai
+        fetch('../pegawai/index.php?ajax=get_360_detail&id=' + p.id)
+            .then(res => res.json())
+            .then(res => {
+                if (res && res.presensi) {
+                    document.getElementById('detailIndeksDisiplin').innerText = 'Indeks Disiplin: ' + res.presensi.indeks_disiplin + '%';
+                    document.getElementById('detailTotalHadir').innerText = res.presensi.total_hadir;
+                    document.getElementById('detailTotalTerlambat').innerText = res.presensi.total_terlambat;
+                    document.getElementById('detailTotalIzin').innerText = res.presensi.total_izin;
+                    document.getElementById('detailTotalSakit').innerText = (res.presensi.total_sakit + res.presensi.total_alpa);
+                }
+
+                if (res && res.finansial) {
+                    document.getElementById('detailBulanGaji').innerText = res.finansial.bulan_label;
+                    document.getElementById('detailGajiPokokVal').innerText = 'Rp ' + Number(res.finansial.gaji_pokok).toLocaleString('id-ID');
+                    document.getElementById('detailTunjanganJabatanVal').innerText = 'Rp ' + Number(res.finansial.tunjangan_jabatan).toLocaleString('id-ID');
+                    document.getElementById('detailHariPresensiVal').innerText = res.finansial.hari_hadir;
+                    document.getElementById('detailTunjanganPresensiVal').innerText = 'Rp ' + Number(res.finansial.tunjangan_presensi).toLocaleString('id-ID');
+                    
+                    const rowSks = document.getElementById('rowHonorSksWrap');
+                    if (res.pegawai.jenis_pegawai === 'Dosen') {
+                        rowSks.style.display = '';
+                        document.getElementById('detailTotalSksVal').innerText = res.finansial.total_sks;
+                        document.getElementById('detailHonorSksVal').innerText = 'Rp ' + Number(res.finansial.honor_sks).toLocaleString('id-ID');
+                    } else {
+                        rowSks.style.display = 'none';
+                    }
+
+                    document.getElementById('detailTotalGajiVal').innerText = 'Rp ' + Number(res.finansial.total_pendapatan).toLocaleString('id-ID');
+                }
+            })
+            .catch(err => {
+                console.error("Gagal memuat data detail 360:", err);
+            });
+    }
 <script>
     // 1. Inisialisasi Grafik Sebaran Unit Kerja
     const ctxUnit = document.getElementById('chartUnitKerja').getContext('2d');
