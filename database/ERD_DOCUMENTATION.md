@@ -38,7 +38,8 @@
 ### A. Tabel `presensi`
 - Menangani pencatatan absensi masuk dan keluar real-time.
 - Memiliki constraint `UNIQUE(pegawai_id, tanggal)` agar satu pegawai hanya memiliki 1 baris presensi per hari.
-- Kolom: `id`, `pegawai_id`, `tanggal`, `jam_masuk`, `jam_keluar`, `status_kehadiran`, `ip_address`, `stempel_server`.
+- Kolom: `id`, `pegawai_id`, `tanggal`, `jam_masuk`, `jam_keluar`, `status_kehadiran`, `kategori_disiplin`, `keterangan`, `ip_address`, `stempel_server`.
+- Penilaian 3-Tier Kedisiplinan: Sangat Baik (&le; 08:15 WIB), Terlambat Ringan/Toleransi (08:16-08:30 WIB), Terlambat Berat (&gt; 08:30 WIB).
 
 ### B. Tabel `pengajuan_izin`
 - Menangani alur formulir izin/cuti/sakit pegawai.

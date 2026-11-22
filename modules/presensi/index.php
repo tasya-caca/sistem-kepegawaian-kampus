@@ -58,7 +58,7 @@ $dataPresensi = $handler->getRekapBulanan($pegawaiIdAktif, $bulanDipilih, $tahun
     <!-- Header Halaman -->
     <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
         <div class="d-flex align-items-center gap-3">
-            <a href="../../index.php" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+            <a href="../../dashboard.php" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Kembali ke Dashboard">
                 <i class="bi bi-arrow-left fs-5"></i>
             </a>
             <div>
@@ -67,8 +67,8 @@ $dataPresensi = $handler->getRekapBulanan($pegawaiIdAktif, $bulanDipilih, $tahun
             </div>
         </div>
         <div>
-            <a href="../../index.php" class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium">
-                <i class="bi bi-house me-1"></i> Dashboard Utama
+            <a href="../../dashboard.php" class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium">
+                <i class="bi bi-house me-1"></i> Dashboard Pegawai
             </a>
         </div>
     </div>

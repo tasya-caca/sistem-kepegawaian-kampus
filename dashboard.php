@@ -107,9 +107,20 @@ if ($pdo) {
         $statusHariIni = $presensiHandler->getStatusHariIni($pegawaiAktif['id']);
         $riwayatIzin = $izinHandler->getRiwayatIzinPegawai($pegawaiAktif['id']);
         $dataSks = $sksHandler->getBebanMengajarDosen($pegawaiAktif['id']);
+
+        // Hitung sisa kuota cuti tahunan secara dinamis dari database
+        $totalCutiDisetujui = 0;
+        foreach ($riwayatIzin as $rIzin) {
+            if (($rIzin['status_verifikasi'] ?? '') === 'Disetujui' && ($rIzin['jenis_pengajuan'] ?? '') === 'Cuti Tahunan') {
+                $totalCutiDisetujui += (int)($rIzin['jumlah_hari'] ?? 0);
+            }
+        }
+        $sisaCutiTahunan = max(0, 12 - $totalCutiDisetujui);
     } catch (Exception $e) {
-        // Fallback jika tabel baru dibuat
+        $sisaCutiTahunan = 11;
     }
+} else {
+    $sisaCutiTahunan = 11;
 }
 
 
@@ -190,12 +201,14 @@ if ($pdo) {
             border: 1px solid var(--border-color);
             border-radius: 14px;
             padding: 1.3rem;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            cursor: pointer;
         }
 
         .stat-card:hover {
             transform: translateY(-3px);
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            border-color: #93c5fd;
         }
 
         .icon-circle {
@@ -411,7 +424,7 @@ if ($pdo) {
         <div class="col-lg-7">
             <div class="row g-3 h-100">
                 <div class="col-sm-6">
-                    <div class="stat-card h-100 d-flex align-items-center gap-3">
+                    <a href="modules/presensi/index.php" class="stat-card h-100 d-flex align-items-center gap-3 text-decoration-none text-reset" title="Buka Modul Presensi & Kehadiran">
                         <div class="icon-circle bg-primary bg-opacity-10 text-primary">
                             <i class="bi bi-calendar-check"></i>
                         </div>
@@ -420,11 +433,11 @@ if ($pdo) {
                             <h4 class="fw-bold mb-0 text-dark"><?= $dataPresensi['statistik']['total_hadir'] ?? 18 ?> Hari</h4>
                             <small class="text-success"><i class="bi bi-award"></i> Indeks Disiplin: <?= $dataPresensi['statistik']['indeks_disiplin'] ?? 100 ?>%</small>
                         </div>
-                    </div>
+                    </a>
                 </div>
 
                 <div class="col-sm-6">
-                    <div class="stat-card h-100 d-flex align-items-center gap-3">
+                    <a href="modules/presensi/index.php" class="stat-card h-100 d-flex align-items-center gap-3 text-decoration-none text-reset" title="Buka Detail Kedisiplinan">
                         <div class="icon-circle bg-warning bg-opacity-10 text-warning">
                             <i class="bi bi-hourglass-split"></i>
                         </div>
@@ -433,24 +446,24 @@ if ($pdo) {
                             <h4 class="fw-bold mb-0 text-dark"><?= $dataPresensi['statistik']['total_terlambat'] ?? 1 ?> Kali</h4>
                             <small class="text-muted"><?= $dataPresensi['statistik']['total_sangat_baik'] ?? 0 ?> Sangat Baik | <?= $dataPresensi['statistik']['total_terlambat_ringan'] ?? 0 ?> Ringan</small>
                         </div>
-                    </div>
+                    </a>
                 </div>
 
                 <div class="col-sm-6">
-                    <div class="stat-card h-100 d-flex align-items-center gap-3">
+                    <a href="modules/izin/index.php" class="stat-card h-100 d-flex align-items-center gap-3 text-decoration-none text-reset" title="Buka Modul Pengajuan Cuti & Izin">
                         <div class="icon-circle bg-info bg-opacity-10 text-info">
                             <i class="bi bi-file-earmark-medical"></i>
                         </div>
                         <div>
                             <span class="text-muted small d-block">Sisa Cuti Tahunan</span>
-                            <h4 class="fw-bold mb-0 text-dark">11 Hari</h4>
+                            <h4 class="fw-bold mb-0 text-dark"><?= $sisaCutiTahunan ?> Hari</h4>
                             <small class="text-muted">Dari total 12 hari</small>
                         </div>
-                    </div>
+                    </a>
                 </div>
 
                 <div class="col-sm-6">
-                    <div class="stat-card h-100 d-flex align-items-center gap-3">
+                    <a href="modules/sks/index.php" class="stat-card h-100 d-flex align-items-center gap-3 text-decoration-none text-reset" title="Buka Modul Beban SKS Dosen">
                         <div class="icon-circle bg-success bg-opacity-10 text-success">
                             <i class="bi bi-mortarboard"></i>
                         </div>
@@ -459,7 +472,7 @@ if ($pdo) {
                             <h4 class="fw-bold mb-0 text-dark"><?= $dataSks['total_sks'] ?? 12 ?> SKS</h4>
                             <small class="text-muted">Semester Gasal</small>
                         </div>
-                    </div>
+                    </a>
                 </div>
             </div>
         </div>
