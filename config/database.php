@@ -34,6 +34,38 @@ foreach ($databaseCandidates as $dbName) {
     }
 }
 
+// Auto-create: Jika database belum ada di laptop rekan kelompok, otomatis buatkan!
+if (!$pdo) {
+    try {
+        $rootPdo = new PDO("mysql:host={$host};port={$port};charset=utf8mb4", $username, $password);
+        $rootPdo->exec("CREATE DATABASE IF NOT EXISTS `db_kepegawaian_kampus` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;");
+        $pdo = new PDO("mysql:host={$host};port={$port};dbname=db_kepegawaian_kampus;charset=utf8mb4", $username, $password, [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ]);
+        $database = 'db_kepegawaian_kampus';
+        $pdo->exec("SET time_zone = '+07:00';");
+    } catch (Exception $e) {
+        // Gagal koneksi dasar
+    }
+}
+
+// Auto-import: Jika tabel belum ada, otomatis eksekusi SQL skema database
+if ($pdo) {
+    try {
+        $pdo->query("SELECT 1 FROM `pegawai` LIMIT 1");
+    } catch (Exception $e) {
+        $sqlFile = __DIR__ . '/../database/db_kepegawaian_kampus.sql';
+        if (file_exists($sqlFile)) {
+            try {
+                $sqlContent = file_get_contents($sqlFile);
+                $pdo->exec($sqlContent);
+            } catch (Exception $ex) {}
+        }
+    }
+}
+
 // Auto-seed: Jika tabel pegawai masih kosong, otomatis isi data awal
 if ($pdo) {
     try {
