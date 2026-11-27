@@ -8,6 +8,10 @@ $messageType = '';
 
 $dosenIdAktif = $_SESSION['pegawai_id'] ?? 1;
 
+// Filter Periode Semester & Tahun Akademik
+$filterSemester    = $_GET['semester'] ?? 'Gasal';
+$filterThnAkademik = $_GET['tahun_akademik'] ?? '2026/2027';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
     if ($_POST['aksi'] === 'tambah') {
         $semester    = $_POST['semester'] ?? 'Gasal';
@@ -28,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
     }
 }
 
-$dataSks = $handler->getBebanMengajarDosen($dosenIdAktif);
+$dataSks = $handler->getBebanMengajarDosen($dosenIdAktif, $filterThnAkademik, $filterSemester);
 $isOverload = $dataSks['is_overload'] ?? false;
 $sksOverload = $dataSks['sks_overload'] ?? 0;
 ?>
@@ -104,6 +108,42 @@ $sksOverload = $dataSks['sks_overload'] ?? 0;
         </div>
     <?php endif; ?>
 
+    <!-- Filter Periode Semester & Tahun Akademik -->
+    <div class="main-card p-3 mb-4">
+        <form method="GET" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-muted"><i class="bi bi-calendar2-range"></i></span>
+                    <select name="semester" class="form-select" onchange="this.form.submit()">
+                        <option value="Gasal" <?= $filterSemester === 'Gasal' ? 'selected' : '' ?>>Semester Gasal (Periode Aktif)</option>
+                        <option value="Genap" <?= $filterSemester === 'Genap' ? 'selected' : '' ?>>Semester Genap</option>
+                        <option value="Semua" <?= $filterSemester === 'Semua' ? 'selected' : '' ?>>Semua Semester (Arsip Portofolio)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-muted"><i class="bi bi-calendar3"></i></span>
+                    <select name="tahun_akademik" class="form-select" onchange="this.form.submit()">
+                        <option value="2026/2027" <?= $filterThnAkademik === '2026/2027' ? 'selected' : '' ?>>Tahun Akademik 2026/2027 (Berjalan)</option>
+                        <option value="2025/2026" <?= $filterThnAkademik === '2025/2026' ? 'selected' : '' ?>>Tahun Akademik 2025/2026 (Riwayat Lampau)</option>
+                        <option value="2024/2025" <?= $filterThnAkademik === '2024/2025' ? 'selected' : '' ?>>Tahun Akademik 2024/2025 (Riwayat Lampau)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill py-2 fw-semibold shadow-sm">
+                    <i class="bi bi-filter me-1"></i> Terapkan
+                </button>
+                <?php if ($filterSemester !== 'Gasal' || $filterThnAkademik !== '2026/2027'): ?>
+                    <a href="index.php" class="btn btn-outline-secondary py-2" title="Kembali ke Semester Aktif">
+                        <i class="bi bi-arrow-repeat"></i>
+                    </a>
+                <?php endif; ?>
+            </div>
+        </form>
+    </div>
+
     <!-- Ringkasan Statistik Beban SKS & Honor -->
     <div class="row g-3 mb-4">
         <div class="col-md-4">
@@ -163,14 +203,14 @@ $sksOverload = $dataSks['sks_overload'] ?? 0;
                         <div class="col">
                             <label class="form-label small fw-semibold">Semester</label>
                             <select name="semester" class="form-select">
-                                <option value="Gasal">Gasal</option>
-                                <option value="Genap">Genap</option>
-                                <option value="Pendek">Pendek</option>
+                                <option value="Gasal" <?= ($filterSemester === 'Gasal' || $filterSemester === 'Semua') ? 'selected' : '' ?>>Gasal</option>
+                                <option value="Genap" <?= ($filterSemester === 'Genap') ? 'selected' : '' ?>>Genap</option>
+                                <option value="Pendek" <?= ($filterSemester === 'Pendek') ? 'selected' : '' ?>>Pendek</option>
                             </select>
                         </div>
                         <div class="col">
                             <label class="form-label small fw-semibold">Tahun Akademik</label>
-                            <input type="text" name="tahun_akademik" class="form-control" value="2026/2027" required>
+                            <input type="text" name="tahun_akademik" class="form-control" value="<?= htmlspecialchars($filterThnAkademik !== 'Semua' ? $filterThnAkademik : '2026/2027') ?>" required>
                         </div>
                     </div>
 

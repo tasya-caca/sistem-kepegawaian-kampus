@@ -136,14 +136,21 @@ if ($pdo) {
             INSERT INTO `pengajuan_izin` (`pegawai_id`, `jenis_pengajuan`, `tanggal_mulai`, `tanggal_selesai`, `jumlah_hari`, `alasan`, `status_verifikasi`, `catatan_verifikasi`) VALUES
             (1, 'Cuti Tahunan', '2026-11-01', '2026-11-03', 3, 'Keperluan keluarga di luar kota', 'Disetujui', 'Disetujui Dekan Fakultas')
             ON DUPLICATE KEY UPDATE `status_verifikasi` = VALUES(`status_verifikasi`);
+        ");
 
-            INSERT INTO `beban_mengajar_dosen` (`dosen_id`, `semester`, `tahun_akademik`, `kode_mata_kuliah`, `nama_mata_kuliah`, `jumlah_sks`, `kelas`, `honor_per_sks`) VALUES
-            (1, 'Gasal', '2026/2027', 'SI-204', 'Manajemen Proyek SI', 3, 'A', 100000.00),
-            (1, 'Gasal', '2026/2027', 'SI-301', 'Basis Data Terdistribusi', 3, 'B', 100000.00),
-            (1, 'Gasal', '2026/2027', 'SI-102', 'Algoritma & Pemrograman', 4, 'A', 100000.00),
-            (1, 'Gasal', '2026/2027', 'SI-405', 'Kapita Selekta Sistem Informasi', 2, '01', 100000.00)
-            ON DUPLICATE KEY UPDATE `honor_per_sks` = VALUES(`honor_per_sks`);
+        // Seed data beban mengajar hanya jika belum ada datanya (mencegah duplikasi SKS)
+        $checkSks = $pdo->query("SELECT COUNT(*) FROM beban_mengajar_dosen WHERE dosen_id = 1")->fetchColumn();
+        if ($checkSks == 0) {
+            $pdo->exec("
+                INSERT INTO `beban_mengajar_dosen` (`id`, `dosen_id`, `semester`, `tahun_akademik`, `kode_mata_kuliah`, `nama_mata_kuliah`, `jumlah_sks`, `kelas`, `honor_per_sks`) VALUES
+                (1, 1, 'Gasal', '2026/2027', 'SI-204', 'Manajemen Proyek SI', 3, 'A', 100000.00),
+                (2, 1, 'Gasal', '2026/2027', 'SI-301', 'Basis Data Terdistribusi', 3, 'B', 100000.00),
+                (3, 1, 'Gasal', '2026/2027', 'SI-102', 'Algoritma & Pemrograman', 4, 'A', 100000.00),
+                (4, 1, 'Gasal', '2026/2027', 'SI-405', 'Kapita Selekta Sistem Informasi', 2, '01', 100000.00);
+            ");
+        }
 
+        $pdo->exec("
             -- Skema & Seed: Papan Pengumuman Kampus
             CREATE TABLE IF NOT EXISTS `pengumuman` (
               `id` INT(11) AUTO_INCREMENT PRIMARY KEY,

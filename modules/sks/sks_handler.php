@@ -34,13 +34,23 @@ class SksHandler {
     /**
      * Dapatkan Daftar Beban Mengajar dan Total Honor Dosen
      */
-    public function getBebanMengajarDosen($dosenId, $thnAkademik = '2026/2027') {
-        $stmt = $this->pdo->prepare("
-            SELECT * FROM beban_mengajar_dosen
-            WHERE dosen_id = ? AND tahun_akademik = ?
-            ORDER BY created_at DESC
-        ");
-        $stmt->execute([$dosenId, $thnAkademik]);
+    public function getBebanMengajarDosen($dosenId, $thnAkademik = '2026/2027', $semester = 'Gasal') {
+        $sql = "SELECT * FROM beban_mengajar_dosen WHERE dosen_id = ?";
+        $params = [$dosenId];
+
+        if (!empty($thnAkademik) && $thnAkademik !== 'Semua') {
+            $sql .= " AND tahun_akademik = ?";
+            $params[] = $thnAkademik;
+        }
+
+        if (!empty($semester) && $semester !== 'Semua') {
+            $sql .= " AND semester = ?";
+            $params[] = $semester;
+        }
+
+        $sql .= " ORDER BY id ASC";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
         $list = $stmt->fetchAll();
 
         // Hitung total SKS dan total Honor
