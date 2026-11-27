@@ -86,6 +86,14 @@ if ($pdo) {
         if (empty($cols)) {
             $pdo->exec("ALTER TABLE `presensi` ADD COLUMN `kategori_disiplin` VARCHAR(30) DEFAULT 'Sangat Baik' AFTER `status_kehadiran`");
         }
+
+        // Pastikan kolom team teaching & periode paruh semester (Pra-UTS & Pasca-UTS) ada pada beban_mengajar_dosen
+        $colsSks = $pdo->query("SHOW COLUMNS FROM `beban_mengajar_dosen` LIKE 'periode_mengajar'")->fetchAll();
+        if (empty($colsSks)) {
+            $pdo->exec("ALTER TABLE `beban_mengajar_dosen` ADD COLUMN `periode_mengajar` VARCHAR(50) NOT NULL DEFAULT 'Semester Penuh' AFTER `kelas`");
+            $pdo->exec("ALTER TABLE `beban_mengajar_dosen` ADD COLUMN `dosen_mitra` VARCHAR(100) NULL AFTER `periode_mengajar`");
+            $pdo->exec("ALTER TABLE `beban_mengajar_dosen` ADD COLUMN `status_tahap` VARCHAR(50) NOT NULL DEFAULT 'Sedang Berjalan' AFTER `dosen_mitra`");
+        }
     } catch (Exception $e) {
         // Abaikan jika migrasi ringan belum diperlukan
     }
@@ -142,11 +150,11 @@ if ($pdo) {
         $checkSks = $pdo->query("SELECT COUNT(*) FROM beban_mengajar_dosen WHERE dosen_id = 1")->fetchColumn();
         if ($checkSks == 0) {
             $pdo->exec("
-                INSERT INTO `beban_mengajar_dosen` (`id`, `dosen_id`, `semester`, `tahun_akademik`, `kode_mata_kuliah`, `nama_mata_kuliah`, `jumlah_sks`, `kelas`, `honor_per_sks`) VALUES
-                (1, 1, 'Gasal', '2026/2027', 'SI-204', 'Manajemen Proyek SI', 3, 'A', 100000.00),
-                (2, 1, 'Gasal', '2026/2027', 'SI-301', 'Basis Data Terdistribusi', 3, 'B', 100000.00),
-                (3, 1, 'Gasal', '2026/2027', 'SI-102', 'Algoritma & Pemrograman', 4, 'A', 100000.00),
-                (4, 1, 'Gasal', '2026/2027', 'SI-405', 'Kapita Selekta Sistem Informasi', 2, '01', 100000.00);
+                INSERT INTO `beban_mengajar_dosen` (`id`, `dosen_id`, `semester`, `tahun_akademik`, `kode_mata_kuliah`, `nama_mata_kuliah`, `jumlah_sks`, `kelas`, `periode_mengajar`, `dosen_mitra`, `status_tahap`, `honor_per_sks`) VALUES
+                (1, 1, 'Gasal', '2026/2027', 'SI-204', 'Manajemen Proyek SI', 3, 'A', 'Semester Penuh', NULL, 'Sedang Berjalan', 100000.00),
+                (2, 1, 'Gasal', '2026/2027', 'SI-301', 'Basis Data Terdistribusi', 3, 'B', 'Pra-UTS (Paruh 1)', 'Bambang Wijanarko, S.T., M.T.', 'Selesai Mengajar', 100000.00),
+                (3, 1, 'Gasal', '2026/2027', 'SI-102', 'Algoritma & Pemrograman', 4, 'A', 'Semester Penuh', NULL, 'Sedang Berjalan', 100000.00),
+                (4, 1, 'Gasal', '2026/2027', 'SI-405', 'Kapita Selekta Sistem Informasi', 2, '01', 'Pasca-UTS (Paruh 2)', 'Siti Nurhaliza, S.Kom., M.Cs.', 'Sedang Berjalan', 100000.00);
             ");
         }
 

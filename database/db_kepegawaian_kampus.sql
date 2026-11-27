@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS `pengajuan_izin` (
     FOREIGN KEY (`diverifikasi_oleh`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- 7. Tabel Beban Mengajar Dosen (SKS)
+-- 7. Tabel Beban Mengajar Dosen (SKS & Team Teaching)
 CREATE TABLE IF NOT EXISTS `beban_mengajar_dosen` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `dosen_id` INT NOT NULL,
@@ -103,6 +103,9 @@ CREATE TABLE IF NOT EXISTS `beban_mengajar_dosen` (
     `nama_mata_kuliah` VARCHAR(150) NOT NULL,
     `jumlah_sks` INT NOT NULL DEFAULT 1,
     `kelas` VARCHAR(10) NOT NULL,
+    `periode_mengajar` VARCHAR(50) NOT NULL DEFAULT 'Semester Penuh',
+    `dosen_mitra` VARCHAR(100) NULL,
+    `status_tahap` VARCHAR(50) NOT NULL DEFAULT 'Sedang Berjalan',
     `honor_per_sks` DECIMAL(15,2) NOT NULL DEFAULT 100000.00,
     `total_honor` DECIMAL(15,2) GENERATED ALWAYS AS (`jumlah_sks` * `honor_per_sks`) STORED,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -164,12 +167,12 @@ INSERT INTO `pengajuan_izin` (`pegawai_id`, `jenis_pengajuan`, `tanggal_mulai`, 
 (1, 'Cuti Tahunan', '2026-11-01', '2026-11-03', 3, 'Keperluan keluarga di luar kota', 'Disetujui', 'Disetujui Dekan Fakultas')
 ON DUPLICATE KEY UPDATE `status_verifikasi` = VALUES(`status_verifikasi`);
 
--- 7. Data Dummy Beban SKS Dosen
-INSERT INTO `beban_mengajar_dosen` (`id`, `dosen_id`, `semester`, `tahun_akademik`, `kode_mata_kuliah`, `nama_mata_kuliah`, `jumlah_sks`, `kelas`, `honor_per_sks`) VALUES
-(1, 1, 'Gasal', '2026/2027', 'SI-204', 'Manajemen Proyek SI', 3, 'A', 100000.00),
-(2, 1, 'Gasal', '2026/2027', 'SI-301', 'Basis Data Terdistribusi', 3, 'B', 100000.00),
-(3, 1, 'Gasal', '2026/2027', 'SI-102', 'Algoritma & Pemrograman', 4, 'A', 100000.00),
-(4, 1, 'Gasal', '2026/2027', 'SI-405', 'Kapita Selekta Sistem Informasi', 2, '01', 100000.00)
+-- 7. Data Dummy Beban SKS Dosen (Termasuk Kasus Team Teaching Unika)
+INSERT INTO `beban_mengajar_dosen` (`id`, `dosen_id`, `semester`, `tahun_akademik`, `kode_mata_kuliah`, `nama_mata_kuliah`, `jumlah_sks`, `kelas`, `periode_mengajar`, `dosen_mitra`, `status_tahap`, `honor_per_sks`) VALUES
+(1, 1, 'Gasal', '2026/2027', 'SI-204', 'Manajemen Proyek SI', 3, 'A', 'Semester Penuh', NULL, 'Sedang Berjalan', 100000.00),
+(2, 1, 'Gasal', '2026/2027', 'SI-301', 'Basis Data Terdistribusi', 3, 'B', 'Pra-UTS (Paruh 1)', 'Bambang Wijanarko, S.T., M.T.', 'Selesai Mengajar', 100000.00),
+(3, 1, 'Gasal', '2026/2027', 'SI-102', 'Algoritma & Pemrograman', 4, 'A', 'Semester Penuh', NULL, 'Sedang Berjalan', 100000.00),
+(4, 1, 'Gasal', '2026/2027', 'SI-405', 'Kapita Selekta Sistem Informasi', 2, '01', 'Pasca-UTS (Paruh 2)', 'Siti Nurhaliza, S.Kom., M.Cs.', 'Sedang Berjalan', 100000.00)
 ON DUPLICATE KEY UPDATE `honor_per_sks` = VALUES(`honor_per_sks`);
 
 -- ==============================================================

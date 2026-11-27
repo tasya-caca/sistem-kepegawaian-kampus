@@ -8,20 +8,24 @@ $messageType = '';
 
 $dosenIdAktif = $_SESSION['pegawai_id'] ?? 1;
 
-// Filter Periode Semester & Tahun Akademik
+// Filter Periode Semester, Tahun Akademik, & Tahap Mengajar
 $filterSemester    = $_GET['semester'] ?? 'Gasal';
 $filterThnAkademik = $_GET['tahun_akademik'] ?? '2026/2027';
+$filterTahap       = $_GET['tahap'] ?? 'Semua';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
     if ($_POST['aksi'] === 'tambah') {
-        $semester    = $_POST['semester'] ?? 'Gasal';
-        $thnAkademik = $_POST['tahun_akademik'] ?? '2026/2027';
-        $kodeMk      = strtoupper(trim($_POST['kode_mk'] ?? ''));
-        $namaMk      = trim($_POST['nama_mk'] ?? '');
-        $sks         = (int)($_POST['sks'] ?? 1);
-        $kelas       = strtoupper(trim($_POST['kelas'] ?? 'A'));
+        $semester        = $_POST['semester'] ?? 'Gasal';
+        $thnAkademik     = $_POST['tahun_akademik'] ?? '2026/2027';
+        $kodeMk          = strtoupper(trim($_POST['kode_mk'] ?? ''));
+        $namaMk          = trim($_POST['nama_mk'] ?? '');
+        $sks             = (int)($_POST['sks'] ?? 1);
+        $kelas           = strtoupper(trim($_POST['kelas'] ?? 'A'));
+        $periodeMengajar = $_POST['periode_mengajar'] ?? 'Semester Penuh';
+        $dosenMitra      = !empty($_POST['dosen_mitra']) ? trim($_POST['dosen_mitra']) : null;
+        $statusTahap     = $_POST['status_tahap'] ?? 'Sedang Berjalan';
 
-        $res = $handler->tambahBebanMengajar($dosenIdAktif, $semester, $thnAkademik, $kodeMk, $namaMk, $sks, $kelas);
+        $res = $handler->tambahBebanMengajar($dosenIdAktif, $semester, $thnAkademik, $kodeMk, $namaMk, $sks, $kelas, $periodeMengajar, $dosenMitra, $statusTahap);
         $message = $res['message'];
         $messageType = $res['status'];
     } elseif ($_POST['aksi'] === 'hapus') {
@@ -32,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
     }
 }
 
-$dataSks = $handler->getBebanMengajarDosen($dosenIdAktif, $filterThnAkademik, $filterSemester);
+$dataSks = $handler->getBebanMengajarDosen($dosenIdAktif, $filterThnAkademik, $filterSemester, $filterTahap);
 $isOverload = $dataSks['is_overload'] ?? false;
 $sksOverload = $dataSks['sks_overload'] ?? 0;
 ?>
@@ -108,34 +112,45 @@ $sksOverload = $dataSks['sks_overload'] ?? 0;
         </div>
     <?php endif; ?>
 
-    <!-- Filter Periode Semester & Tahun Akademik -->
+    <!-- Filter Periode Semester, Tahun Akademik, & Tahap Mengajar (Dukungan Team Teaching) -->
     <div class="main-card p-3 mb-4">
         <form method="GET" class="row g-2 align-items-center">
-            <div class="col-md-5">
+            <div class="col-md-3">
                 <div class="input-group">
                     <span class="input-group-text bg-light text-muted"><i class="bi bi-calendar2-range"></i></span>
                     <select name="semester" class="form-select" onchange="this.form.submit()">
-                        <option value="Gasal" <?= $filterSemester === 'Gasal' ? 'selected' : '' ?>>Semester Gasal (Periode Aktif)</option>
+                        <option value="Gasal" <?= $filterSemester === 'Gasal' ? 'selected' : '' ?>>Semester Gasal (Aktif)</option>
                         <option value="Genap" <?= $filterSemester === 'Genap' ? 'selected' : '' ?>>Semester Genap</option>
-                        <option value="Semua" <?= $filterSemester === 'Semua' ? 'selected' : '' ?>>Semua Semester (Arsip Portofolio)</option>
+                        <option value="Semua" <?= $filterSemester === 'Semua' ? 'selected' : '' ?>>Semua Semester</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-muted"><i class="bi bi-calendar3"></i></span>
+                    <select name="tahun_akademik" class="form-select" onchange="this.form.submit()">
+                        <option value="2026/2027" <?= $filterThnAkademik === '2026/2027' ? 'selected' : '' ?>>T.A. 2026/2027 (Berjalan)</option>
+                        <option value="2025/2026" <?= $filterThnAkademik === '2025/2026' ? 'selected' : '' ?>>T.A. 2025/2026 (Riwayat)</option>
+                        <option value="2024/2025" <?= $filterThnAkademik === '2024/2025' ? 'selected' : '' ?>>T.A. 2024/2025 (Riwayat)</option>
                     </select>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="input-group">
-                    <span class="input-group-text bg-light text-muted"><i class="bi bi-calendar3"></i></span>
-                    <select name="tahun_akademik" class="form-select" onchange="this.form.submit()">
-                        <option value="2026/2027" <?= $filterThnAkademik === '2026/2027' ? 'selected' : '' ?>>Tahun Akademik 2026/2027 (Berjalan)</option>
-                        <option value="2025/2026" <?= $filterThnAkademik === '2025/2026' ? 'selected' : '' ?>>Tahun Akademik 2025/2026 (Riwayat Lampau)</option>
-                        <option value="2024/2025" <?= $filterThnAkademik === '2024/2025' ? 'selected' : '' ?>>Tahun Akademik 2024/2025 (Riwayat Lampau)</option>
+                    <span class="input-group-text bg-light text-muted"><i class="bi bi-clock-history"></i></span>
+                    <select name="tahap" class="form-select" onchange="this.form.submit()">
+                        <option value="Semua" <?= $filterTahap === 'Semua' ? 'selected' : '' ?>>Semua Tahap Pembelajaran</option>
+                        <option value="Sedang Berjalan" <?= $filterTahap === 'Sedang Berjalan' ? 'selected' : '' ?>>Sedang Berjalan (Aktif Mengajar)</option>
+                        <option value="Selesai Mengajar" <?= $filterTahap === 'Selesai Mengajar' ? 'selected' : '' ?>>Selesai Mengajar (Arsip Riwayat Pra-UTS)</option>
+                        <option value="Akan Datang" <?= $filterTahap === 'Akan Datang' ? 'selected' : '' ?>>Akan Datang (Pasca-UTS / UAS)</option>
                     </select>
                 </div>
             </div>
-            <div class="col-md-3 d-flex gap-2">
+            <div class="col-md-2 d-flex gap-2">
                 <button type="submit" class="btn btn-primary flex-fill py-2 fw-semibold shadow-sm">
                     <i class="bi bi-filter me-1"></i> Terapkan
                 </button>
-                <?php if ($filterSemester !== 'Gasal' || $filterThnAkademik !== '2026/2027'): ?>
+                <?php if ($filterSemester !== 'Gasal' || $filterThnAkademik !== '2026/2027' || $filterTahap !== 'Semua'): ?>
                     <a href="index.php" class="btn btn-outline-secondary py-2" title="Kembali ke Semester Aktif">
                         <i class="bi bi-arrow-repeat"></i>
                     </a>
@@ -224,7 +239,7 @@ $sksOverload = $dataSks['sks_overload'] ?? 0;
                         <input type="text" name="nama_mk" class="form-control" placeholder="Contoh: Manajemen Proyek SI" required>
                     </div>
 
-                    <div class="row g-2 mb-4">
+                    <div class="row g-2 mb-3">
                         <div class="col">
                             <label class="form-label small fw-semibold">Jumlah SKS</label>
                             <input type="number" name="sks" class="form-control" min="1" max="6" value="3" required>
@@ -233,6 +248,30 @@ $sksOverload = $dataSks['sks_overload'] ?? 0;
                             <label class="form-label small fw-semibold">Kelas</label>
                             <input type="text" name="kelas" class="form-control" placeholder="Contoh: A / 01" required>
                         </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Sistem Perkuliahan</label>
+                            <select name="periode_mengajar" class="form-select">
+                                <option value="Semester Penuh">Semester Penuh (16 Pertemuan)</option>
+                                <option value="Pra-UTS (Paruh 1)">Pra-UTS (Paruh 1: Pertemuan 1 - 7)</option>
+                                <option value="Pasca-UTS (Paruh 2)">Pasca-UTS (Paruh 2: Pertemuan 9 - 15)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Status Tahap</label>
+                            <select name="status_tahap" class="form-select">
+                                <option value="Sedang Berjalan">Sedang Berjalan (Aktif)</option>
+                                <option value="Selesai Mengajar">Selesai Mengajar (Masuk Riwayat)</option>
+                                <option value="Akan Datang">Akan Datang (Pasca-UTS)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold">Dosen Mitra Team Teaching <small class="text-muted">(Opsional)</small></label>
+                        <input type="text" name="dosen_mitra" class="form-control" placeholder="Contoh: Bambang Wijanarko, S.T., M.T.">
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold shadow-sm">
@@ -250,7 +289,7 @@ $sksOverload = $dataSks['sks_overload'] ?? 0;
                         <i class="bi bi-table text-primary fs-5"></i>
                         <h5 class="fw-bold mb-0 text-dark">Daftar Mata Kuliah Diampu</h5>
                     </div>
-                    <span class="badge bg-light text-dark border small px-2 py-1">T.A. 2026/2027</span>
+                    <span class="badge bg-light text-dark border small px-2 py-1">T.A. <?= htmlspecialchars($filterThnAkademik) ?></span>
                 </div>
 
                 <div class="table-responsive">
@@ -272,15 +311,39 @@ $sksOverload = $dataSks['sks_overload'] ?? 0;
                             <?php else: ?>
                                 <?php foreach ($dataSks['daftar'] as $mk): ?>
                                     <tr>
-                                        <td class="ps-3">
+                                        <td class="ps-3 py-3">
                                             <div class="fw-bold text-dark"><?= htmlspecialchars($mk['nama_mata_kuliah']) ?></div>
-                                            <small class="text-muted"><code><?= htmlspecialchars($mk['kode_mata_kuliah']) ?></code> &bull; Semester <?= htmlspecialchars($mk['semester']) ?></small>
+                                            <div class="d-flex align-items-center gap-1.5 mt-1 flex-wrap">
+                                                <small class="text-muted font-monospace me-1"><?= htmlspecialchars($mk['kode_mata_kuliah']) ?></small>
+                                                <?php 
+                                                    $periode = $mk['periode_mengajar'] ?? 'Semester Penuh';
+                                                    $badgePeriode = (strpos($periode, 'Pra-UTS') !== false) ? 'warning' : ((strpos($periode, 'Pasca-UTS') !== false) ? 'info' : 'primary');
+                                                ?>
+                                                <span class="badge bg-<?= $badgePeriode ?>-subtle text-<?= $badgePeriode ?> border border-<?= $badgePeriode ?>-subtle" style="font-size: 0.68rem;">
+                                                    <?= htmlspecialchars($periode) ?>
+                                                </span>
+                                                <?php 
+                                                    $tahap = $mk['status_tahap'] ?? 'Sedang Berjalan';
+                                                    $badgeTahap = ($tahap === 'Sedang Berjalan') ? 'success' : (($tahap === 'Selesai Mengajar') ? 'secondary' : 'light');
+                                                ?>
+                                                <span class="badge bg-<?= $badgeTahap ?>-subtle text-<?= $badgeTahap ?> border" style="font-size: 0.68rem;">
+                                                    <i class="bi bi-circle-fill" style="font-size: 0.35rem;"></i> <?= htmlspecialchars($tahap) ?>
+                                                </span>
+                                            </div>
+                                            <?php if (!empty($mk['dosen_mitra'])): ?>
+                                                <small class="text-muted d-block mt-1" style="font-size: 0.73rem;">
+                                                    <i class="bi bi-people-fill text-primary me-1"></i>Team Teaching Mitra: <strong><?= htmlspecialchars($mk['dosen_mitra']) ?></strong>
+                                                </small>
+                                            <?php endif; ?>
                                         </td>
                                         <td>
                                             <span class="badge bg-light text-dark border px-2 py-1">Kelas <?= htmlspecialchars($mk['kelas']) ?></span>
                                         </td>
                                         <td>
                                             <span class="fw-semibold text-primary"><?= $mk['jumlah_sks'] ?> SKS</span>
+                                            <?php if (($mk['proporsi'] ?? 1.0) < 1.0): ?>
+                                                <small class="text-muted d-block" style="font-size: 0.7rem;">(Paruh <?= (float)($mk['jumlah_sks'] * 0.5) ?> SKS)</small>
+                                            <?php endif; ?>
                                         </td>
                                         <td>
                                             <span class="text-success fw-medium">Rp <?= number_format($mk['item_honor'] ?? ($mk['jumlah_sks'] * $mk['honor_per_sks']), 0, ',', '.') ?></span>

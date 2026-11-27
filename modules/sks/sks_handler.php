@@ -15,26 +15,26 @@ class SksHandler {
     }
 
     /**
-     * Input Beban Mengajar Dosen
+     * Input Beban Mengajar Dosen (Mendukung Team Teaching & Blok Pra/Pasca-UTS)
      */
-    public function tambahBebanMengajar($dosenId, $semester, $thnAkademik, $kodeMk, $namaMk, $sks, $kelas, $honorPerSks = 100000.00) {
+    public function tambahBebanMengajar($dosenId, $semester, $thnAkademik, $kodeMk, $namaMk, $sks, $kelas, $periodeMengajar = 'Semester Penuh', $dosenMitra = null, $statusTahap = 'Sedang Berjalan', $honorPerSks = 100000.00) {
         $stmt = $this->pdo->prepare("
             INSERT INTO beban_mengajar_dosen 
-            (dosen_id, semester, tahun_akademik, kode_mata_kuliah, nama_mata_kuliah, jumlah_sks, kelas, honor_per_sks)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            (dosen_id, semester, tahun_akademik, kode_mata_kuliah, nama_mata_kuliah, jumlah_sks, kelas, periode_mengajar, dosen_mitra, status_tahap, honor_per_sks)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
-        $stmt->execute([$dosenId, $semester, $thnAkademik, $kodeMk, $namaMk, $sks, $kelas, $honorPerSks]);
+        $stmt->execute([$dosenId, $semester, $thnAkademik, $kodeMk, $namaMk, $sks, $kelas, $periodeMengajar, $dosenMitra, $statusTahap, $honorPerSks]);
 
         return [
             'status'  => 'success',
-            'message' => "Data beban mengajar {$namaMk} ({$sks} SKS) berhasil ditambahkan."
+            'message' => "Data beban mengajar {$namaMk} ({$sks} SKS - {$periodeMengajar}) berhasil ditambahkan."
         ];
     }
 
     /**
      * Dapatkan Daftar Beban Mengajar dan Total Honor Dosen
      */
-    public function getBebanMengajarDosen($dosenId, $thnAkademik = '2026/2027', $semester = 'Gasal') {
+    public function getBebanMengajarDosen($dosenId, $thnAkademik = '2026/2027', $semester = 'Gasal', $filterTahap = 'Semua') {
         $sql = "SELECT * FROM beban_mengajar_dosen WHERE dosen_id = ?";
         $params = [$dosenId];
 
@@ -48,6 +48,11 @@ class SksHandler {
             $params[] = $semester;
         }
 
+        if (!empty($filterTahap) && $filterTahap !== 'Semua') {
+            $sql .= " AND status_tahap = ?";
+            $params[] = $filterTahap;
+        }
+
         $sql .= " ORDER BY id ASC";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
@@ -57,9 +62,12 @@ class SksHandler {
         $totalSks = 0;
         $totalHonor = 0;
         foreach ($list as &$item) {
-            $itemHonor = $item['jumlah_sks'] * $item['honor_per_sks'];
+            $isHalf = (strpos($item['periode_mengajar'] ?? '', 'Paruh') !== false);
+            $proporsi = $isHalf ? 0.5 : 1.0;
+            $itemHonor = $item['jumlah_sks'] * $item['honor_per_sks'] * $proporsi;
             $item['item_honor'] = $itemHonor;
-            $totalSks += (int)$item['jumlah_sks'];
+            $item['proporsi'] = $proporsi;
+            $totalSks += (float)($item['jumlah_sks'] * $proporsi);
             $totalHonor += $itemHonor;
         }
         unset($item);
