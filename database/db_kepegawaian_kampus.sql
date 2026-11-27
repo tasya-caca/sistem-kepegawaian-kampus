@@ -133,13 +133,24 @@ ON DUPLICATE KEY UPDATE `tunjangan_jabatan` = VALUES(`tunjangan_jabatan`);
 INSERT INTO `users` (`id`, `username`, `password`, `role`, `status_aktif`) VALUES
 (1, 'admin', MD5('admin123'), 'admin', 1),
 (2, '199208152020122001', MD5('password123'), 'pegawai', 1),
-(3, 'rektor', MD5('rektor123'), 'rektor', 1)
+(3, 'rektor', MD5('rektor123'), 'rektor', 1),
+(4, '198003252008121001', MD5('password123'), 'pegawai', 1),
+(5, '199706152022032002', MD5('password123'), 'pegawai', 1),
+(6, '198504122010121002', MD5('password123'), 'pegawai', 1),
+(7, '198909202015042001', MD5('password123'), 'pegawai', 1),
+(8, '199501102021021003', MD5('password123'), 'pegawai', 1)
 ON DUPLICATE KEY UPDATE `status_aktif` = VALUES(`status_aktif`);
 
 -- 4. Data Master Pegawai
 INSERT INTO `pegawai` (`id`, `user_id`, `nip`, `nidn`, `nama_lengkap`, `jenis_pegawai`, `unit_kerja_id`, `jabatan_id`, `email`, `no_hp`, `gaji_pokok`, `tunjangan_presensi`) VALUES
-(1, 2, '199208152020122001', '0615089201', 'Dr. Aulia Rahmawati, S.Kom., M.Kom.', 'Dosen', 1, 1, 'aulia.rahmawati@unika.ac.id', '081234567890', 4500000.00, 500000.00)
-ON DUPLICATE KEY UPDATE `nama_lengkap` = VALUES(`nama_lengkap`);
+(1, 2, '199208152020122001', '0615089201', 'Dr. Aulia Rahmawati, S.Kom., M.Kom.', 'Dosen', 1, 1, 'aulia.rahmawati@unika.ac.id', '081234567890', 4500000.00, 500000.00),
+(2, 3, '197705152002121001', '0615057701', 'Prof. Dr. Ridwan Sanjaya, S.E., S.Kom., MS.IEC.', 'Dosen', 3, 4, 'ridwan.sanjaya@unika.ac.id', '081234567891', 7500000.00, 500000.00),
+(3, 4, '198003252008121001', NULL, 'Hendro Kusumo, S.Sos., M.AP.', 'Staf/Tendik', 2, 3, 'hendro.kusumo@unika.ac.id', '081234567892', 4000000.00, 500000.00),
+(4, 5, '199706152022032002', NULL, 'Dewi Sartika, A.Md.', 'Staf/Tendik', 2, 2, 'dewi.sartika@unika.ac.id', '081234567893', 3200000.00, 500000.00),
+(5, 6, '198504122010121002', '0612048502', 'Bambang Wijanarko, S.T., M.T.', 'Dosen', 1, 1, 'bambang.w@unika.ac.id', '081234567894', 4500000.00, 500000.00),
+(6, 7, '198909202015042001', '0620098901', 'Siti Nurhaliza, S.Kom., M.Cs.', 'Dosen', 1, 1, 'siti.nurhaliza@unika.ac.id', '081234567895', 4500000.00, 500000.00),
+(7, 8, '199501102021021003', NULL, 'Eko Prasetyo, S.Kom.', 'Staf/Tendik', 4, 2, 'eko.prasetyo@unika.ac.id', '081234567896', 3200000.00, 500000.00)
+ON DUPLICATE KEY UPDATE `nama_lengkap` = VALUES(`nama_lengkap`), `email` = VALUES(`email`), `jenis_pegawai` = VALUES(`jenis_pegawai`);
 
 -- 5. Data Dummy Presensi
 INSERT INTO `presensi` (`pegawai_id`, `tanggal`, `jam_masuk`, `jam_keluar`, `status_kehadiran`, `keterangan`) VALUES

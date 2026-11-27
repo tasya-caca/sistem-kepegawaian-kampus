@@ -8,8 +8,18 @@
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../auth/auth_helper.php';
 
-// Identitas Pegawai Aktif (Dinamis dari Sesi atau Default Pegawai ID 1)
-$pegawaiIdAktif = $_SESSION['pegawai_id'] ?? 1;
+// Identitas Pegawai Aktif (Dinamis dari GET, Sesi, atau Default Pegawai ID 1)
+$pegawaiIdAktif = isset($_GET['pegawai_id']) ? (int)$_GET['pegawai_id'] : ($_SESSION['pegawai_id'] ?? 1);
+
+// Ambil Seluruh Daftar Pegawai untuk Pilihan Dropdown
+$semuaPegawai = [];
+if ($pdo) {
+    try {
+        $semuaPegawai = $pdo->query("SELECT id, nip, nama_lengkap, jenis_pegawai FROM pegawai ORDER BY jenis_pegawai ASC, nama_lengkap ASC")->fetchAll();
+    } catch (Exception $e) {
+        $semuaPegawai = [];
+    }
+}
 
 // Ambil Profil Pegawai & Jabatan dari Database
 $pegawai = null;
@@ -302,10 +312,26 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
         </div>
     </div>
 
-    <!-- Filter Pilihan Periode Bulan & Tahun -->
+    <!-- Filter Pilihan Periode Bulan, Tahun & Pegawai -->
     <div class="main-card p-3 mb-4 no-print">
         <form method="GET" class="row g-2 align-items-center">
             <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-muted"><i class="bi bi-person"></i></span>
+                    <select name="pegawai_id" class="form-select" onchange="this.form.submit()">
+                        <?php if (empty($semuaPegawai)): ?>
+                            <option value="1">Dr. Aulia Rahmawati, S.Kom., M.Kom. (Dosen)</option>
+                        <?php else: ?>
+                            <?php foreach ($semuaPegawai as $pItem): ?>
+                                <option value="<?= $pItem['id'] ?>" <?= ($pItem['id'] == $pegawaiIdAktif) ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($pItem['nama_lengkap']) ?> (<?= htmlspecialchars($pItem['jenis_pegawai']) ?>)
+                                </option>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
                 <div class="input-group">
                     <span class="input-group-text bg-light text-muted"><i class="bi bi-calendar-month"></i></span>
                     <select name="bulan" class="form-select">
@@ -317,7 +343,7 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
                     </select>
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-2">
                 <div class="input-group">
                     <span class="input-group-text bg-light text-muted"><i class="bi bi-calendar3"></i></span>
                     <select name="tahun" class="form-select">
@@ -329,7 +355,7 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
                     </select>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold shadow-sm">
                     <i class="bi bi-search me-1"></i> Hitung Gaji
                 </button>
