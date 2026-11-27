@@ -354,9 +354,10 @@ $pctStaf  = $stats['total_pegawai'] > 0 ? round(($stats['total_staf'] / $stats['
                     <li><a class="dropdown-item active" href="index.php"><i class="bi bi-person-lines-fill me-2"></i> Master Data Pegawai</a></li>
                     <?php if ($isAdmin): ?>
                         <li><a class="dropdown-item" href="../users/index.php"><i class="bi bi-people-fill me-2"></i> Kelola User & Hak Akses</a></li>
+                        <li><a class="dropdown-item" href="../izin/index.php"><i class="bi bi-file-earmark-medical me-2"></i> Verifikasi Cuti Pegawai</a></li>
                     <?php endif; ?>
-                    <li><a class="dropdown-item" href="../../index.php"><i class="bi bi-speedometer2 me-2"></i> Portal Pegawai</a></li>
-                    <li><a class="dropdown-item" href="../kalkulator/index.php"><i class="bi bi-graph-up-arrow me-2"></i> Dashboard Eksekutif</a></li>
+                    <li><a class="dropdown-item" href="../../dashboard.php"><i class="bi bi-speedometer2 me-2"></i> Portal Pegawai</a></li>
+                    <li><a class="dropdown-item" href="../rektor/index.php"><i class="bi bi-graph-up-arrow me-2"></i> Dashboard Pimpinan / Rektor</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item text-danger" href="../../logout.php"><i class="bi bi-box-arrow-right me-2"></i> Keluar (Logout)</a></li>
                 </ul>

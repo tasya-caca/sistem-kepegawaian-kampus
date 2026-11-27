@@ -6,9 +6,10 @@
  */
 
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../auth/auth_helper.php';
 
-// Identitas Pegawai Aktif (Default Dosen Tasya)
-$pegawaiIdAktif = 1;
+// Identitas Pegawai Aktif (Dinamis dari Sesi atau Default Pegawai ID 1)
+$pegawaiIdAktif = $_SESSION['pegawai_id'] ?? 1;
 
 // Ambil Profil Pegawai & Jabatan dari Database
 $pegawai = null;

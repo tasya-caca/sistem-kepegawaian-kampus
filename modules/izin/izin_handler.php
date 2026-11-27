@@ -63,6 +63,31 @@ class IzinHandler {
     }
 
     /**
+     * Dapatkan Seluruh Pengajuan Izin Pegawai (Khusus Admin & Pimpinan/Rektor)
+     */
+    public function getAllPengajuanIzin($statusFilter = '') {
+        if (!$this->pdo) return [];
+        $sql = "
+            SELECT pi.*, p.nama_lengkap, p.nip, p.jenis_pegawai, uk.nama_unit, j.nama_jabatan, u.username as nama_verifikator
+            FROM pengajuan_izin pi
+            JOIN pegawai p ON pi.pegawai_id = p.id
+            LEFT JOIN unit_kerja uk ON p.unit_kerja_id = uk.id
+            LEFT JOIN jabatan j ON p.jabatan_id = j.id
+            LEFT JOIN users u ON pi.diverifikasi_oleh = u.id
+        ";
+        $params = [];
+        if (!empty($statusFilter)) {
+            $sql .= " WHERE pi.status_verifikasi = ?";
+            $params[] = $statusFilter;
+        }
+        $sql .= " ORDER BY (pi.status_verifikasi = 'Pending') DESC, pi.created_at DESC";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    /**
      * Verifikasi Pengajuan Izin (Hak Akses Admin / Atasan)
      * Sinkronisasi otomatis ke tabel presensi jika status 'Disetujui'
      */

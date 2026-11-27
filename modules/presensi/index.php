@@ -1,12 +1,13 @@
 <?php
 require_once __DIR__ . '/presensi_handler.php';
+require_once __DIR__ . '/../auth/auth_helper.php';
 
 $handler = new PresensiHandler($pdo);
 $message = '';
 $messageType = '';
 $alertBadge = '';
 
-$pegawaiIdAktif = 1;
+$pegawaiIdAktif = $_SESSION['pegawai_id'] ?? 1;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['aksi']) && $_POST['aksi'] === 'masuk') {

@@ -102,6 +102,47 @@ if ($pdo) {
         }
     }
 
+    // Proses Ganti Kata Sandi Mandiri
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'ganti_password') {
+        if (!is_logged_in() || empty($_SESSION['user_id'])) {
+            $message = 'Anda harus login terlebih dahulu untuk mengganti kata sandi.';
+            $messageType = 'danger';
+        } else {
+            $passLama = $_POST['password_lama'] ?? '';
+            $passBaru = $_POST['password_baru'] ?? '';
+            $passKonf = $_POST['konfirmasi_password'] ?? '';
+
+            if (empty($passLama) || empty($passBaru) || empty($passKonf)) {
+                $message = 'Semua kolom kata sandi wajib diisi!';
+                $messageType = 'danger';
+            } elseif ($passBaru !== $passKonf) {
+                $message = 'Konfirmasi kata sandi baru tidak cocok!';
+                $messageType = 'danger';
+            } elseif (strlen($passBaru) < 6) {
+                $message = 'Kata sandi baru minimal 6 karakter.';
+                $messageType = 'danger';
+            } else {
+                $stmtUser = $pdo->prepare("SELECT * FROM users WHERE id = ? LIMIT 1");
+                $stmtUser->execute([$_SESSION['user_id']]);
+                $userDb = $stmtUser->fetch();
+
+                if ($userDb) {
+                    $validLama = password_verify($passLama, $userDb['password']) || (md5($passLama) === $userDb['password']);
+                    if (!$validLama) {
+                        $message = 'Kata sandi saat ini (lama) yang Anda masukkan salah.';
+                        $messageType = 'danger';
+                    } else {
+                        $newHash = password_hash($passBaru, PASSWORD_DEFAULT);
+                        $stmtUp = $pdo->prepare("UPDATE users SET password = ? WHERE id = ?");
+                        $stmtUp->execute([$newHash, $_SESSION['user_id']]);
+                        $message = 'Kata sandi Anda berhasil diperbarui!';
+                        $messageType = 'success';
+                    }
+                }
+            }
+        }
+    }
+
     try {
         $dataPresensi = $presensiHandler->getRekapBulanan($pegawaiAktif['id'], date('m'), date('Y'));
         $statusHariIni = $presensiHandler->getStatusHariIni($pegawaiAktif['id']);
@@ -297,12 +338,17 @@ if ($pdo) {
                     <?php if (isset($_SESSION['role']) && in_array(strtolower($_SESSION['role']), ['rektor', 'admin'])): ?>
                         <li><a class="dropdown-item py-2 px-3 rounded-2 fw-semibold text-primary bg-primary-subtle mb-1" href="modules/rektor/index.php"><i class="bi bi-speedometer2 me-2"></i> Executive Dashboard Rektor</a></li>
                     <?php endif; ?>
+                    <?php if (isset($_SESSION['role']) && strtolower($_SESSION['role']) === 'admin'): ?>
+                        <li><a class="dropdown-item py-2 px-3 rounded-2 fw-semibold text-primary mb-1" href="modules/users/index.php"><i class="bi bi-people-fill me-2 text-primary"></i> Kelola User & Hak Akses</a></li>
+                        <li><a class="dropdown-item py-2 px-3 rounded-2 fw-semibold text-primary mb-1" href="modules/pegawai/index.php"><i class="bi bi-person-lines-fill me-2 text-primary"></i> Master Data Pegawai</a></li>
+                    <?php endif; ?>
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/presensi/index.php"><i class="bi bi-clock-history text-primary me-2"></i> Presensi & Kehadiran</a></li>
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/izin/index.php"><i class="bi bi-file-earmark-medical text-info me-2"></i> Layanan Cuti & Izin</a></li>
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/sks/index.php"><i class="bi bi-mortarboard text-success me-2"></i> Beban SKS Dosen</a></li>
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/kalkulator/index.php"><i class="bi bi-calculator text-danger me-2"></i> Gaji Karyawan</a></li>
                     <?php if (is_logged_in()): ?>
                         <li><hr class="dropdown-divider my-2"></li>
+                        <li><a class="dropdown-item py-2 px-3 rounded-2 text-warning fw-semibold" href="#" data-bs-toggle="modal" data-bs-target="#modalGantiPassword"><i class="bi bi-key-fill me-2"></i> Ganti Kata Sandi</a></li>
                         <li><a class="dropdown-item py-2 px-3 rounded-2 text-danger fw-semibold" href="logout.php"><i class="bi bi-box-arrow-right me-2"></i> Keluar Sistem (Logout)</a></li>
                     <?php endif; ?>
                 </ul>
@@ -571,6 +617,40 @@ if ($pdo) {
         <span>&copy; 2026 Sistem Kepegawaian — Universitas. Hak Cipta Dilindungi.</span>
     </div>
 </footer>
+
+<!-- Modal Ganti Kata Sandi Mandiri -->
+<div class="modal fade" id="modalGantiPassword" tabindex="-1" aria-labelledby="modalGantiPasswordLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold text-dark" id="modalGantiPasswordLabel"><i class="bi bi-shield-lock-fill text-warning me-2"></i>Ganti Kata Sandi Akun</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="dashboard.php">
+                <input type="hidden" name="action" value="ganti_password">
+                <div class="modal-body p-4">
+                    <p class="small text-muted mb-3">Demi keamanan akun Anda, silakan ubah kata sandi secara berkala.</p>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Kata Sandi Saat Ini (Lama) <span class="text-danger">*</span></label>
+                        <input type="password" name="password_lama" class="form-control" placeholder="Masukkan kata sandi saat ini" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Kata Sandi Baru <span class="text-danger">*</span></label>
+                        <input type="password" name="password_baru" class="form-control" placeholder="Minimal 6 karakter" required minlength="6">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Ulangi Kata Sandi Baru <span class="text-danger">*</span></label>
+                        <input type="password" name="konfirmasi_password" class="form-control" placeholder="Ketik ulang kata sandi baru" required minlength="6">
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-3 fw-semibold"><i class="bi bi-check-lg me-1"></i> Simpan Kata Sandi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 <script>
     function updateLiveClock() {

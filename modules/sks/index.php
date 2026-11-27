@@ -1,11 +1,12 @@
 <?php
 require_once __DIR__ . '/sks_handler.php';
+require_once __DIR__ . '/../auth/auth_helper.php';
 
 $handler = new SksHandler($pdo);
 $message = '';
 $messageType = '';
 
-$dosenIdAktif = 1;
+$dosenIdAktif = $_SESSION['pegawai_id'] ?? 1;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
     if ($_POST['aksi'] === 'tambah') {

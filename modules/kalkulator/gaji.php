@@ -5,6 +5,7 @@
  * URL contoh: /modules/kalkulator/gaji.php?pegawai_id=1&bulan=11&tahun=2026
  */
 require_once __DIR__ . '/salary_helper.php';
+require_once __DIR__ . '/../auth/auth_helper.php';
 
 header('Content-Type: application/json');
 
@@ -24,12 +25,12 @@ if (isset($hasil['detail']['error'])) {
 }
 
 $pdfPath = buatSlipPdf($hasil['detail']);
+$baseUrl = function_exists('get_base_url') ? get_base_url() : '';
 
 $response = [
     'status'   => 'ok',
     'detail'   => $hasil['detail'],
-    // URL publik ke file slip – asumsi folder public/ dapat di‑akses langsung
-    'slip_url' => '/slip/' . basename($pdfPath),
+    'slip_url' => $baseUrl . '/slip/' . basename($pdfPath),
 ];
 
 echo json_encode($response);
