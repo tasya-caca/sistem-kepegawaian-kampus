@@ -69,12 +69,19 @@ if ($pdo) {
         ");
         $totalTunjanganJabatan = (float)$stmtJ->fetchColumn();
 
-        // C. Hitung Estimasi Tunjangan Presensi Bulan Ini
+        // C. Hitung Estimasi Tunjangan Presensi Bulan Ini (Berdasarkan rata-rata kehadiran aktif riil)
         $stmtPres = $pdo->query("
-            SELECT COALESCE(SUM(p.tunjangan_presensi), 0) * 18 AS sum_tunj_presensi
-            FROM pegawai p
+            SELECT COALESCE(SUM(sub.total_presensi), 0) AS sum_tunj_presensi
+            FROM (
+                SELECT p.id, 
+                       COUNT(pr.id) * p.tunjangan_presensi AS total_presensi
+                FROM pegawai p
+                LEFT JOIN presensi pr ON pr.pegawai_id = p.id AND pr.status_kehadiran IN ('Hadir', 'Terlambat')
+                GROUP BY p.id, p.tunjangan_presensi
+            ) sub
         ");
-        $totalTunjanganPresensi = (float)$stmtPres->fetchColumn();
+        $presensiRiil = (float)$stmtPres->fetchColumn();
+        $totalTunjanganPresensi = $presensiRiil > 0 ? $presensiRiil : ((float)$pdo->query("SELECT COALESCE(SUM(tunjangan_presensi), 0) FROM pegawai")->fetchColumn() * 4);
 
         // D. Hitung Honor SKS Mengajar Dosen
         $stmtSks = $pdo->query("
@@ -86,17 +93,29 @@ if ($pdo) {
         // Total Akumulasi Belanja Pegawai
         $totalAnggaranGaji = $totalGajiPokok + $totalTunjanganJabatan + $totalTunjanganPresensi + $totalHonorSks;
 
-        // E. Sebaran SDM & Anggaran per Unit Kerja
+        // E. Sebaran SDM & Anggaran per Unit Kerja (Sinkron: Gaji Pokok + Tunjangan Jabatan + Tunj. Presensi + Honor SKS)
         $stmtUnit = $pdo->query("
             SELECT 
                 u.id, u.kode_unit, u.nama_unit, u.kategori,
-                COUNT(p.id) AS jumlah_pegawai,
+                COUNT(DISTINCT p.id) AS jumlah_pegawai,
                 SUM(CASE WHEN p.jenis_pegawai = 'Dosen' THEN 1 ELSE 0 END) AS jumlah_dosen,
                 SUM(CASE WHEN p.jenis_pegawai = 'Staf/Tendik' THEN 1 ELSE 0 END) AS jumlah_tendik,
-                COALESCE(SUM(p.gaji_pokok), 0) + COALESCE(SUM(j.tunjangan_jabatan), 0) AS estimasi_anggaran
+                COALESCE(SUM(p.gaji_pokok), 0) + COALESCE(SUM(j.tunjangan_jabatan), 0) + 
+                COALESCE(SUM(pres_sub.total_pres), 0) + COALESCE(SUM(sks_sub.total_honor), 0) AS estimasi_anggaran
             FROM unit_kerja u
             LEFT JOIN pegawai p ON p.unit_kerja_id = u.id
             LEFT JOIN jabatan j ON p.jabatan_id = j.id
+            LEFT JOIN (
+                SELECT pegawai_id, COUNT(id) * 500000 AS total_pres
+                FROM presensi
+                WHERE status_kehadiran IN ('Hadir', 'Terlambat')
+                GROUP BY pegawai_id
+            ) pres_sub ON pres_sub.pegawai_id = p.id
+            LEFT JOIN (
+                SELECT dosen_id, SUM(total_honor) AS total_honor
+                FROM beban_mengajar_dosen
+                GROUP BY dosen_id
+            ) sks_sub ON sks_sub.dosen_id = p.id
             GROUP BY u.id, u.kode_unit, u.nama_unit, u.kategori
             ORDER BY jumlah_pegawai DESC, u.nama_unit ASC
         ");
