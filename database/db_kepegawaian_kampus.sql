@@ -171,3 +171,65 @@ INSERT INTO `beban_mengajar_dosen` (`dosen_id`, `semester`, `tahun_akademik`, `k
 (1, 'Gasal', '2026/2027', 'SI-102', 'Algoritma & Pemrograman', 4, 'A', 100000.00),
 (1, 'Gasal', '2026/2027', 'SI-405', 'Kapita Selekta Sistem Informasi', 2, '01', 100000.00)
 ON DUPLICATE KEY UPDATE `honor_per_sks` = VALUES(`honor_per_sks`);
+
+-- ==============================================================
+-- 8. Papan Pengumuman Kampus & Edaran Rektorat
+-- ==============================================================
+CREATE TABLE IF NOT EXISTS `pengumuman` (
+  `id` INT(11) AUTO_INCREMENT PRIMARY KEY,
+  `judul` VARCHAR(255) NOT NULL,
+  `isi` TEXT NOT NULL,
+  `kategori` ENUM('Rektorat', 'Akademik', 'Kepegawaian', 'Hari Libur') NOT NULL DEFAULT 'Kepegawaian',
+  `prioritas` ENUM('Normal', 'Penting', 'Mendesak') NOT NULL DEFAULT 'Normal',
+  `tanggal_terbit` DATE NOT NULL,
+  `dibuat_oleh` VARCHAR(100) DEFAULT 'Biro Kepegawaian',
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+INSERT INTO `pengumuman` (`id`, `judul`, `isi`, `kategori`, `prioritas`, `tanggal_terbit`, `dibuat_oleh`) VALUES
+(1, 'Edaran Rektorat: Pengunggahan Laporan BKD Semester Gasal 2026/2027', 'Diberitahukan kepada seluruh Dosen Tetap Universitas untuk mengunggah dokumen luaran Tridharma dan bukti mengajar paling lambat 20 Desember 2026 sebagai syarat pencairan Tunjangan Kinerja.', 'Rektorat', 'Penting', '2026-11-20', 'Rektorat Universitas'),
+(2, 'Jadwal Libur Nasional & Cuti Bersama Dies Natalis Kampus', 'Sehubungan dengan peringatan Dies Natalis Universitas, seluruh kegiatan operasional administrasi kampus diliburkan pada Jumat, 04 Desember 2026. Pelayanan dibuka kembali Senin berikutnya.', 'Hari Libur', 'Normal', '2026-11-25', 'Biro Kepegawaian & BAUK'),
+(3, 'Pembukaan Pendaftaran Hibah Penelitian & Publikasi Scopus/SINTA', 'Lembaga Penelitian dan Pengabdian Masyarakat (LPPM) membuka pendaftaran proposal hibah riset internal batch 2. Dosen dapat mengajukan pendanaan hingga Rp 25.000.000.', 'Akademik', 'Normal', '2026-11-26', 'LPPM Universitas')
+ON DUPLICATE KEY UPDATE `judul` = VALUES(`judul`);
+
+-- ==============================================================
+-- 9. Surat Perintah Tugas (SPT) & Perjalanan Dinas (SPPD)
+-- ==============================================================
+CREATE TABLE IF NOT EXISTS `surat_tugas` (
+  `id` INT(11) AUTO_INCREMENT PRIMARY KEY,
+  `pegawai_id` INT(11) NOT NULL,
+  `nomor_surat` VARCHAR(100) NOT NULL UNIQUE,
+  `perihal` VARCHAR(255) NOT NULL,
+  `tujuan_dinas` VARCHAR(255) NOT NULL,
+  `tanggal_berangkat` DATE NOT NULL,
+  `tanggal_kembali` DATE NOT NULL,
+  `estimasi_biaya` DECIMAL(12,2) DEFAULT 0.00,
+  `status_approval` ENUM('Menunggu', 'Disetujui', 'Ditolak') NOT NULL DEFAULT 'Menunggu',
+  `catatan_approval` TEXT NULL,
+  `qr_token` VARCHAR(64) NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+INSERT INTO `surat_tugas` (`id`, `pegawai_id`, `nomor_surat`, `perihal`, `tujuan_dinas`, `tanggal_berangkat`, `tanggal_kembali`, `estimasi_biaya`, `status_approval`, `catatan_approval`, `qr_token`) VALUES
+(1, 1, 'ST/089/REK-UNIKA/XI/2026', 'Narasumber Seminar Nasional Keamanan Siber & Tata Kelola SI', 'Hotel Tentrem, D.I. Yogyakarta', '2026-12-05', '2026-12-07', 3500000.00, 'Disetujui', 'Disetujui Rektor. Menggunakan anggaran Tridharma Pengabdian.', 'QR-AULIA-ST202611-X987')
+ON DUPLICATE KEY UPDATE `perihal` = VALUES(`perihal`);
+
+-- ==============================================================
+-- 10. Audit Trail & Jejak Keamanan Forensik
+-- ==============================================================
+CREATE TABLE IF NOT EXISTS `audit_logs` (
+  `id` INT(11) AUTO_INCREMENT PRIMARY KEY,
+  `user_id` INT(11) NULL,
+  `username` VARCHAR(50) DEFAULT 'System',
+  `aksi` VARCHAR(100) NOT NULL,
+  `modul` VARCHAR(50) NOT NULL,
+  `rincian` TEXT NOT NULL,
+  `ip_address` VARCHAR(45) DEFAULT '127.0.0.1',
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+INSERT INTO `audit_logs` (`id`, `user_id`, `username`, `aksi`, `modul`, `rincian`, `ip_address`) VALUES
+(1, 1, 'admin', 'UPDATE_PEGAWAI', 'Pegawai', 'Memperbarui data master dosen: Dr. Aulia Rahmawati', '127.0.0.1'),
+(2, 2, '199208152020122001', 'ABSEN_MASUK', 'Presensi', 'Presensi harian tercatat tepat waktu pukul 07:45:10 WIB', '127.0.0.1'),
+(3, 1, 'admin', 'APPROVE_CUTI', 'Izin', 'Menyetujui permohonan Cuti Tahunan Pegawai ID 1', '127.0.0.1')
+ON DUPLICATE KEY UPDATE `aksi` = VALUES(`aksi`);

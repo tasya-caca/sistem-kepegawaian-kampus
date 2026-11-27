@@ -164,7 +164,15 @@ if ($pdo) {
     $sisaCutiTahunan = 11;
 }
 
-
+// Ambil 2 Pengumuman Resmi Kampus Terbaru
+$pengumumanTerbaru = [];
+if ($pdo) {
+    try {
+        $pengumumanTerbaru = $pdo->query("SELECT * FROM pengumuman ORDER BY (prioritas = 'Mendesak') DESC, (prioritas = 'Penting') DESC, tanggal_terbit DESC LIMIT 2")->fetchAll();
+    } catch (Exception $e) {
+        $pengumumanTerbaru = [];
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -345,7 +353,12 @@ if ($pdo) {
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/presensi/index.php"><i class="bi bi-clock-history text-primary me-2"></i> Presensi & Kehadiran</a></li>
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/izin/index.php"><i class="bi bi-file-earmark-medical text-info me-2"></i> Layanan Cuti & Izin</a></li>
                     <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/sks/index.php"><i class="bi bi-mortarboard text-success me-2"></i> Beban SKS Dosen</a></li>
-                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/kalkulator/index.php"><i class="bi bi-calculator text-danger me-2"></i> Gaji Karyawan</a></li>
+                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/kalkulator/index.php"><i class="bi bi-calculator text-danger me-2"></i> Kalkulator Gaji Dosen</a></li>
+                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/spt/index.php"><i class="bi bi-briefcase text-secondary me-2"></i> Surat Tugas & SPPD</a></li>
+                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/pengumuman/index.php"><i class="bi bi-megaphone text-warning me-2"></i> Pengumuman Kampus</a></li>
+                    <?php if (isset($_SESSION['role']) && in_array(strtolower($_SESSION['role']), ['rektor', 'admin'])): ?>
+                        <li><a class="dropdown-item py-2 px-3 rounded-2 text-danger" href="modules/audit/index.php"><i class="bi bi-shield-shaded me-2"></i> Audit Trail & Log Keamanan</a></li>
+                    <?php endif; ?>
                     <?php if (is_logged_in()): ?>
                         <li><hr class="dropdown-divider my-2"></li>
                         <li><a class="dropdown-item py-2 px-3 rounded-2 text-warning fw-semibold" href="#" data-bs-toggle="modal" data-bs-target="#modalGantiPassword"><i class="bi bi-key-fill me-2"></i> Ganti Kata Sandi</a></li>
@@ -524,6 +537,50 @@ if ($pdo) {
                     </a>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Baris Pengumuman & Edaran Resmi Kampus Terkini -->
+    <div class="stat-card p-3 p-md-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-danger p-1.5 rounded-circle"><i class="bi bi-megaphone-fill text-white"></i></span>
+                <h6 class="fw-bold mb-0 text-dark">Papan Pengumuman & Edaran Resmi Kampus</h6>
+            </div>
+            <a href="modules/pengumuman/index.php" class="text-decoration-none small fw-semibold">
+                Lihat Semua Pengumuman <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="row g-3">
+            <?php if (empty($pengumumanTerbaru)): ?>
+                <div class="col-12 text-center text-muted py-3 small">
+                    Belum ada edaran baru yang diterbitkan.
+                </div>
+            <?php else: ?>
+                <?php foreach ($pengumumanTerbaru as $pItem): 
+                    $pBg = ($pItem['prioritas'] === 'Mendesak') ? 'danger' : (($pItem['prioritas'] === 'Penting') ? 'warning' : 'primary');
+                ?>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 border bg-light h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="badge bg-<?= $pBg ?> text-white" style="font-size: 0.68rem;"><?= $pItem['prioritas'] ?></span>
+                                    <span class="badge bg-white text-secondary border" style="font-size: 0.68rem;"><?= htmlspecialchars($pItem['kategori']) ?></span>
+                                    <small class="text-muted ms-auto" style="font-size: 0.72rem;"><i class="bi bi-calendar3 me-1"></i><?= date('d M Y', strtotime($pItem['tanggal_terbit'])) ?></small>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-1 small"><?= htmlspecialchars($pItem['judul']) ?></h6>
+                                <p class="text-secondary small mb-2 lh-sm" style="font-size: 0.8rem;">
+                                    <?= htmlspecialchars(mb_strimwidth($pItem['isi'], 0, 140, '...')) ?>
+                                </p>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-2" style="font-size: 0.75rem;">
+                                <span class="text-muted"><i class="bi bi-building me-1"></i><?= htmlspecialchars($pItem['dibuat_oleh']) ?></span>
+                                <a href="modules/pengumuman/index.php" class="fw-semibold text-primary text-decoration-none">Baca Lengkap &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </div>
     </div>
 
