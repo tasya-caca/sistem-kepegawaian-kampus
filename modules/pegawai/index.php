@@ -326,47 +326,10 @@ $pctStaf  = $stats['total_pegawai'] > 0 ? round(($stats['total_staf'] / $stats['
 </head>
 <body>
 
-<!-- Navbar SIMPEG -->
-<nav class="navbar navbar-expand-lg navbar-simpeg sticky-top">
-    <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="../../index.php">
-            <span class="brand-logo"><i class="bi bi-mortarboard-fill"></i></span>
-            <div class="d-flex flex-column">
-                <span class="fw-bold fs-5 text-dark lh-1">SISTEM KEPEGAWAIAN</span>
-                <small class="text-muted fw-normal" style="font-size: 0.75rem;">Master Data & Biro Kepegawaian</small>
-            </div>
-        </a>
+<?php require_once __DIR__ . '/../../includes/sidebar.php'; ?>
 
-        <div class="d-flex align-items-center gap-3 ms-auto">
-            <div class="d-none d-md-flex flex-column text-end">
-                <span class="fw-semibold small"><?= htmlspecialchars($currentUser['nama_lengkap']) ?></span>
-                <span class="badge <?= $isAdmin ? 'bg-primary-subtle text-primary border border-primary-subtle' : 'bg-warning-subtle text-dark border border-warning-subtle' ?> small" style="width: fit-content; margin-left: auto;">
-                    <i class="bi <?= $isAdmin ? 'bi-shield-check' : 'bi-award' ?> me-1"></i> <?= $isAdmin ? 'Admin Pusat' : 'Pimpinan / Rektor' ?>
-                </span>
-            </div>
-
-            <div class="dropdown">
-                <button class="btn btn-light rounded-circle p-2 border" type="button" data-bs-toggle="dropdown">
-                    <i class="bi bi-person-circle fs-5 text-primary"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
-                    <li><h6 class="dropdown-header">Menu Kepegawaian</h6></li>
-                    <li><a class="dropdown-item active" href="index.php"><i class="bi bi-person-lines-fill me-2"></i> Master Data Pegawai</a></li>
-                    <?php if ($isAdmin): ?>
-                        <li><a class="dropdown-item" href="../users/index.php"><i class="bi bi-people-fill me-2"></i> Kelola User & Hak Akses</a></li>
-                        <li><a class="dropdown-item" href="../izin/index.php"><i class="bi bi-file-earmark-medical me-2"></i> Verifikasi Cuti Pegawai</a></li>
-                    <?php endif; ?>
-                    <li><a class="dropdown-item" href="../../dashboard.php"><i class="bi bi-speedometer2 me-2"></i> Portal Pegawai</a></li>
-                    <li><a class="dropdown-item" href="../rektor/index.php"><i class="bi bi-graph-up-arrow me-2"></i> Dashboard Pimpinan / Rektor</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item text-danger" href="../../logout.php"><i class="bi bi-box-arrow-right me-2"></i> Keluar (Logout)</a></li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</nav>
-
-<div class="container py-4">
+<main class="admin-main-content">
+<div class="container-fluid py-2" style="max-width: 1240px;">
 
     <!-- Header Dokumen Cetak Fisik (Khusus Print) -->
     <div class="print-header">
@@ -992,6 +955,7 @@ $pctStaf  = $stats['total_pegawai'] > 0 ? round(($stats['total_staf'] / $stats['
     <?php endif; ?>
 
 </div>
+</main>
 
 <!-- ============================================================== -->
 <!-- MODAL: TAMBAH PEGAWAI BARU                                     -->

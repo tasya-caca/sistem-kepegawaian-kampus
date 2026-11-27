@@ -157,23 +157,18 @@ if ($pdo) {
 </head>
 <body>
 
-<div class="container py-4" style="max-width: 1100px;">
+<?php require_once __DIR__ . '/../../includes/sidebar.php'; ?>
+
+<main class="admin-main-content">
+<div class="container-fluid py-2" style="max-width: 1140px;">
 
     <!-- Top Navigation Header -->
     <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-        <div class="d-flex align-items-center gap-3">
-            <a href="../../dashboard.php" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Kembali ke Dashboard">
-                <i class="bi bi-arrow-left fs-5"></i>
-            </a>
-            <div>
-                <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-megaphone-fill text-primary me-2"></i>Papan Pengumuman & Edaran Kampus</h4>
-                <small class="text-muted">Kanal resmi informasi akademik, kepegawaian, dan kebijakan universitas</small>
-            </div>
+        <div>
+            <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-megaphone-fill text-primary me-2"></i>Papan Pengumuman & Edaran Kampus</h4>
+            <small class="text-muted">Kanal resmi informasi akademik, kepegawaian, dan kebijakan universitas</small>
         </div>
         <div class="d-flex gap-2">
-            <a href="../../dashboard.php" class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium">
-                <i class="bi bi-house me-1"></i> Dashboard
-            </a>
             <?php if ($isManager): ?>
                 <button type="button" class="btn btn-primary btn-sm px-3 py-2 fw-medium shadow-sm" data-bs-toggle="modal" data-bs-target="#modalTambahPengumuman">
                     <i class="bi bi-plus-circle me-1"></i> Terbitkan Pengumuman
@@ -280,6 +275,7 @@ if ($pdo) {
     <?php endif; ?>
 
 </div>
+</main>
 
 <!-- Modal Tambah Pengumuman (Admin & Rektor) -->
 <?php if ($isManager): ?>
