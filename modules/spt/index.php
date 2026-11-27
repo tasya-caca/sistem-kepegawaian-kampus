@@ -150,23 +150,18 @@ if ($pdo) {
 </head>
 <body>
 
-<div class="container py-4" style="max-width: 1140px;">
+<?php require_once __DIR__ . '/../../includes/sidebar.php'; ?>
+
+<main class="admin-main-content">
+<div class="container-fluid py-2" style="max-width: 1140px;">
 
     <!-- Top Navigation Header -->
     <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-        <div class="d-flex align-items-center gap-3">
-            <a href="../../dashboard.php" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Kembali ke Dashboard">
-                <i class="bi bi-arrow-left fs-5"></i>
-            </a>
-            <div>
-                <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-briefcase-fill text-primary me-2"></i>Surat Perintah Tugas (SPT & SPPD)</h4>
-                <small class="text-muted">Pengelolaan surat penugasan dinas, seminar Tridharma, dan perjalanan dinas resmi</small>
-            </div>
+        <div>
+            <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-briefcase-fill text-primary me-2"></i>Surat Perintah Tugas (SPT & SPPD)</h4>
+            <small class="text-muted">Pengelolaan surat penugasan dinas, seminar Tridharma, dan perjalanan dinas resmi</small>
         </div>
         <div class="d-flex gap-2">
-            <a href="../../dashboard.php" class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium">
-                <i class="bi bi-house me-1"></i> Dashboard
-            </a>
             <button type="button" class="btn btn-primary btn-sm px-3 py-2 fw-medium shadow-sm" data-bs-toggle="modal" data-bs-target="#modalAjukanSpt">
                 <i class="bi bi-plus-circle me-1"></i> Ajukan Surat Tugas
             </button>
@@ -343,6 +338,7 @@ if ($pdo) {
     </div>
 
 </div>
+</main>
 
 <!-- Modal Ajukan SPT Baru -->
 <div class="modal fade" id="modalAjukanSpt" tabindex="-1">
