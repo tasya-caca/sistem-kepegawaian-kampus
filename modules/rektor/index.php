@@ -208,42 +208,10 @@ if ($pdo) {
 </head>
 <body>
 
-<!-- Navbar Atas -->
-<nav class="navbar navbar-expand-lg navbar-dark sticky-top py-2 shadow-sm" style="background-color: #0f172a;">
-    <div class="container" style="max-width: 1200px;">
-        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-white" href="../../index.php">
-            <span class="badge bg-primary p-2 rounded-3"><i class="bi bi-buildings"></i></span>
-            <div>
-                <span class="d-block lh-1 fs-5">SISTEM KEPEGAWAIAN</span>
-                <small class="text-white-50 fw-normal" style="font-size: 0.72rem;">Executive Information System (EIS)</small>
-            </div>
-        </a>
+<?php require_once __DIR__ . '/../../includes/sidebar.php'; ?>
 
-        <div class="d-flex align-items-center gap-3 ms-auto">
-            <div class="d-none d-md-flex flex-column text-end">
-                <span class="fw-semibold small text-white"><?= htmlspecialchars($currentUser['nama_lengkap']) ?></span>
-                <span class="text-white-50" style="font-size: 0.75rem;"><?= htmlspecialchars($currentUser['jabatan']) ?></span>
-            </div>
-            <div class="dropdown">
-                <button class="btn btn-outline-light rounded-circle p-2 border" type="button" data-bs-toggle="dropdown">
-                    <i class="bi bi-person-circle fs-5"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-2">
-                    <li class="px-3 py-2 bg-light rounded-2 mb-2">
-                        <div class="fw-bold text-dark small"><?= htmlspecialchars($currentUser['nama_lengkap']) ?></div>
-                        <span class="badge bg-warning text-dark border mt-1" style="font-size: 0.7rem;">Hak Akses: Rektor / Pimpinan</span>
-                    </li>
-                    <li><a class="dropdown-item py-2 rounded-2" href="index.php"><i class="bi bi-speedometer2 me-2 text-primary"></i> Dashboard Rektor (Grafik)</a></li>
-                    <li><a class="dropdown-item py-2 rounded-2" href="pegawai.php"><i class="bi bi-people-fill me-2 text-primary"></i> Direktori & Kinerja Pegawai</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item py-2 rounded-2 text-danger fw-semibold" href="../../logout.php"><i class="bi bi-box-arrow-right me-2"></i> Keluar Sistem</a></li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</nav>
-
-<div class="container py-4" style="max-width: 1200px;">
+<main class="admin-main-content">
+    <div class="container-fluid px-0">
 
     <!-- Banner Eksekutif Pimpinan -->
     <div class="executive-banner mb-4">
@@ -410,7 +378,11 @@ if ($pdo) {
                     <?php endif; ?>
                 </tbody>
             </table>
-</div>
+        </div>
+    </div>
+
+    </div> <!-- .container-fluid -->
+</main> <!-- .admin-main-content -->
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>

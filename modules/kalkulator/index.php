@@ -253,23 +253,18 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
 </head>
 <body>
 
-<div class="container py-4" style="max-width: 1080px;">
+<?php require_once __DIR__ . '/../../includes/sidebar.php'; ?>
+
+<main class="admin-main-content">
+<div class="container-fluid py-2" style="max-width: 1140px;">
 
     <!-- Top Navigation Header -->
     <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom no-print">
-        <div class="d-flex align-items-center gap-3">
-            <a href="../../dashboard.php" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Kembali ke Dashboard">
-                <i class="bi bi-arrow-left fs-5"></i>
-            </a>
-            <div>
-                <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-calculator text-primary me-2"></i>Kalkulator Gaji & Remunerasi</h4>
-                <small class="text-muted">Perhitungan otomatis gaji pokok, tunjangan, dan honor SKS dosen</small>
-            </div>
+        <div>
+            <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-calculator text-primary me-2"></i>Kalkulator Gaji & Remunerasi</h4>
+            <small class="text-muted">Perhitungan otomatis gaji pokok, tunjangan, dan honor SKS dosen</small>
         </div>
         <div class="d-flex gap-2">
-            <a href="../../dashboard.php" class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium">
-                <i class="bi bi-house me-1"></i> Dashboard Pegawai
-            </a>
             <?php if ($adaAktivitas): ?>
                 <button onclick="window.print()" class="btn btn-success btn-sm px-3 py-2 fw-medium shadow-sm">
                     <i class="bi bi-printer me-1"></i> Cetak Slip Gaji (PDF)
@@ -581,6 +576,7 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
     <?php endif; ?>
 
 </div>
+</main>
 
 <!-- Footer -->
 <footer class="mt-5 py-3 bg-white border-top text-center text-muted small no-print">

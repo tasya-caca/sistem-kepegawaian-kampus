@@ -54,23 +54,16 @@ $dataPresensi = $handler->getRekapBulanan($pegawaiIdAktif, $bulanDipilih, $tahun
     </style>
 </head>
 <body>
-<div class="container py-4" style="max-width: 1080px;">
+<?php require_once __DIR__ . '/../../includes/sidebar.php'; ?>
+
+<main class="admin-main-content">
+<div class="container-fluid py-2" style="max-width: 1140px;">
 
     <!-- Header Halaman -->
     <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-        <div class="d-flex align-items-center gap-3">
-            <a href="../../dashboard.php" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Kembali ke Dashboard">
-                <i class="bi bi-arrow-left fs-5"></i>
-            </a>
-            <div>
-                <h4 class="mb-0 fw-bold text-dark"><i class="bi bi-clock-history text-primary me-2"></i>Presensi Harian & Evaluasi Kedisiplinan</h4>
-                <small class="text-muted">Pencatatan stempel waktu server otomatis & pemantauan grading kinerja kedisiplinan</small>
-            </div>
-        </div>
         <div>
-            <a href="../../dashboard.php" class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium">
-                <i class="bi bi-house me-1"></i> Dashboard Pegawai
-            </a>
+            <h4 class="mb-0 fw-bold text-dark"><i class="bi bi-clock-history text-primary me-2"></i>Presensi Harian & Evaluasi Kedisiplinan</h4>
+            <small class="text-muted">Pencatatan stempel waktu server otomatis & pemantauan grading kinerja kedisiplinan</small>
         </div>
     </div>
 
@@ -284,6 +277,7 @@ $dataPresensi = $handler->getRekapBulanan($pegawaiIdAktif, $bulanDipilih, $tahun
         </div>
     </div>
 </div>
+</main>
 
 <script>
     function updateClock() {

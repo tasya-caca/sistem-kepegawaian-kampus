@@ -73,41 +73,10 @@ $daftarPegawai = $pegawaiHandler->searchPegawai($keyword);
 </head>
 <body>
 
-<!-- Navbar Atas -->
-<nav class="navbar navbar-expand-lg navbar-dark sticky-top py-2 shadow-sm" style="background-color: #0f172a;">
-    <div class="container" style="max-width: 1200px;">
-        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-white" href="index.php">
-            <span class="badge bg-primary p-2 rounded-3"><i class="bi bi-buildings"></i></span>
-            <div>
-                <span class="d-block lh-1 fs-5">SISTEM KEPEGAWAIAN</span>
-                <small class="text-white-50 fw-normal" style="font-size: 0.72rem;">Monitoring Tenaga Kerja & Rekapitulasi</small>
-            </div>
-        </a>
+<?php require_once __DIR__ . '/../../includes/sidebar.php'; ?>
 
-        <div class="d-flex align-items-center gap-3 ms-auto">
-            <a href="index.php" class="btn btn-outline-light btn-sm px-3 rounded-pill">
-                <i class="bi bi-arrow-left me-1"></i> Kembali ke Dashboard Rektor
-            </a>
-            <div class="dropdown">
-                <button class="btn btn-outline-light rounded-circle p-2 border" type="button" data-bs-toggle="dropdown">
-                    <i class="bi bi-person-circle fs-5"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-2">
-                    <li class="px-3 py-2 bg-light rounded-2 mb-2">
-                        <div class="fw-bold text-dark small"><?= htmlspecialchars($currentUser['nama_lengkap']) ?></div>
-                        <span class="badge bg-warning text-dark border mt-1" style="font-size: 0.7rem;">Rektor / Pimpinan</span>
-                    </li>
-                    <li><a class="dropdown-item py-2 rounded-2" href="index.php"><i class="bi bi-speedometer2 me-2 text-primary"></i> Dashboard Rektor (Grafik)</a></li>
-                    <li><a class="dropdown-item py-2 rounded-2 active" href="pegawai.php"><i class="bi bi-people-fill me-2 text-primary"></i> Direktori & Kinerja Pegawai</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item py-2 rounded-2 text-danger fw-semibold" href="../../logout.php"><i class="bi bi-box-arrow-right me-2"></i> Keluar Sistem</a></li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</nav>
-
-<div class="container py-4" style="max-width: 1200px;">
+<main class="admin-main-content">
+    <div class="container-fluid px-0">
 
     <!-- Banner Header -->
     <div class="p-4 mb-4 rounded-4 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);">
@@ -179,7 +148,8 @@ $daftarPegawai = $pegawaiHandler->searchPegawai($keyword);
         <?php endif; ?>
     </div>
 
-</div>
+    </div> <!-- .container-fluid -->
+</main> <!-- .admin-main-content -->
 
 <!-- MODAL: REKAPITULASI DETAIL PEGAWAI (Presensi, SKS, Gaji) -->
 <div class="modal fade" id="modalDetailPegawai" tabindex="-1">

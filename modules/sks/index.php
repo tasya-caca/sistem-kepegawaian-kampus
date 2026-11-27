@@ -60,24 +60,18 @@ $sksOverload = $dataSks['sks_overload'] ?? 0;
     </style>
 </head>
 <body>
-<div class="container py-4" style="max-width: 1140px;">
+<?php require_once __DIR__ . '/../../includes/sidebar.php'; ?>
+
+<main class="admin-main-content">
+<div class="container-fluid py-2" style="max-width: 1140px;">
 
     <!-- Header Halaman -->
     <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-        <div class="d-flex align-items-center gap-3">
-            <a href="../../dashboard.php" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Kembali ke Dashboard">
-                <i class="bi bi-arrow-left fs-5"></i>
-            </a>
-            <div>
-                <h4 class="mb-0 fw-bold text-dark"><i class="bi bi-mortarboard text-primary me-2"></i>Beban Mengajar Dosen (SKS) & Honorarium</h4>
-                <small class="text-muted">Pencatatan mata kuliah per semester, validasi ambang batas beban kerja, dan komputasi honor</small>
-            </div>
-        </div>
         <div>
-            <a href="../../dashboard.php" class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium">
-                <i class="bi bi-house me-1"></i> Dashboard Pegawai
-            </a>
+            <h4 class="mb-0 fw-bold text-dark"><i class="bi bi-mortarboard text-primary me-2"></i>Beban Mengajar Dosen (SKS) & Honorarium</h4>
+            <small class="text-muted">Pencatatan mata kuliah per semester, validasi ambang batas beban kerja, dan komputasi honor</small>
         </div>
+    </div>
     </div>
 
     <!-- Notifikasi Alert -->
@@ -319,6 +313,7 @@ $sksOverload = $dataSks['sks_overload'] ?? 0;
     </div>
 
 </div>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

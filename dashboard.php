@@ -306,71 +306,10 @@ if ($pdo) {
 </head>
 <body>
 
-<!-- Navbar Atas -->
-<nav class="navbar navbar-expand-lg navbar-simpeg sticky-top py-2 shadow-sm">
-    <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="dashboard.php">
-            <span class="brand-logo"><i class="bi bi-buildings"></i></span>
-            <div>
-                <span class="d-block lh-1 fs-5">SISTEM KEPEGAWAIAN</span>
-                <small class="text-muted fw-normal" style="font-size: 0.75rem;">Sistem Kepegawaian Terpadu</small>
-            </div>
-        </a>
+<?php require_once __DIR__ . '/includes/sidebar.php'; ?>
 
-        <div class="d-flex align-items-center gap-3 ms-auto">
-            <div class="d-none d-md-flex flex-column text-end">
-                <div class="d-flex align-items-center justify-content-end gap-2">
-                    <span class="fw-semibold small"><?= htmlspecialchars($pegawaiAktif['nama']) ?></span>
-                    <?php if (is_logged_in()): ?>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.65rem;">
-                            <i class="bi bi-circle-fill" style="font-size: 0.4rem;"></i> <?= ucfirst($_SESSION['role'] ?? 'pegawai') ?>
-                        </span>
-                    <?php endif; ?>
-                </div>
-                <span class="text-muted" style="font-size: 0.75rem;"><?= htmlspecialchars($pegawaiAktif['jabatan']) ?></span>
-            </div>
-            <div class="dropdown">
-                <button class="btn btn-light rounded-circle p-1 border shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Menu Akun Pegawai">
-                    <img src="assets/img/dosen_aulia.svg" alt="Avatar" class="rounded-circle" style="width: 34px; height: 34px; object-fit: cover;">
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-2" style="min-width: 285px;">
-                    <li class="px-3 py-2 bg-light rounded-2 mb-2 d-flex align-items-center gap-2">
-                        <img src="assets/img/dosen_aulia.svg" alt="Avatar" class="rounded-circle border shadow-sm" style="width: 44px; height: 44px; object-fit: cover; background: #e0f2fe;">
-                        <div class="overflow-hidden">
-                            <div class="fw-bold text-dark small text-truncate"><?= htmlspecialchars($pegawaiAktif['nama']) ?></div>
-                            <div class="text-muted" style="font-size: 0.72rem;">NIP: <?= $pegawaiAktif['nip'] ?></div>
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle mt-1" style="font-size: 0.68rem;"><?= $pegawaiAktif['unit_kerja'] ?></span>
-                        </div>
-                    </li>
-                    <li><h6 class="dropdown-header text-uppercase text-muted fw-bold px-3 py-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Menu Kepegawaian</h6></li>
-                    <?php if (isset($_SESSION['role']) && in_array(strtolower($_SESSION['role']), ['rektor', 'admin'])): ?>
-                        <li><a class="dropdown-item py-2 px-3 rounded-2 fw-semibold text-primary bg-primary-subtle mb-1" href="modules/rektor/index.php"><i class="bi bi-speedometer2 me-2"></i> Executive Dashboard Rektor</a></li>
-                    <?php endif; ?>
-                    <?php if (isset($_SESSION['role']) && strtolower($_SESSION['role']) === 'admin'): ?>
-                        <li><a class="dropdown-item py-2 px-3 rounded-2 fw-semibold text-primary mb-1" href="modules/users/index.php"><i class="bi bi-people-fill me-2 text-primary"></i> Kelola User & Hak Akses</a></li>
-                        <li><a class="dropdown-item py-2 px-3 rounded-2 fw-semibold text-primary mb-1" href="modules/pegawai/index.php"><i class="bi bi-person-lines-fill me-2 text-primary"></i> Master Data Pegawai</a></li>
-                    <?php endif; ?>
-                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/presensi/index.php"><i class="bi bi-clock-history text-primary me-2"></i> Presensi & Kehadiran</a></li>
-                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/izin/index.php"><i class="bi bi-file-earmark-medical text-info me-2"></i> Layanan Cuti & Izin</a></li>
-                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/sks/index.php"><i class="bi bi-mortarboard text-success me-2"></i> Beban SKS Dosen</a></li>
-                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/kalkulator/index.php"><i class="bi bi-calculator text-danger me-2"></i> Kalkulator Gaji Dosen</a></li>
-                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/spt/index.php"><i class="bi bi-briefcase text-secondary me-2"></i> Surat Tugas & SPPD</a></li>
-                    <li><a class="dropdown-item py-2 px-3 rounded-2" href="modules/pengumuman/index.php"><i class="bi bi-megaphone text-warning me-2"></i> Pengumuman Kampus</a></li>
-                    <?php if (isset($_SESSION['role']) && in_array(strtolower($_SESSION['role']), ['rektor', 'admin'])): ?>
-                        <li><a class="dropdown-item py-2 px-3 rounded-2 text-danger" href="modules/audit/index.php"><i class="bi bi-shield-shaded me-2"></i> Audit Trail & Log Keamanan</a></li>
-                    <?php endif; ?>
-                    <?php if (is_logged_in()): ?>
-                        <li><hr class="dropdown-divider my-2"></li>
-                        <li><a class="dropdown-item py-2 px-3 rounded-2 text-warning fw-semibold" href="#" data-bs-toggle="modal" data-bs-target="#modalGantiPassword"><i class="bi bi-key-fill me-2"></i> Ganti Kata Sandi</a></li>
-                        <li><a class="dropdown-item py-2 px-3 rounded-2 text-danger fw-semibold" href="logout.php"><i class="bi bi-box-arrow-right me-2"></i> Keluar Sistem (Logout)</a></li>
-                    <?php endif; ?>
-                </ul>
-            </div>
-        </div>
-    </div>
-</nav>
-
-<div class="container py-4">
+<main class="admin-main-content">
+    <div class="container-fluid px-0">
 
     <!-- Notifikasi Alert jika ada aksi -->
     <?php if ($message): ?>
@@ -666,7 +605,8 @@ if ($pdo) {
         </div>
     </div>
 
-</div>
+    </div>
+</main>
 
 <!-- Footer Resmi Portal -->
 <footer class="mt-5 py-3 bg-white border-top text-center text-muted small">

@@ -108,18 +108,16 @@ $activeTab = $_GET['tab'] ?? ($isVerifier ? 'verifikasi' : 'mandiri');
     </style>
 </head>
 <body>
-<div class="container py-4" style="max-width: 1180px;">
+<?php require_once __DIR__ . '/../../includes/sidebar.php'; ?>
+
+<main class="admin-main-content">
+<div class="container-fluid py-2" style="max-width: 1200px;">
 
     <!-- Header Halaman -->
     <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-        <div class="d-flex align-items-center gap-3">
-            <a href="../../dashboard.php" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Kembali ke Dashboard">
-                <i class="bi bi-arrow-left fs-5"></i>
-            </a>
-            <div>
-                <h4 class="mb-0 fw-bold text-dark"><i class="bi bi-file-earmark-medical text-primary me-2"></i>Pengajuan & Verifikasi Cuti Pegawai</h4>
-                <small class="text-muted">Formulir permohonan izin mandiri, tracking status persetujuan, dan sinkronisasi presensi</small>
-            </div>
+        <div>
+            <h4 class="mb-0 fw-bold text-dark"><i class="bi bi-file-earmark-medical text-primary me-2"></i>Pengajuan & Verifikasi Cuti Pegawai</h4>
+            <small class="text-muted">Formulir permohonan izin mandiri, tracking status persetujuan, dan sinkronisasi presensi</small>
         </div>
         <div class="d-flex align-items-center gap-2">
             <?php if ($userRole === 'admin'): ?>
@@ -131,9 +129,6 @@ $activeTab = $_GET['tab'] ?? ($isVerifier ? 'verifikasi' : 'mandiri');
                     <i class="bi bi-award me-1"></i> Mode Pimpinan / Rektor
                 </span>
             <?php endif; ?>
-            <a href="../../dashboard.php" class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium">
-                <i class="bi bi-house me-1"></i> Dashboard
-            </a>
         </div>
     </div>
 
@@ -569,6 +564,7 @@ $activeTab = $_GET['tab'] ?? ($isVerifier ? 'verifikasi' : 'mandiri');
     <?php endif; ?>
 
 </div>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
