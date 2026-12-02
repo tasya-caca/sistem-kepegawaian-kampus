@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../auth/auth_helper.php';
+require_once __DIR__ . '/../auth/admin_layout.php';
 
 // Identitas Pegawai Aktif (Dinamis dari GET, Sesi, atau Default Pegawai ID 1)
 $pegawaiIdAktif = isset($_GET['pegawai_id']) ? (int)$_GET['pegawai_id'] : ($_SESSION['pegawai_id'] ?? 1);
@@ -171,107 +172,27 @@ $tunjanganPresensiTarif = (float)($pegawai['tunjangan_presensi'] ?? 500000);
 $totalTunjanganPresensi = $jumlahHariHadir * $tunjanganPresensiTarif;
 $totalHonorMengajar = $totalHonorSks;
 $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHonorMengajar;
+
+$currentUser = get_logged_in_user();
+$breadcrumbs = [
+    ['label' => 'Dashboard', 'url' => '../../dashboard.php'],
+    ['label' => 'Kalkulator & slip gaji']
+];
+render_admin_shell_start('Kalkulator Gaji & Remunerasi', $breadcrumbs, 'kalkulator', $currentUser);
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kalkulator Gaji & Remunerasi - Sistem Kepegawaian</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-dark: #1e40af;
-            --bg-body: #f8fafc;
-            --card-border: #e2e8f0;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-dark);
-        }
-
-        .main-card {
-            background: #ffffff;
-            border-radius: 16px;
-            border: 1px solid var(--card-border);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
-            overflow: hidden;
-        }
-
-        .profile-hero {
-            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
-            color: white;
-            padding: 1.75rem 2rem;
-            border-radius: 16px;
-            box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.25);
-        }
-
-        .icon-box {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.25rem;
-            flex-shrink: 0;
-        }
-
-        .summary-total-card {
-            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-            border: 1px solid #bfdbfe;
-            border-radius: 14px;
-            padding: 1.5rem 2rem;
-        }
-
-        .table-custom tbody tr {
-            transition: background-color 0.15s ease;
-        }
-
-        .table-custom tbody tr:hover {
-            background-color: #f1f5f9;
-        }
-
-        @media print {
-            .no-print { display: none !important; }
-            body { background: white !important; }
-            .main-card, .profile-hero { box-shadow: none !important; border: 1px solid #ccc !important; }
-            .print-header { display: block !important; }
-        }
-        .print-header { display: none; }
-    </style>
-</head>
-<body>
-
-<div class="container py-4" style="max-width: 1080px;">
-
-    <!-- Top Navigation Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom no-print">
-        <div class="d-flex align-items-center gap-3">
-            <a href="../../dashboard.php" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Kembali ke Dashboard">
-                <i class="bi bi-arrow-left fs-5"></i>
-            </a>
-            <div>
-                <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-calculator text-primary me-2"></i>Kalkulator Gaji & Remunerasi</h4>
-                <small class="text-muted">Perhitungan otomatis gaji pokok, tunjangan, dan honor SKS dosen</small>
-            </div>
+    <!-- Header Halaman -->
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 no-print">
+        <div>
+            <h3 class="fw-bold mb-1 text-ink">Kalkulator gaji &amp; remunerasi</h3>
+            <small style="color: var(--text-muted);">Perhitungan otomatis gaji pokok, tunjangan jabatan, presensi, dan honor SKS dosen</small>
         </div>
         <div class="d-flex gap-2">
-            <a href="../../dashboard.php" class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium">
-                <i class="bi bi-house me-1"></i> Dashboard Pegawai
+            <a href="../../dashboard.php" class="btn btn-outline-purple btn-sm px-3 py-2 fw-medium">
+                <i class="bi bi-house me-1"></i> Dashboard saya
             </a>
             <?php if ($adaAktivitas): ?>
-                <button onclick="window.print()" class="btn btn-success btn-sm px-3 py-2 fw-medium shadow-sm">
+                <button onclick="window.print()" class="btn btn-purple btn-sm px-3 py-2">
                     <i class="bi bi-printer me-1"></i> Cetak Slip Gaji (PDF)
                 </button>
             <?php endif; ?>
@@ -281,7 +202,7 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
     <!-- Kop Slip Gaji Saat Print -->
     <div class="print-header text-center mb-4 pb-3 border-bottom">
         <h4 class="fw-bold mb-1">UNIVERSITAS</h4>
-        <h5 class="fw-semibold text-secondary mb-1">SLIP GAJI DAN REMUNERASI DOSEN</h5>
+        <h5 class="fw-semibold text-secondary mb-1">SLIP GAJI DAN REMUNERASI PEGAWAI / DOSEN</h5>
         <small class="text-muted">Periode: <?= $namaBulanList[$bulanDipilih] ?> <?= $tahunDipilih ?></small>
     </div>
 
@@ -290,7 +211,7 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <div>
                 <div class="d-flex gap-2 mb-2">
-                    <span class="badge bg-white text-primary px-3 py-1 rounded-pill fw-semibold">
+                    <span class="badge bg-white px-3 py-1 rounded-pill fw-semibold" style="color: #6d28d9;">
                         <?= htmlspecialchars($pegawai['nama_jabatan'] ?? 'Dosen Tetap') ?>
                     </span>
                     <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill">
@@ -298,14 +219,14 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
                     </span>
                 </div>
                 <h3 class="fw-bold mb-1 text-white"><?= htmlspecialchars($pegawai['nama_lengkap'] ?? 'Dr. Aulia Rahmawati, S.Kom., M.Kom.') ?></h3>
-                <div class="text-white-50 small d-flex flex-wrap gap-3">
+                <div class="small d-flex flex-wrap gap-3" style="color: rgba(255,255,255,0.85);">
                     <span><i class="bi bi-person-badge me-1"></i>NIP: <?= htmlspecialchars($pegawai['nip'] ?? '-') ?></span>
                     <span><i class="bi bi-building me-1"></i><?= htmlspecialchars($pegawai['nama_unit'] ?? 'Fakultas Ilmu Komputer') ?></span>
                 </div>
             </div>
             <div class="text-md-end no-print">
                 <div class="bg-white bg-opacity-10 border border-white border-opacity-25 rounded-3 px-3 py-2 d-inline-block">
-                    <small class="text-white-50 d-block" style="font-size: 0.75rem;">Periode Hitung</small>
+                    <small class="d-block" style="font-size: 0.75rem; color: rgba(255,255,255,0.85);">Periode Hitung</small>
                     <span class="fw-bold fs-6"><i class="bi bi-calendar3 me-1"></i> <?= $namaBulanList[$bulanDipilih] ?> <?= $tahunDipilih ?></span>
                 </div>
             </div>
@@ -317,7 +238,7 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
         <form method="GET" class="row g-2 align-items-center">
             <div class="col-md-5">
                 <div class="input-group">
-                    <span class="input-group-text bg-light text-muted"><i class="bi bi-person"></i></span>
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
                     <select name="pegawai_id" class="form-select" onchange="this.form.submit()">
                         <?php if (empty($semuaPegawai)): ?>
                             <option value="1">Dr. Aulia Rahmawati, S.Kom., M.Kom. (Dosen)</option>
@@ -333,7 +254,7 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
             </div>
             <div class="col-md-3">
                 <div class="input-group">
-                    <span class="input-group-text bg-light text-muted"><i class="bi bi-calendar-month"></i></span>
+                    <span class="input-group-text"><i class="bi bi-calendar-month"></i></span>
                     <select name="bulan" class="form-select">
                         <?php foreach ($namaBulanList as $num => $nama): ?>
                             <option value="<?= $num ?>" <?= ($num === $bulanDipilih) ? 'selected' : '' ?>>
@@ -345,9 +266,9 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
             </div>
             <div class="col-md-2">
                 <div class="input-group">
-                    <span class="input-group-text bg-light text-muted"><i class="bi bi-calendar3"></i></span>
+                    <span class="input-group-text"><i class="bi bi-calendar3"></i></span>
                     <select name="tahun" class="form-select">
-                        <?php 
+                        <?php
                         $thnSekarang = (int)date('Y');
                         for ($y = $thnSekarang - 1; $y <= $thnSekarang + 1; $y++): ?>
                             <option value="<?= $y ?>" <?= ($y === $tahunDipilih) ? 'selected' : '' ?>>Tahun <?= $y ?></option>
@@ -356,7 +277,7 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
                 </div>
             </div>
             <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold shadow-sm">
+                <button type="submit" class="btn btn-purple w-100 py-2">
                     <i class="bi bi-search me-1"></i> Hitung Gaji
                 </button>
             </div>
@@ -365,115 +286,101 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
 
     <?php if (!$adaAktivitas): ?>
         <div class="main-card p-5 text-center my-4">
-            <div class="icon-box bg-warning bg-opacity-10 text-warning mx-auto mb-3" style="width: 64px; height: 64px; font-size: 2rem;">
+            <div class="icon-box mx-auto mb-3" style="width: 64px; height: 64px; font-size: 2rem; background: #fef3c7; color: #b45309;">
                 <i class="bi bi-exclamation-triangle"></i>
             </div>
-            <h5 class="fw-bold mb-2">Data Belum Tersedia untuk <?= $namaBulanList[$bulanDipilih] ?> <?= $tahunDipilih ?></h5>
-            <p class="text-muted mx-auto mb-4" style="max-width: 520px;">
+            <h5 class="fw-bold mb-2 text-ink">Data Belum Tersedia untuk <?= $namaBulanList[$bulanDipilih] ?> <?= $tahunDipilih ?></h5>
+            <p class="mx-auto mb-4" style="max-width: 520px; color: var(--text-muted);">
                 Belum ada rekap kehadiran maupun SKS yang tercatat pada bulan ini. Silakan pilih bulan November 2026 untuk melihat rincian gaji.
             </p>
-            <a href="?bulan=11&tahun=2026" class="btn btn-primary btn-sm px-4 py-2">
+            <a href="?bulan=11&tahun=2026" class="btn btn-purple btn-sm px-4 py-2">
                 <i class="bi bi-arrow-repeat me-1"></i> Buka Periode November 2026
             </a>
         </div>
     <?php else: ?>
 
         <!-- Rincian Komponen Gaji -->
-        <div class="main-card mb-4">
-            <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center bg-white">
+        <div class="main-card overflow-hidden mb-4">
+            <div class="p-3 px-4 border-bottom border-purple d-flex justify-content-between align-items-center">
                 <div>
-                    <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-receipt text-primary me-2"></i>Rincian Komponen Pendapatan</h6>
-                    <small class="text-muted">Formula: Gaji Pokok + Tunjangan Jabatan + Tunjangan Presensi + Honor SKS</small>
+                    <h6 class="fw-bold mb-0 text-ink"><i class="bi bi-receipt text-lavender me-2"></i>Rincian Komponen Pendapatan</h6>
+                    <small style="color: var(--text-muted);">Formula: Gaji Pokok + Tunjangan Jabatan + Tunjangan Presensi + Honor SKS</small>
                 </div>
-                <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-semibold">
-                    <i class="bi bi-check-circle me-1"></i> Terverifikasi
-                </span>
+                <span class="pill-cat-staf"><i class="bi bi-check-circle me-1"></i>Terverifikasi</span>
             </div>
 
             <div class="table-responsive">
-                <table class="table table-custom align-middle mb-0">
-                    <thead class="table-light text-muted small">
+                <table class="table table-purple align-middle">
+                    <thead>
                         <tr>
-                            <th class="ps-4 py-3" style="width: 45%;">KOMPONEN GAJI</th>
-                            <th style="width: 30%;">DASAR PERHITUNGAN</th>
-                            <th class="text-end pe-4" style="width: 25%;">SUBTOTAL</th>
+                            <th class="ps-4 py-3" style="width: 45%;">Komponen gaji</th>
+                            <th style="width: 30%;">Dasar perhitungan</th>
+                            <th class="text-end pe-4" style="width: 25%;">Subtotal</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Gaji Pokok -->
                         <tr>
                             <td class="ps-4 py-3">
                                 <div class="d-flex align-items-center gap-3">
-                                    <div class="icon-box bg-primary bg-opacity-10 text-primary">
-                                        <i class="bi bi-wallet2"></i>
-                                    </div>
+                                    <div class="icon-box" style="background: #f3e8ff; color: #7e22ce;"><i class="bi bi-wallet2"></i></div>
                                     <div>
-                                        <div class="fw-semibold text-dark">Gaji Pokok</div>
-                                        <small class="text-muted">Penetapan gaji pokok dosen tetap</small>
+                                        <div class="fw-semibold text-ink">Gaji Pokok</div>
+                                        <small style="color: var(--text-muted);">Penetapan gaji pokok pegawai/dosen</small>
                                     </div>
                                 </div>
                             </td>
-                            <td><span class="badge bg-light text-secondary border">Standar Pokok</span></td>
-                            <td class="text-end pe-4 fw-bold text-dark">Rp <?= number_format($gajiPokok, 0, ',', '.') ?></td>
+                            <td><span class="pill-cat-fungsional">Standar Pokok</span></td>
+                            <td class="text-end pe-4 fw-bold text-ink">Rp <?= number_format($gajiPokok, 0, ',', '.') ?></td>
                         </tr>
 
-                        <!-- Tunjangan Jabatan -->
                         <tr>
                             <td class="ps-4 py-3">
                                 <div class="d-flex align-items-center gap-3">
-                                    <div class="icon-box bg-info bg-opacity-10 text-info">
-                                        <i class="bi bi-award"></i>
-                                    </div>
+                                    <div class="icon-box" style="background: #fce7f3; color: #be185d;"><i class="bi bi-award"></i></div>
                                     <div>
-                                        <div class="fw-semibold text-dark">Tunjangan Jabatan</div>
-                                        <small class="text-muted">Fungsional: <?= htmlspecialchars($pegawai['nama_jabatan'] ?? 'Dosen Tetap') ?></small>
+                                        <div class="fw-semibold text-ink">Tunjangan Jabatan</div>
+                                        <small style="color: var(--text-muted);">Jabatan: <?= htmlspecialchars($pegawai['nama_jabatan'] ?? 'Dosen Tetap') ?></small>
                                     </div>
                                 </div>
                             </td>
-                            <td><span class="badge bg-light text-secondary border">Fungsional Akademik</span></td>
-                            <td class="text-end pe-4 fw-bold text-dark">Rp <?= number_format($tunjanganJabatan, 0, ',', '.') ?></td>
+                            <td><span class="pill-cat-struktural">Tunjangan Jabatan</span></td>
+                            <td class="text-end pe-4 fw-bold text-ink">Rp <?= number_format($tunjanganJabatan, 0, ',', '.') ?></td>
                         </tr>
 
-                        <!-- Tunjangan Presensi -->
                         <tr>
                             <td class="ps-4 py-3">
                                 <div class="d-flex align-items-center gap-3">
-                                    <div class="icon-box bg-success bg-opacity-10 text-success">
-                                        <i class="bi bi-calendar-check"></i>
-                                    </div>
+                                    <div class="icon-box" style="background: #d1fae5; color: #059669;"><i class="bi bi-calendar-check"></i></div>
                                     <div>
-                                        <div class="fw-semibold text-dark">Tunjangan Kehadiran</div>
-                                        <small class="text-muted">Berdasarkan data log presensi server</small>
+                                        <div class="fw-semibold text-ink">Tunjangan Kehadiran</div>
+                                        <small style="color: var(--text-muted);">Berdasarkan data log presensi server</small>
                                     </div>
                                 </div>
                             </td>
                             <td>
-                                <span class="text-muted small">
-                                    <strong><?= $jumlahHariHadir ?> hari hadir</strong> × Rp <?= number_format($tunjanganPresensiTarif, 0, ',', '.') ?>
+                                <span class="small" style="color: var(--text-muted);">
+                                    <strong><?= $jumlahHariHadir ?> hari hadir</strong> &times; Rp <?= number_format($tunjanganPresensiTarif, 0, ',', '.') ?>
                                 </span>
                             </td>
-                            <td class="text-end pe-4 fw-bold text-dark">Rp <?= number_format($totalTunjanganPresensi, 0, ',', '.') ?></td>
+                            <td class="text-end pe-4 fw-bold text-ink">Rp <?= number_format($totalTunjanganPresensi, 0, ',', '.') ?></td>
                         </tr>
 
-                        <!-- Honor SKS -->
                         <tr>
                             <td class="ps-4 py-3">
                                 <div class="d-flex align-items-center gap-3">
-                                    <div class="icon-box bg-warning bg-opacity-10 text-warning">
-                                        <i class="bi bi-mortarboard"></i>
-                                    </div>
+                                    <div class="icon-box" style="background: #fef3c7; color: #b45309;"><i class="bi bi-mortarboard"></i></div>
                                     <div>
-                                        <div class="fw-semibold text-dark">Honor SKS Mengajar</div>
-                                        <small class="text-muted">Total beban kelas semester <?= $semester ?></small>
+                                        <div class="fw-semibold text-ink">Honor SKS Mengajar</div>
+                                        <small style="color: var(--text-muted);">Total beban kelas semester <?= $semester ?></small>
                                     </div>
                                 </div>
                             </td>
                             <td>
-                                <span class="text-muted small">
-                                    <strong><?= $totalSks ?> SKS</strong> × Rp 100.000 / SKS
+                                <span class="small" style="color: var(--text-muted);">
+                                    <strong><?= $totalSks ?> SKS</strong> &times; Rp 100.000 / SKS
                                 </span>
                             </td>
-                            <td class="text-end pe-4 fw-bold text-dark">Rp <?= number_format($totalHonorMengajar, 0, ',', '.') ?></td>
+                            <td class="text-end pe-4 fw-bold text-ink">Rp <?= number_format($totalHonorMengajar, 0, ',', '.') ?></td>
                         </tr>
                     </tbody>
                 </table>
@@ -482,33 +389,32 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
             <!-- Total Gaji Bar -->
             <div class="summary-total-card m-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
                 <div>
-                    <span class="text-primary fw-semibold small text-uppercase letter-spacing-1 d-block">
+                    <span class="text-lavender fw-semibold small text-uppercase d-block">
                         <i class="bi bi-cash-stack me-1"></i> Total Gaji Diterima (<?= $namaBulanList[$bulanDipilih] ?> <?= $tahunDipilih ?>)
                     </span>
-                    <small class="text-muted">Gaji bersih setelah akumulasi tunjangan dan beban mengajar</small>
+                    <small style="color: var(--text-muted);">Gaji bersih setelah akumulasi tunjangan dan beban mengajar</small>
                 </div>
                 <div class="text-sm-end">
-                    <span class="fs-3 fw-bold text-primary">Rp <?= number_format($totalGaji, 0, ',', '.') ?></span>
+                    <span class="fs-3 fw-bold text-lavender">Rp <?= number_format($totalGaji, 0, ',', '.') ?></span>
                 </div>
             </div>
         </div>
 
         <!-- Dua Kolom Bawah: Rincian SKS & Rekap Kehadiran -->
         <div class="row g-4 no-print">
-            <!-- Beban SKS -->
             <div class="col-lg-7">
-                <div class="main-card h-100">
-                    <div class="p-3 px-4 border-bottom bg-white">
-                        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-journal-check text-primary me-2"></i>Rincian Mata Kuliah Diampu</h6>
+                <div class="main-card overflow-hidden h-100">
+                    <div class="p-3 px-4 border-bottom border-purple">
+                        <h6 class="fw-bold mb-0 text-ink"><i class="bi bi-journal-check text-lavender me-2"></i>Rincian Mata Kuliah Diampu</h6>
                     </div>
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light small text-muted">
+                        <table class="table table-purple table-hover align-middle">
+                            <thead>
                                 <tr>
-                                    <th class="ps-4">MATA KULIAH</th>
-                                    <th>KELAS</th>
+                                    <th class="ps-4">Mata kuliah</th>
+                                    <th>Kelas</th>
                                     <th class="text-center">SKS</th>
-                                    <th class="text-end pe-4">HONOR</th>
+                                    <th class="text-end pe-4">Honor</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -516,17 +422,17 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
                                     <?php foreach ($daftarSks as $mk): ?>
                                         <tr>
                                             <td class="ps-4 py-2">
-                                                <span class="fw-semibold text-dark"><?= htmlspecialchars($mk['nama_mata_kuliah']) ?></span><br>
-                                                <code class="small text-muted"><?= htmlspecialchars($mk['kode_mata_kuliah']) ?></code>
+                                                <span class="fw-semibold text-ink"><?= htmlspecialchars($mk['nama_mata_kuliah']) ?></span><br>
+                                                <code class="small" style="color: var(--text-muted);"><?= htmlspecialchars($mk['kode_mata_kuliah']) ?></code>
                                             </td>
-                                            <td><span class="badge bg-light text-dark border"><?= htmlspecialchars($mk['kelas']) ?></span></td>
-                                            <td class="text-center fw-semibold"><?= $mk['jumlah_sks'] ?> SKS</td>
-                                            <td class="text-end pe-4">Rp <?= number_format($mk['total_honor'], 0, ',', '.') ?></td>
+                                            <td><span class="pill-cat-fungsional" style="font-size: 0.72rem;"><?= htmlspecialchars($mk['kelas']) ?></span></td>
+                                            <td class="text-center fw-semibold text-lavender"><?= $mk['jumlah_sks'] ?> SKS</td>
+                                            <td class="text-end pe-4 text-emerald fw-semibold">Rp <?= number_format($mk['total_honor'], 0, ',', '.') ?></td>
                                         </tr>
                                     <?php endforeach; ?>
                                 <?php else: ?>
                                     <tr>
-                                        <td colspan="4" class="text-center py-4 text-muted small">Tidak ada mata kuliah.</td>
+                                        <td colspan="4" class="text-center py-4 small" style="color: var(--text-muted);">Tidak ada mata kuliah.</td>
                                     </tr>
                                 <?php endif; ?>
                             </tbody>
@@ -535,44 +441,42 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
                 </div>
             </div>
 
-            <!-- Rekap Presensi -->
             <div class="col-lg-5">
                 <div class="main-card h-100 p-4 d-flex flex-column justify-content-between">
                     <div>
-                        <h6 class="fw-bold mb-3 text-dark"><i class="bi bi-clock-history text-primary me-2"></i>Rekapitulasi Kehadiran</h6>
-                        
+                        <h6 class="fw-bold mb-3 text-ink"><i class="bi bi-clock-history text-lavender me-2"></i>Rekapitulasi Kehadiran</h6>
                         <div class="row g-2 mb-3">
                             <div class="col-6">
-                                <div class="p-3 border rounded-3 bg-light text-center">
-                                    <small class="text-muted d-block mb-1">Tepat Waktu</small>
-                                    <span class="fs-4 fw-bold text-success"><?= $presensiRekap['hadir_tepat'] ?? 0 ?></span>
-                                    <small class="text-muted"> Hari</small>
+                                <div class="p-3 rounded-3 surface-soft-lavender text-center">
+                                    <small class="d-block mb-1" style="color: var(--text-muted);">Tepat Waktu</small>
+                                    <span class="fs-4 fw-bold text-emerald"><?= $presensiRekap['hadir_tepat'] ?? 0 ?></span>
+                                    <small style="color: var(--text-muted);"> Hari</small>
                                 </div>
                             </div>
                             <div class="col-6">
-                                <div class="p-3 border rounded-3 bg-light text-center">
-                                    <small class="text-muted d-block mb-1">Terlambat</small>
-                                    <span class="fs-4 fw-bold text-warning"><?= $presensiRekap['terlambat'] ?? 0 ?></span>
-                                    <small class="text-muted"> Hari</small>
+                                <div class="p-3 rounded-3 surface-soft-lavender text-center">
+                                    <small class="d-block mb-1" style="color: var(--text-muted);">Terlambat</small>
+                                    <span class="fs-4 fw-bold" style="color: #d97706;"><?= $presensiRekap['terlambat'] ?? 0 ?></span>
+                                    <small style="color: var(--text-muted);"> Hari</small>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="border-top pt-3">
-                            <div class="d-flex justify-content-between small text-muted mb-2">
+                        <div class="border-top border-purple pt-3">
+                            <div class="d-flex justify-content-between small mb-2" style="color: var(--text-muted);">
                                 <span>Akumulasi Kehadiran:</span>
-                                <strong class="text-dark"><?= $jumlahHariHadir ?> Hari</strong>
+                                <strong class="text-ink"><?= $jumlahHariHadir ?> Hari</strong>
                             </div>
-                            <div class="d-flex justify-content-between small text-muted mb-2">
+                            <div class="d-flex justify-content-between small mb-2" style="color: var(--text-muted);">
                                 <span>Tarif Tunjangan / Hari:</span>
-                                <strong class="text-dark">Rp <?= number_format($tunjanganPresensiTarif, 0, ',', '.') ?></strong>
+                                <strong class="text-ink">Rp <?= number_format($tunjanganPresensiTarif, 0, ',', '.') ?></strong>
                             </div>
                         </div>
                     </div>
 
-                    <div class="border-top pt-3 mt-3 d-flex justify-content-between align-items-center">
-                        <span class="small fw-semibold text-dark">Total Tunjangan Presensi:</span>
-                        <span class="fs-6 fw-bold text-success">Rp <?= number_format($totalTunjanganPresensi, 0, ',', '.') ?></span>
+                    <div class="border-top border-purple pt-3 mt-3 d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold text-ink">Total Tunjangan Presensi:</span>
+                        <span class="fs-6 fw-bold text-emerald">Rp <?= number_format($totalTunjanganPresensi, 0, ',', '.') ?></span>
                     </div>
                 </div>
             </div>
@@ -580,15 +484,6 @@ $totalGaji = $gajiPokok + $tunjanganJabatan + $totalTunjanganPresensi + $totalHo
 
     <?php endif; ?>
 
-</div>
-
-<!-- Footer -->
-<footer class="mt-5 py-3 bg-white border-top text-center text-muted small no-print">
-    <div class="container">
-        <span>&copy; <?= date('Y') ?> Sistem Kepegawaian — Universitas.</span>
-    </div>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php render_admin_shell_end(); ?>
 </body>
 </html>

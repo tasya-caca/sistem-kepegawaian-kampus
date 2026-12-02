@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../auth/auth_helper.php';
+require_once __DIR__ . '/../auth/admin_layout.php';
 require_once __DIR__ . '/../pegawai/pegawai_handler.php';
 
 // Inisialisasi sesi rektor otomatis jika dibuka langsung (agar memudahkan peninjauan lokal)
@@ -116,137 +117,35 @@ if ($pdo) {
         // Graceful fallback
     }
 }
+$breadcrumbs = [
+    ['label' => 'Executive Portal', 'url' => 'index.php'],
+    ['label' => 'Dashboard pimpinan']
+];
+$chartJsHead = '<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>';
+render_admin_shell_start('Executive Dashboard Rektor', $breadcrumbs, 'rektor', $currentUser, '', $chartJsHead);
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Executive Dashboard Rektor - Sistem Kepegawaian</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Chart.js CDN untuk Visualisasi Data -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        :root {
-            --primary: #1e3a8a;
-            --primary-accent: #2563eb;
-            --surface-bg: #f8fafc;
-            --card-border: #e2e8f0;
-        }
-        body { font-family: 'Inter', sans-serif; background-color: var(--surface-bg); color: #0f172a; }
-        .executive-banner {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1d4ed8 100%);
-            border-radius: 18px;
-            color: #ffffff;
-            padding: 2.25rem;
-            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.3);
-            position: relative;
-            overflow: hidden;
-        }
-        .executive-banner::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -10%;
-            width: 380px;
-            height: 380px;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
-            border-radius: 50%;
-        }
-        .stat-card {
-            background: #ffffff;
-            border: 1px solid var(--card-border);
-            border-radius: 16px;
-            padding: 1.4rem;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08);
-        }
-        .icon-box {
-            width: 52px;
-            height: 52px;
-            border-radius: 14px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-        }
-        .chart-card {
-            background: #ffffff;
-            border: 1px solid var(--card-border);
-            border-radius: 16px;
-            padding: 1.5rem;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
-        }
-    </style>
-</head>
-<body>
-
-<!-- Navbar Atas -->
-<nav class="navbar navbar-expand-lg navbar-dark sticky-top py-2 shadow-sm" style="background-color: #0f172a;">
-    <div class="container" style="max-width: 1200px;">
-        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-white" href="../../index.php">
-            <span class="badge bg-primary p-2 rounded-3"><i class="bi bi-buildings"></i></span>
-            <div>
-                <span class="d-block lh-1 fs-5">SISTEM KEPEGAWAIAN</span>
-                <small class="text-white-50 fw-normal" style="font-size: 0.72rem;">Executive Information System (EIS)</small>
-            </div>
-        </a>
-
-        <div class="d-flex align-items-center gap-3 ms-auto">
-            <div class="d-none d-md-flex flex-column text-end">
-                <span class="fw-semibold small text-white"><?= htmlspecialchars($currentUser['nama_lengkap']) ?></span>
-                <span class="text-white-50" style="font-size: 0.75rem;"><?= htmlspecialchars($currentUser['jabatan']) ?></span>
-            </div>
-            <div class="dropdown">
-                <button class="btn btn-outline-light rounded-circle p-2 border" type="button" data-bs-toggle="dropdown">
-                    <i class="bi bi-person-circle fs-5"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-2">
-                    <li class="px-3 py-2 bg-light rounded-2 mb-2">
-                        <div class="fw-bold text-dark small"><?= htmlspecialchars($currentUser['nama_lengkap']) ?></div>
-                        <span class="badge bg-warning text-dark border mt-1" style="font-size: 0.7rem;">Hak Akses: Rektor / Pimpinan</span>
-                    </li>
-                    <li><a class="dropdown-item py-2 rounded-2" href="index.php"><i class="bi bi-speedometer2 me-2 text-primary"></i> Dashboard Rektor (Grafik)</a></li>
-                    <li><a class="dropdown-item py-2 rounded-2" href="pegawai.php"><i class="bi bi-people-fill me-2 text-primary"></i> Direktori & Kinerja Pegawai</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item py-2 rounded-2 text-danger fw-semibold" href="../../logout.php"><i class="bi bi-box-arrow-right me-2"></i> Keluar Sistem</a></li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</nav>
-
-<div class="container py-4" style="max-width: 1200px;">
 
     <!-- Banner Eksekutif Pimpinan -->
     <div class="executive-banner mb-4">
         <div class="row align-items-center">
             <div class="col-lg-8">
                 <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="badge bg-warning text-dark px-3 py-1 rounded-pill fw-bold">
+                    <span class="badge bg-white px-3 py-1 rounded-pill fw-bold" style="color: #6d28d9;">
                         <i class="bi bi-award-fill me-1"></i> Executive Suite
                     </span>
-                    <span class="badge bg-white bg-opacity-20 text-white px-3 py-1 rounded-pill">
+                    <span class="badge bg-white bg-opacity-25 text-white px-3 py-1 rounded-pill">
                         Tahun Akademik 2026/2027
                     </span>
                 </div>
-                <h3 class="fw-bold mb-1">Executive Dashboard Rektor & Pimpinan</h3>
-                <p class="mb-0 text-white-50 small">
+                <h3 class="fw-bold mb-1 text-white">Executive Dashboard Rektor &amp; Pimpinan</h3>
+                <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
                     Pemantauan strategis sebaran sumber daya manusia (SDM), struktur jabatan fungsional, dan realisasi anggaran belanja pegawai universitas.
                 </p>
             </div>
             <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
                 <div class="d-inline-block bg-white bg-opacity-10 px-3 py-2 rounded-3 border border-white border-opacity-25 text-start">
-                    <small class="text-white-50 d-block" style="font-size: 0.7rem;">Periode Analitik</small>
-                    <span class="fw-semibold"><i class="bi bi-calendar3 me-1"></i> <?= date('F Y') ?></span>
+                    <small class="d-block" style="font-size: 0.7rem; color: rgba(255,255,255,0.85);">Periode Analitik</small>
+                    <span class="fw-semibold text-white"><i class="bi bi-calendar3 me-1"></i> <?= date('F Y') ?></span>
                 </div>
             </div>
         </div>
@@ -255,53 +154,53 @@ if ($pdo) {
     <!-- Baris 1: 4 Metrik Ringkasan KPI Utama -->
     <div class="row g-3 mb-4">
         <div class="col-sm-6 col-lg-3">
-            <div class="stat-card d-flex align-items-center gap-3">
-                <div class="icon-box bg-primary bg-opacity-10 text-primary">
+            <div class="stat-card d-flex align-items-center gap-3 h-100">
+                <div class="icon-box" style="background: #f3e8ff; color: #7e22ce;">
                     <i class="bi bi-people-fill"></i>
                 </div>
                 <div>
-                    <span class="text-muted small d-block">Total SDM Aktif</span>
-                    <h3 class="fw-bold mb-0 text-dark"><?= $totalPegawai ?> Orang</h3>
-                    <small class="text-muted"><?= $totalDosen ?> Dosen &bull; <?= $totalTendik ?> Tendik</small>
+                    <span class="small d-block" style="color: var(--text-muted);">Total SDM Aktif</span>
+                    <h3 class="fw-bold mb-0 text-ink"><?= $totalPegawai ?> Orang</h3>
+                    <small style="color: var(--text-muted);"><?= $totalDosen ?> Dosen &bull; <?= $totalTendik ?> Tendik</small>
                 </div>
             </div>
         </div>
 
         <div class="col-sm-6 col-lg-3">
-            <div class="stat-card d-flex align-items-center gap-3">
-                <div class="icon-box bg-success bg-opacity-10 text-success">
+            <div class="stat-card d-flex align-items-center gap-3 h-100">
+                <div class="icon-box" style="background: #d1fae5; color: #059669;">
                     <i class="bi bi-cash-stack"></i>
                 </div>
                 <div>
-                    <span class="text-muted small d-block">Beban Anggaran Gaji</span>
-                    <h4 class="fw-bold mb-0 text-success">Rp <?= number_format($totalAnggaranGaji, 0, ',', '.') ?></h4>
-                    <small class="text-muted">Proyeksi Bulan Berjalan</small>
+                    <span class="small d-block" style="color: var(--text-muted);">Beban Anggaran Gaji</span>
+                    <h4 class="fw-bold mb-0 text-emerald">Rp <?= number_format($totalAnggaranGaji, 0, ',', '.') ?></h4>
+                    <small style="color: var(--text-muted);">Proyeksi Bulan Berjalan</small>
                 </div>
             </div>
         </div>
 
         <div class="col-sm-6 col-lg-3">
-            <div class="stat-card d-flex align-items-center gap-3">
-                <div class="icon-box bg-info bg-opacity-10 text-info">
+            <div class="stat-card d-flex align-items-center gap-3 h-100">
+                <div class="icon-box" style="background: #ede9fe; color: #6d28d9;">
                     <i class="bi bi-award"></i>
                 </div>
                 <div>
-                    <span class="text-muted small d-block">Rata-rata Disiplin</span>
-                    <h3 class="fw-bold mb-0 text-primary"><?= $rataRataDisiplin ?>%</h3>
-                    <small class="text-success"><i class="bi bi-check-circle-fill"></i> Kategori Sangat Baik</small>
+                    <span class="small d-block" style="color: var(--text-muted);">Rata-rata Disiplin</span>
+                    <h3 class="fw-bold mb-0 text-lavender"><?= $rataRataDisiplin ?>%</h3>
+                    <small class="text-emerald"><i class="bi bi-check-circle-fill"></i> Kategori Sangat Baik</small>
                 </div>
             </div>
         </div>
 
         <div class="col-sm-6 col-lg-3">
-            <div class="stat-card d-flex align-items-center gap-3">
-                <div class="icon-box bg-warning bg-opacity-10 text-warning">
+            <div class="stat-card d-flex align-items-center gap-3 h-100">
+                <div class="icon-box" style="background: #fce7f3; color: #be185d;">
                     <i class="bi bi-mortarboard-fill"></i>
                 </div>
                 <div>
-                    <span class="text-muted small d-block">Beban Pengajaran</span>
-                    <h3 class="fw-bold mb-0 text-dark">12 SKS</h3>
-                    <small class="text-muted">Semester Gasal Aktif</small>
+                    <span class="small d-block" style="color: var(--text-muted);">Beban Pengajaran</span>
+                    <h3 class="fw-bold mb-0 text-ink">12 SKS</h3>
+                    <small style="color: var(--text-muted);">Semester Gasal Aktif</small>
                 </div>
             </div>
         </div>
@@ -309,13 +208,12 @@ if ($pdo) {
 
     <!-- Baris 2: Visualisasi Grafik Analitik (Chart.js) -->
     <div class="row g-4 mb-4">
-        <!-- Grafik 1: Sebaran SDM per Unit Kerja -->
         <div class="col-lg-8">
-            <div class="chart-card h-100">
-                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <div class="chart-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-purple">
                     <div>
-                        <h6 class="fw-bold text-dark mb-0"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Distribusi SDM Pegawai per Unit Kerja</h6>
-                        <small class="text-muted">Perbandingan populasi Dosen dan Tenaga Kependidikan per Fakultas & Biro</small>
+                        <h6 class="fw-bold text-ink mb-0"><i class="bi bi-bar-chart-fill text-lavender me-2"></i>Distribusi SDM Pegawai per Unit Kerja</h6>
+                        <small style="color: var(--text-muted);">Perbandingan populasi Dosen dan Tenaga Kependidikan per Fakultas &amp; Biro</small>
                     </div>
                 </div>
                 <div style="height: 300px;">
@@ -324,66 +222,65 @@ if ($pdo) {
             </div>
         </div>
 
-        <!-- Grafik 2: Komposisi Belanja Pegawai -->
         <div class="col-lg-4">
-            <div class="chart-card h-100">
-                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <div class="chart-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-purple">
                     <div>
-                        <h6 class="fw-bold text-dark mb-0"><i class="bi bi-pie-chart-fill text-success me-2"></i>Komposisi Anggaran Gaji</h6>
-                        <small class="text-muted">Proporsi pos belanja SDM</small>
+                        <h6 class="fw-bold text-ink mb-0"><i class="bi bi-pie-chart-fill text-emerald me-2"></i>Komposisi Anggaran Gaji</h6>
+                        <small style="color: var(--text-muted);">Proporsi pos belanja SDM</small>
                     </div>
                 </div>
                 <div style="height: 250px;" class="d-flex align-items-center justify-content-center">
                     <canvas id="chartAnggaran"></canvas>
                 </div>
-                <div class="mt-3 text-center small text-muted">
-                    Total Realisasi: <strong class="text-success">Rp <?= number_format($totalAnggaranGaji, 0, ',', '.') ?></strong>
+                <div class="mt-3 text-center small" style="color: var(--text-muted);">
+                    Total Realisasi: <strong class="text-emerald">Rp <?= number_format($totalAnggaranGaji, 0, ',', '.') ?></strong>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Baris 3: Tabel Rincian Unit Kerja & Anggaran -->
-    <div class="chart-card">
-        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+    <div class="chart-card overflow-hidden">
+        <div class="p-4 border-bottom border-purple d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
-                <h6 class="fw-bold text-dark mb-0"><i class="bi bi-table text-primary me-2"></i>Rekapitulasi Unit Kerja & Realisasi Belanja Pegawai</h6>
-                <small class="text-muted">Data agregasi terpusat se-universitas</small>
+                <h6 class="fw-bold text-ink mb-0"><i class="bi bi-table text-lavender me-2"></i>Rekapitulasi Unit Kerja &amp; Realisasi Belanja Pegawai</h6>
+                <small style="color: var(--text-muted);">Data agregasi terpusat se-universitas</small>
             </div>
-            <a href="../pegawai/index.php" class="btn btn-outline-primary btn-sm px-3 fw-medium">
-                <i class="bi bi-search me-1"></i> Buka Pencarian Terpusat
+            <a href="pegawai.php" class="btn btn-outline-purple btn-sm px-3 fw-medium">
+                <i class="bi bi-people me-1"></i> Buka Direktori Pegawai
             </a>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 small">
-                <thead class="table-light">
+            <table class="table table-purple table-hover align-middle small">
+                <thead>
                     <tr>
-                        <th class="ps-3">Kode & Nama Unit</th>
+                        <th class="ps-4">Kode &amp; nama unit</th>
                         <th>Kategori</th>
                         <th class="text-center">Dosen</th>
                         <th class="text-center">Tendik</th>
                         <th class="text-center">Total SDM</th>
-                        <th class="text-end pe-3">Estimasi Beban Gaji/Bulan</th>
+                        <th class="text-end pe-4">Estimasi beban gaji/bulan</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($sebaranUnit)): ?>
-                        <tr><td colspan="6" class="text-center py-4 text-muted">Belum ada data unit kerja terdaftar.</td></tr>
+                        <tr><td colspan="6" class="text-center py-4" style="color: var(--text-muted);">Belum ada data unit kerja terdaftar.</td></tr>
                     <?php else: ?>
                         <?php foreach ($sebaranUnit as $u): ?>
                             <tr>
-                                <td class="ps-3">
-                                    <div class="fw-bold text-dark"><?= htmlspecialchars($u['nama_unit']) ?></div>
-                                    <small class="text-muted"><code><?= htmlspecialchars($u['kode_unit']) ?></code></small>
+                                <td class="ps-4">
+                                    <div class="fw-bold text-ink"><?= htmlspecialchars($u['nama_unit']) ?></div>
+                                    <small class="font-monospace" style="color: var(--text-muted);"><?= htmlspecialchars($u['kode_unit']) ?></small>
                                 </td>
                                 <td>
-                                    <span class="badge bg-light text-dark border"><?= htmlspecialchars($u['kategori']) ?></span>
+                                    <span class="pill-cat-fungsional"><?= htmlspecialchars($u['kategori']) ?></span>
                                 </td>
                                 <td class="text-center fw-medium"><?= $u['jumlah_dosen'] ?></td>
                                 <td class="text-center fw-medium"><?= $u['jumlah_tendik'] ?></td>
-                                <td class="text-center"><span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2"><?= $u['jumlah_pegawai'] ?> Orang</span></td>
-                                <td class="text-end pe-3 fw-bold text-success">
+                                <td class="text-center"><span class="pill-pegawai-count"><?= $u['jumlah_pegawai'] ?> Orang</span></td>
+                                <td class="text-end pe-4 fw-bold text-emerald">
                                     Rp <?= number_format($u['estimasi_anggaran'], 0, ',', '.') ?>
                                 </td>
                             </tr>
@@ -391,11 +288,11 @@ if ($pdo) {
                     <?php endif; ?>
                 </tbody>
             </table>
-</div>
+        </div>
+    </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php render_admin_shell_end(); ?>
 <script>
-    // 1. Inisialisasi Grafik Sebaran Unit Kerja
     const ctxUnit = document.getElementById('chartUnitKerja').getContext('2d');
     new Chart(ctxUnit, {
         type: 'bar',
@@ -404,8 +301,8 @@ if ($pdo) {
             datasets: [{
                 label: 'Jumlah Pegawai (Orang)',
                 data: <?= json_encode($dataJumlahUnit) ?>,
-                backgroundColor: 'rgba(37, 99, 235, 0.85)',
-                borderColor: '#1d4ed8',
+                backgroundColor: 'rgba(124, 58, 237, 0.85)',
+                borderColor: '#7c3aed',
                 borderWidth: 1,
                 borderRadius: 8
             }]
@@ -419,13 +316,10 @@ if ($pdo) {
                     ticks: { precision: 0 }
                 }
             },
-            plugins: {
-                legend: { display: false }
-            }
+            plugins: { legend: { display: false } }
         }
     });
 
-    // 2. Inisialisasi Grafik Komposisi Anggaran
     const ctxAnggaran = document.getElementById('chartAnggaran').getContext('2d');
     new Chart(ctxAnggaran, {
         type: 'doughnut',
@@ -438,12 +332,7 @@ if ($pdo) {
                     <?= $totalTunjanganPresensi ?>,
                     <?= $totalHonorSks ?>
                 ],
-                backgroundColor: [
-                    '#2563eb', // Biru
-                    '#0d9488', // Teal
-                    '#f59e0b', // Amber
-                    '#8b5cf6'  // Purple
-                ],
+                backgroundColor: ['#7c3aed', '#c026d3', '#10b981', '#f59e0b'],
                 borderWidth: 2,
                 borderColor: '#ffffff'
             }]
@@ -460,6 +349,5 @@ if ($pdo) {
         }
     });
 </script>
-
 </body>
 </html>

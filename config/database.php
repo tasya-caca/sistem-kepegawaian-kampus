@@ -64,21 +64,9 @@ if ($pdo) {
             } catch (Exception $ex) {}
         }
     }
-
-    // Auto-sync: Pastikan nama dosen contoh di basis data semua rekan kelompok selaras menjadi Dr. Aulia Rahmawati
-    try {
-        $pdo->exec("
-            UPDATE `pegawai` 
-            SET `nama_lengkap` = 'Dr. Aulia Rahmawati, S.Kom., M.Kom.', 
-                `email` = 'aulia.rahmawati@unika.ac.id' 
-            WHERE `id` = 1 OR `nip` = '199208152020122001' OR `nama_lengkap` LIKE '%Tasya%'
-        ");
-    } catch (Exception $e) {
-        // Abaikan jika tabel belum siap
-    }
 }
 
-// Auto-seed & Sinkronisasi: Selalu pastikan data master pegawai kampus terisi lengkap
+// Auto-seed & Sinkronisasi Ringan (Hanya mengisi data awal jika belum ada, TANPA menimpa data edit Admin)
 if ($pdo) {
     try {
         // Pastikan kolom kategori_disiplin ada pada tabel presensi
@@ -99,52 +87,73 @@ if ($pdo) {
     }
 
     try {
-        $pdo->exec("
-            INSERT INTO `unit_kerja` (`id`, `kode_unit`, `nama_unit`, `kategori`) VALUES
-            (1, 'UK-01', 'Fakultas Ilmu Komputer', 'Fakultas'),
-            (2, 'UK-02', 'Biro Kepegawaian & BAUK', 'Biro'),
-            (3, 'UK-03', 'Rektorat', 'Rektorat'),
-            (4, 'UK-04', 'UPT Perpustakaan', 'UPT')
-            ON DUPLICATE KEY UPDATE `nama_unit` = VALUES(`nama_unit`);
+        // Seed Unit Kerja hanya jika tabel masih kosong
+        if ($pdo->query("SELECT COUNT(*) FROM `unit_kerja`")->fetchColumn() == 0) {
+            $pdo->exec("
+                INSERT IGNORE INTO `unit_kerja` (`id`, `kode_unit`, `nama_unit`, `kategori`) VALUES
+                (1, 'UK-01', 'Fakultas Ilmu Komputer', 'Fakultas'),
+                (2, 'UK-02', 'Biro Kepegawaian & BAUK', 'Biro'),
+                (3, 'UK-03', 'Rektorat', 'Rektorat'),
+                (4, 'UK-04', 'UPT Perpustakaan', 'UPT');
+            ");
+        }
 
-            INSERT INTO `jabatan` (`id`, `nama_jabatan`, `kategori`, `tunjangan_jabatan`) VALUES
-            (1, 'Dosen Tetap', 'Fungsional', 1500000.00),
-            (2, 'Staf Administrasi', 'Staf', 750000.00),
-            (3, 'Kepala Biro Kepegawaian', 'Struktural', 3000000.00),
-            (4, 'Rektor Universitas', 'Struktural', 7000000.00)
-            ON DUPLICATE KEY UPDATE `tunjangan_jabatan` = VALUES(`tunjangan_jabatan`);
+        // Seed Jabatan hanya jika tabel masih kosong
+        if ($pdo->query("SELECT COUNT(*) FROM `jabatan`")->fetchColumn() == 0) {
+            $pdo->exec("
+                INSERT IGNORE INTO `jabatan` (`id`, `nama_jabatan`, `kategori`, `tunjangan_jabatan`) VALUES
+                (1, 'Dosen Tetap', 'Fungsional', 1500000.00),
+                (2, 'Staf Administrasi', 'Staf', 750000.00),
+                (3, 'Kepala Biro Kepegawaian', 'Struktural', 3000000.00),
+                (4, 'Rektor Universitas', 'Struktural', 7000000.00);
+            ");
+        }
 
-            INSERT INTO `users` (`id`, `username`, `password`, `role`, `status_aktif`) VALUES
-            (1, 'admin', MD5('admin123'), 'admin', 1),
-            (2, '199208152020122001', MD5('password123'), 'pegawai', 1),
-            (3, 'rektor', MD5('rektor123'), 'rektor', 1),
-            (4, '198003252008121001', MD5('password123'), 'pegawai', 1),
-            (5, '199706152022032002', MD5('password123'), 'pegawai', 1),
-            (6, '198504122010121002', MD5('password123'), 'pegawai', 1),
-            (7, '198909202015042001', MD5('password123'), 'pegawai', 1),
-            (8, '199501102021021003', MD5('password123'), 'pegawai', 1)
-            ON DUPLICATE KEY UPDATE `status_aktif` = VALUES(`status_aktif`);
+        // Seed Users hanya jika tabel masih kosong
+        if ($pdo->query("SELECT COUNT(*) FROM `users`")->fetchColumn() == 0) {
+            $pdo->exec("
+                INSERT IGNORE INTO `users` (`id`, `username`, `password`, `role`, `status_aktif`) VALUES
+                (1, 'admin', MD5('admin123'), 'admin', 1),
+                (2, '199208152020122001', MD5('password123'), 'pegawai', 1),
+                (3, 'rektor', MD5('rektor123'), 'rektor', 1),
+                (4, '198003252008121001', MD5('password123'), 'pegawai', 1),
+                (5, '199706152022032002', MD5('password123'), 'pegawai', 1),
+                (6, '198504122010121002', MD5('password123'), 'pegawai', 1),
+                (7, '198909202015042001', MD5('password123'), 'pegawai', 1),
+                (8, '199501102021021003', MD5('password123'), 'pegawai', 1);
+            ");
+        }
 
-            INSERT INTO `pegawai` (`id`, `user_id`, `nip`, `nidn`, `nama_lengkap`, `jenis_pegawai`, `unit_kerja_id`, `jabatan_id`, `email`, `no_hp`, `gaji_pokok`, `tunjangan_presensi`) VALUES
-            (1, 2, '199208152020122001', '0615089201', 'Dr. Aulia Rahmawati, S.Kom., M.Kom.', 'Dosen', 1, 1, 'aulia.rahmawati@unika.ac.id', '081234567890', 4500000.00, 500000.00),
-            (2, 3, '197705152002121001', '0615057701', 'Prof. Dr. Ridwan Sanjaya, S.E., S.Kom., MS.IEC.', 'Dosen', 3, 4, 'ridwan.sanjaya@unika.ac.id', '081234567891', 7500000.00, 500000.00),
-            (3, 4, '198003252008121001', NULL, 'Hendro Kusumo, S.Sos., M.AP.', 'Staf/Tendik', 2, 3, 'hendro.kusumo@unika.ac.id', '081234567892', 4000000.00, 500000.00),
-            (4, 5, '199706152022032002', NULL, 'Dewi Sartika, A.Md.', 'Staf/Tendik', 2, 2, 'dewi.sartika@unika.ac.id', '081234567893', 3200000.00, 500000.00),
-            (5, 6, '198504122010121002', '0612048502', 'Bambang Wijanarko, S.T., M.T.', 'Dosen', 1, 1, 'bambang.w@unika.ac.id', '081234567894', 4500000.00, 500000.00),
-            (6, 7, '198909202015042001', '0620098901', 'Siti Nurhaliza, S.Kom., M.Cs.', 'Dosen', 1, 1, 'siti.nurhaliza@unika.ac.id', '081234567895', 4500000.00, 500000.00),
-            (7, 8, '199501102021021003', NULL, 'Eko Prasetyo, S.Kom.', 'Staf/Tendik', 4, 2, 'eko.prasetyo@unika.ac.id', '081234567896', 3200000.00, 500000.00)
-            ON DUPLICATE KEY UPDATE `nama_lengkap` = VALUES(`nama_lengkap`), `email` = VALUES(`email`), `jenis_pegawai` = VALUES(`jenis_pegawai`);
+        // Seed Pegawai hanya jika tabel masih kosong (agar hasil Edit Pegawai tidak pernah tertimpa saat refresh)
+        if ($pdo->query("SELECT COUNT(*) FROM `pegawai`")->fetchColumn() == 0) {
+            $pdo->exec("
+                INSERT IGNORE INTO `pegawai` (`id`, `user_id`, `nip`, `nidn`, `nama_lengkap`, `jenis_pegawai`, `unit_kerja_id`, `jabatan_id`, `email`, `no_hp`, `gaji_pokok`, `tunjangan_presensi`) VALUES
+                (1, 2, '199208152020122001', '0615089201', 'Dr. Aulia Rahmawati, S.Kom., M.Kom.', 'Dosen', 1, 1, 'aulia.rahmawati@unika.ac.id', '081234567890', 4500000.00, 500000.00),
+                (2, 3, '197705152002121001', '0615057701', 'Prof. Dr. Ridwan Sanjaya, S.E., S.Kom., MS.IEC.', 'Dosen', 3, 4, 'ridwan.sanjaya@unika.ac.id', '081234567891', 7500000.00, 500000.00),
+                (3, 4, '198003252008121001', NULL, 'Hendro Kusumo, S.Sos., M.AP.', 'Staf/Tendik', 2, 3, 'hendro.kusumo@unika.ac.id', '081234567892', 4000000.00, 500000.00),
+                (4, 5, '199706152022032002', NULL, 'Dewi Sartika, A.Md.', 'Staf/Tendik', 2, 2, 'dewi.sartika@unika.ac.id', '081234567893', 3200000.00, 500000.00),
+                (5, 6, '198504122010121002', '0612048502', 'Bambang Wijanarko, S.T., M.T.', 'Dosen', 1, 1, 'bambang.w@unika.ac.id', '081234567894', 4500000.00, 500000.00),
+                (6, 7, '198909202015042001', '0620098901', 'Siti Nurhaliza, S.Kom., M.Cs.', 'Dosen', 1, 1, 'siti.nurhaliza@unika.ac.id', '081234567895', 4500000.00, 500000.00),
+                (7, 8, '199501102021021003', NULL, 'Eko Prasetyo, S.Kom.', 'Staf/Tendik', 4, 2, 'eko.prasetyo@unika.ac.id', '081234567896', 3200000.00, 500000.00);
+            ");
+        }
 
-            INSERT INTO `presensi` (`pegawai_id`, `tanggal`, `jam_masuk`, `jam_keluar`, `status_kehadiran`, `keterangan`) VALUES
-            (1, '2026-11-13', '07:45:10', '16:30:20', 'Hadir', 'Presensi tepat waktu'),
-            (1, '2026-11-14', '08:05:00', '16:15:00', 'Terlambat', 'Terlambat 5 menit'),
-            (1, '2026-11-15', '07:50:30', '16:00:10', 'Hadir', 'Presensi tepat waktu')
-            ON DUPLICATE KEY UPDATE `status_kehadiran` = VALUES(`status_kehadiran`);
+        // Seed Presensi & Izin hanya jika tabel masih kosong
+        if ($pdo->query("SELECT COUNT(*) FROM `presensi`")->fetchColumn() == 0) {
+            $pdo->exec("
+                INSERT IGNORE INTO `presensi` (`pegawai_id`, `tanggal`, `jam_masuk`, `jam_keluar`, `status_kehadiran`, `keterangan`) VALUES
+                (1, '2026-11-13', '07:45:10', '16:30:20', 'Hadir', 'Presensi tepat waktu'),
+                (1, '2026-11-14', '08:05:00', '16:15:00', 'Terlambat', 'Terlambat 5 menit'),
+                (1, '2026-11-15', '07:50:30', '16:00:10', 'Hadir', 'Presensi tepat waktu');
+            ");
+        }
 
-            INSERT INTO `pengajuan_izin` (`pegawai_id`, `jenis_pengajuan`, `tanggal_mulai`, `tanggal_selesai`, `jumlah_hari`, `alasan`, `status_verifikasi`, `catatan_verifikasi`) VALUES
-            (1, 'Cuti Tahunan', '2026-11-01', '2026-11-03', 3, 'Keperluan keluarga di luar kota', 'Disetujui', 'Disetujui Dekan Fakultas')
-            ON DUPLICATE KEY UPDATE `status_verifikasi` = VALUES(`status_verifikasi`);
-        ");
+        if ($pdo->query("SELECT COUNT(*) FROM `pengajuan_izin`")->fetchColumn() == 0) {
+            $pdo->exec("
+                INSERT INTO `pengajuan_izin` (`pegawai_id`, `jenis_pengajuan`, `tanggal_mulai`, `tanggal_selesai`, `jumlah_hari`, `alasan`, `status_verifikasi`, `catatan_verifikasi`) VALUES
+                (1, 'Cuti Tahunan', '2026-11-01', '2026-11-03', 3, 'Keperluan keluarga di luar kota', 'Disetujui', 'Disetujui Dekan Fakultas');
+            ");
+        }
 
         // Seed data beban mengajar hanya jika belum ada datanya (mencegah duplikasi SKS)
         $checkSks = $pdo->query("SELECT COUNT(*) FROM beban_mengajar_dosen WHERE dosen_id = 1")->fetchColumn();
@@ -159,7 +168,7 @@ if ($pdo) {
         }
 
         $pdo->exec("
-            -- Skema & Seed: Papan Pengumuman Kampus
+            -- Skema: Papan Pengumuman Kampus
             CREATE TABLE IF NOT EXISTS `pengumuman` (
               `id` INT(11) AUTO_INCREMENT PRIMARY KEY,
               `judul` VARCHAR(255) NOT NULL,
@@ -171,13 +180,7 @@ if ($pdo) {
               `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             ) ENGINE=InnoDB;
 
-            INSERT INTO `pengumuman` (`id`, `judul`, `isi`, `kategori`, `prioritas`, `tanggal_terbit`, `dibuat_oleh`) VALUES
-            (1, 'Edaran Rektorat: Pengunggahan Laporan BKD Semester Gasal 2026/2027', 'Diberitahukan kepada seluruh Dosen Tetap Universitas untuk mengunggah dokumen luaran Tridharma dan bukti mengajar paling lambat 20 Desember 2026 sebagai syarat pencairan Tunjangan Kinerja.', 'Rektorat', 'Penting', '2026-11-20', 'Rektorat Universitas'),
-            (2, 'Jadwal Libur Nasional & Cuti Bersama Dies Natalis Kampus', 'Sehubungan dengan peringatan Dies Natalis Universitas, seluruh kegiatan operasional administrasi kampus diliburkan pada Jumat, 04 Desember 2026. Pelayanan dibuka kembali Senin berikutnya.', 'Hari Libur', 'Normal', '2026-11-25', 'Biro Kepegawaian & BAUK'),
-            (3, 'Pembukaan Pendaftaran Hibah Penelitian & Publikasi Scopus/SINTA', 'Lembaga Penelitian dan Pengabdian Masyarakat (LPPM) membuka pendaftaran proposal hibah riset internal batch 2. Dosen dapat mengajukan pendanaan hingga Rp 25.000.000.', 'Akademik', 'Normal', '2026-11-26', 'LPPM Universitas')
-            ON DUPLICATE KEY UPDATE `judul` = VALUES(`judul`);
-
-            -- Skema & Seed: Surat Perintah Tugas (SPT & SPPD)
+            -- Skema: Surat Perintah Tugas (SPT & SPPD)
             CREATE TABLE IF NOT EXISTS `surat_tugas` (
               `id` INT(11) AUTO_INCREMENT PRIMARY KEY,
               `pegawai_id` INT(11) NOT NULL,
@@ -193,11 +196,7 @@ if ($pdo) {
               `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             ) ENGINE=InnoDB;
 
-            INSERT INTO `surat_tugas` (`id`, `pegawai_id`, `nomor_surat`, `perihal`, `tujuan_dinas`, `tanggal_berangkat`, `tanggal_kembali`, `estimasi_biaya`, `status_approval`, `catatan_approval`, `qr_token`) VALUES
-            (1, 1, 'ST/089/REK-UNIKA/XI/2026', 'Narasumber Seminar Nasional Keamanan Siber & Tata Kelola SI', 'Hotel Tentrem, D.I. Yogyakarta', '2026-12-05', '2026-12-07', 3500000.00, 'Disetujui', 'Disetujui Rektor. Menggunakan anggaran Tridharma Pengabdian.', 'QR-AULIA-ST202611-X987')
-            ON DUPLICATE KEY UPDATE `perihal` = VALUES(`perihal`);
-
-            -- Skema & Seed: Audit Trail & Keamanan Forensik
+            -- Skema: Audit Trail & Keamanan Forensik
             CREATE TABLE IF NOT EXISTS `audit_logs` (
               `id` INT(11) AUTO_INCREMENT PRIMARY KEY,
               `user_id` INT(11) NULL,
@@ -208,13 +207,32 @@ if ($pdo) {
               `ip_address` VARCHAR(45) DEFAULT '127.0.0.1',
               `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             ) ENGINE=InnoDB;
-
-            INSERT INTO `audit_logs` (`id`, `user_id`, `username`, `aksi`, `modul`, `rincian`, `ip_address`) VALUES
-            (1, 1, 'admin', 'UPDATE_PEGAWAI', 'Pegawai', 'Memperbarui data master dosen: Dr. Aulia Rahmawati', '127.0.0.1'),
-            (2, 2, '199208152020122001', 'ABSEN_MASUK', 'Presensi', 'Presensi harian tercatat tepat waktu pukul 07:45:10 WIB', '127.0.0.1'),
-            (3, 1, 'admin', 'APPROVE_CUTI', 'Izin', 'Menyetujui permohonan Cuti Tahunan Pegawai ID 1', '127.0.0.1')
-            ON DUPLICATE KEY UPDATE `aksi` = VALUES(`aksi`);
         ");
+
+        if ($pdo->query("SELECT COUNT(*) FROM `pengumuman`")->fetchColumn() == 0) {
+            $pdo->exec("
+                INSERT IGNORE INTO `pengumuman` (`id`, `judul`, `isi`, `kategori`, `prioritas`, `tanggal_terbit`, `dibuat_oleh`) VALUES
+                (1, 'Edaran Rektorat: Pengunggahan Laporan BKD Semester Gasal 2026/2027', 'Diberitahukan kepada seluruh Dosen Tetap Universitas untuk mengunggah dokumen luaran Tridharma dan bukti mengajar paling lambat 20 Desember 2026 sebagai syarat pencairan Tunjangan Kinerja.', 'Rektorat', 'Penting', '2026-11-20', 'Rektorat Universitas'),
+                (2, 'Jadwal Libur Nasional & Cuti Bersama Dies Natalis Kampus', 'Sehubungan dengan peringatan Dies Natalis Universitas, seluruh kegiatan operasional administrasi kampus diliburkan pada Jumat, 04 Desember 2026. Pelayanan dibuka kembali Senin berikutnya.', 'Hari Libur', 'Normal', '2026-11-25', 'Biro Kepegawaian & BAUK'),
+                (3, 'Pembukaan Pendaftaran Hibah Penelitian & Publikasi Scopus/SINTA', 'Lembaga Penelitian dan Pengabdian Masyarakat (LPPM) membuka pendaftaran proposal hibah riset internal batch 2. Dosen dapat mengajukan pendanaan hingga Rp 25.000.000.', 'Akademik', 'Normal', '2026-11-26', 'LPPM Universitas');
+            ");
+        }
+
+        if ($pdo->query("SELECT COUNT(*) FROM `surat_tugas`")->fetchColumn() == 0) {
+            $pdo->exec("
+                INSERT IGNORE INTO `surat_tugas` (`id`, `pegawai_id`, `nomor_surat`, `perihal`, `tujuan_dinas`, `tanggal_berangkat`, `tanggal_kembali`, `estimasi_biaya`, `status_approval`, `catatan_approval`, `qr_token`) VALUES
+                (1, 1, 'ST/089/REK-UNIKA/XI/2026', 'Narasumber Seminar Nasional Keamanan Siber & Tata Kelola SI', 'Hotel Tentrem, D.I. Yogyakarta', '2026-12-05', '2026-12-07', 3500000.00, 'Disetujui', 'Disetujui Rektor. Menggunakan anggaran Tridharma Pengabdian.', 'QR-AULIA-ST202611-X987');
+            ");
+        }
+
+        if ($pdo->query("SELECT COUNT(*) FROM `audit_logs`")->fetchColumn() == 0) {
+            $pdo->exec("
+                INSERT IGNORE INTO `audit_logs` (`id`, `user_id`, `username`, `aksi`, `modul`, `rincian`, `ip_address`) VALUES
+                (1, 1, 'admin', 'UPDATE_PEGAWAI', 'Pegawai', 'Memperbarui data master dosen: Dr. Aulia Rahmawati', '127.0.0.1'),
+                (2, 2, '199208152020122001', 'ABSEN_MASUK', 'Presensi', 'Presensi harian tercatat tepat waktu pukul 07:45:10 WIB', '127.0.0.1'),
+                (3, 1, 'admin', 'APPROVE_CUTI', 'Izin', 'Menyetujui permohonan Cuti Tahunan Pegawai ID 1', '127.0.0.1');
+            ");
+        }
     } catch (Exception $ex) {
         // Abaikan jika query belum dapat dieksekusi
     }

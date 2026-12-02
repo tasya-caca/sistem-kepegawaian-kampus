@@ -6,6 +6,7 @@
 
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../auth/auth_helper.php';
+require_once __DIR__ . '/../auth/admin_layout.php';
 
 // Hak Akses Khusus: Hanya Admin dan Rektor
 $userRole = strtolower($_SESSION['role'] ?? '');
@@ -45,87 +46,47 @@ if ($pdo) {
         $logs = [];
     }
 }
+
+$currentUser = get_logged_in_user();
+$breadcrumbs = [
+    ['label' => 'Administrasi', 'url' => '../pegawai/index.php?tab=dashboard'],
+    ['label' => 'Audit trail']
+];
+render_admin_shell_start('Audit Trail & Log Keamanan', $breadcrumbs, 'audit', $currentUser);
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Audit Trail & Jejak Keamanan Sistem - SIMPEG</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <style>
-        :root {
-            --primary: #1e3a8a;
-            --primary-light: #2563eb;
-            --bg-body: #f8fafc;
-            --card-border: #e2e8f0;
-            --text-dark: #0f172a;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-dark);
-        }
-
-        .main-card {
-            background: #ffffff;
-            border-radius: 16px;
-            border: 1px solid var(--card-border);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
-            overflow: hidden;
-        }
-
-        .table-custom tbody tr:hover {
-            background-color: #f8fafc;
-        }
-    </style>
-</head>
-<body>
-
-<div class="container py-4" style="max-width: 1140px;">
 
     <!-- Top Navigation Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-        <div class="d-flex align-items-center gap-3">
-            <a href="../../dashboard.php" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Kembali ke Dashboard">
-                <i class="bi bi-arrow-left fs-5"></i>
-            </a>
-            <div>
-                <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-shield-shaded text-danger me-2"></i>Audit Trail & Jejak Forensik Keamanan</h4>
-                <small class="text-muted">Rekam jejak transparansi manipulasi data, perubahan gaji, dan aktivitas otorisasi sistem</small>
-            </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 no-print">
+        <div>
+            <h3 class="fw-bold mb-1 text-ink">Audit trail &amp; jejak forensik keamanan</h3>
+            <small style="color: var(--text-muted);">Rekam jejak transparansi manipulasi data, perubahan gaji, dan aktivitas otorisasi sistem</small>
         </div>
         <div class="d-flex gap-2">
-            <a href="../../dashboard.php" class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium">
+            <a href="../../dashboard.php" class="btn btn-outline-purple btn-sm px-3 py-2 fw-medium">
                 <i class="bi bi-house me-1"></i> Dashboard
             </a>
-            <button onclick="window.print()" class="btn btn-outline-secondary btn-sm px-3 py-2 fw-medium">
+            <button onclick="window.print()" class="btn btn-purple btn-sm px-3 py-2">
                 <i class="bi bi-printer me-1"></i> Cetak Log
             </button>
         </div>
     </div>
 
     <!-- Filter Bar -->
-    <div class="main-card p-3 mb-4">
+    <div class="main-card p-3 mb-4 no-print">
         <form method="GET" class="row g-2 align-items-center">
             <div class="col-md-5">
                 <div class="input-group">
-                    <span class="input-group-text bg-light text-muted"><i class="bi bi-search"></i></span>
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
                     <input type="text" name="q" class="form-control" placeholder="Cari user, aksi, rincian, atau IP..." value="<?= htmlspecialchars($searchQuery) ?>">
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="input-group">
-                    <span class="input-group-text bg-light text-muted"><i class="bi bi-folder2"></i></span>
+                    <span class="input-group-text"><i class="bi bi-folder2"></i></span>
                     <select name="modul" class="form-select" onchange="this.form.submit()">
                         <option value="">Semua Modul</option>
                         <option value="Pegawai" <?= $filterModul === 'Pegawai' ? 'selected' : '' ?>>Pegawai</option>
+                        <option value="Users" <?= $filterModul === 'Users' ? 'selected' : '' ?>>Users &amp; Hak Akses</option>
                         <option value="Presensi" <?= $filterModul === 'Presensi' ? 'selected' : '' ?>>Presensi</option>
                         <option value="Izin" <?= $filterModul === 'Izin' ? 'selected' : '' ?>>Izin / Cuti</option>
                         <option value="Surat Tugas" <?= $filterModul === 'Surat Tugas' ? 'selected' : '' ?>>Surat Tugas</option>
@@ -135,11 +96,11 @@ if ($pdo) {
                 </div>
             </div>
             <div class="col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-primary flex-fill py-2 fw-semibold shadow-sm">
+                <button type="submit" class="btn btn-purple flex-fill py-2">
                     <i class="bi bi-filter me-1"></i> Saring Log
                 </button>
                 <?php if (!empty($filterModul) || !empty($searchQuery)): ?>
-                    <a href="index.php" class="btn btn-outline-secondary py-2" title="Reset Filter">
+                    <a href="index.php" class="btn btn-outline-purple py-2" title="Reset Filter">
                         <i class="bi bi-arrow-repeat"></i>
                     </a>
                 <?php endif; ?>
@@ -148,52 +109,48 @@ if ($pdo) {
     </div>
 
     <!-- Tabel Audit Log -->
-    <div class="main-card mb-4">
-        <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center bg-white">
-            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-journal-code text-primary me-2"></i>Log Aktivitas Terbaru (Maks. 100 Rekaman)</h6>
-            <span class="badge bg-success-subtle text-success border border-success-subtle">
-                <i class="bi bi-shield-check me-1"></i> Audit Real-Time Aktif
-            </span>
+    <div class="main-card overflow-hidden mb-4">
+        <div class="p-3 px-4 border-bottom border-purple d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0 text-ink"><i class="bi bi-journal-code text-lavender me-2"></i>Log Aktivitas Terbaru (Maks. 100 Rekaman)</h6>
+            <span class="pill-cat-staf"><i class="bi bi-shield-check me-1"></i>Audit Real-Time Aktif</span>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-custom table-sm align-middle mb-0 font-monospace" style="font-size: 0.85rem;">
-                <thead class="table-light text-muted small font-sans-serif">
+            <table class="table table-purple table-hover table-sm align-middle font-monospace" style="font-size: 0.84rem;">
+                <thead>
                     <tr>
-                        <th class="ps-4 py-3" style="width: 18%;">WAKTU & TANGGAL</th>
-                        <th style="width: 14%;">PENGGUNA</th>
-                        <th style="width: 15%;">AKSI & MODUL</th>
-                        <th style="width: 40%;">RINCIAN AKTIVITAS</th>
-                        <th class="pe-4" style="width: 13%;">ALAMAT IP</th>
+                        <th class="ps-4 py-3" style="width: 18%;">Waktu &amp; tanggal</th>
+                        <th style="width: 14%;">Pengguna</th>
+                        <th style="width: 16%;">Aksi &amp; modul</th>
+                        <th style="width: 39%;">Rincian aktivitas</th>
+                        <th class="pe-4" style="width: 13%;">Alamat IP</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($logs)): ?>
                         <tr>
-                            <td colspan="5" class="text-center py-5 text-muted">
+                            <td colspan="5" class="text-center py-5" style="color: var(--text-muted);">
                                 Belum ada catatan log aktivitas yang cocok dengan filter.
                             </td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($logs as $log): ?>
                             <tr>
-                                <td class="ps-4 py-2.5 text-muted">
+                                <td class="ps-4 py-2" style="color: var(--text-muted);">
                                     <i class="bi bi-clock me-1"></i> <?= $log['created_at'] ?>
                                 </td>
                                 <td>
-                                    <span class="fw-bold text-dark"><?= htmlspecialchars($log['username']) ?></span>
-                                    <small class="text-muted d-block font-sans-serif" style="font-size: 0.72rem;">ID: #<?= $log['user_id'] ?? 'SYS' ?></small>
+                                    <span class="fw-bold text-ink"><?= htmlspecialchars($log['username']) ?></span>
+                                    <small class="d-block" style="font-size: 0.72rem; color: var(--text-muted);">ID: #<?= $log['user_id'] ?? 'SYS' ?></small>
                                 </td>
                                 <td>
-                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                                        <?= htmlspecialchars($log['modul']) ?>
-                                    </span>
-                                    <small class="d-block text-secondary mt-0.5"><?= htmlspecialchars($log['aksi']) ?></small>
+                                    <span class="pill-cat-fungsional" style="font-size: 0.7rem;"><?= htmlspecialchars($log['modul']) ?></span>
+                                    <small class="d-block mt-1" style="color: var(--text-muted);"><?= htmlspecialchars($log['aksi']) ?></small>
                                 </td>
-                                <td class="text-dark lh-sm">
+                                <td class="text-ink lh-sm">
                                     <?= htmlspecialchars($log['rincian']) ?>
                                 </td>
-                                <td class="pe-4 text-muted">
+                                <td class="pe-4" style="color: var(--text-muted);">
                                     <?= htmlspecialchars($log['ip_address']) ?>
                                 </td>
                             </tr>
@@ -204,8 +161,6 @@ if ($pdo) {
         </div>
     </div>
 
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php render_admin_shell_end(); ?>
 </body>
 </html>

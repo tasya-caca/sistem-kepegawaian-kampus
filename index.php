@@ -39,8 +39,11 @@ if (is_logged_in()) {
 
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
-            color: white;
+            background-color: #faf8ff;
+            background-image:
+                radial-gradient(at 85% 10%, rgba(168, 85, 247, 0.14) 0px, transparent 50%),
+                radial-gradient(at 15% 90%, rgba(236, 72, 153, 0.10) 0px, transparent 50%);
+            color: #1e1b4b;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -57,7 +60,7 @@ if (is_logged_in()) {
             right: -10%;
             width: 550px;
             height: 550px;
-            background: radial-gradient(circle, rgba(96, 165, 250, 0.18) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.14) 0%, transparent 70%);
             border-radius: 50%;
             pointer-events: none;
         }
@@ -69,7 +72,7 @@ if (is_logged_in()) {
             left: -10%;
             width: 450px;
             height: 450px;
-            background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.10) 0%, transparent 70%);
             border-radius: 50%;
             pointer-events: none;
         }
@@ -96,22 +99,21 @@ if (is_logged_in()) {
             gap: 0.5rem;
             padding: 0.45rem 1.15rem;
             border-radius: 50px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: #ffffff;
+            border: 1px solid #ebe5f7;
             font-size: 0.8rem;
-            font-weight: 500;
+            font-weight: 600;
             letter-spacing: 0.6px;
-            color: #93c5fd;
-            backdrop-filter: blur(8px);
+            color: #6d28d9;
+            box-shadow: 0 2px 10px rgba(109, 40, 217, 0.06);
             margin-bottom: 1.5rem;
         }
 
         .portal-icon {
             width: 76px;
             height: 76px;
-            background: rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: linear-gradient(135deg, #7c3aed 0%, #9333ea 60%, #c026d3 100%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
             border-radius: 20px;
             display: inline-flex;
             align-items: center;
@@ -119,7 +121,7 @@ if (is_logged_in()) {
             font-size: 2.2rem;
             color: white;
             margin-bottom: 1.5rem;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 12px 26px -6px rgba(124, 58, 237, 0.42);
         }
 
         .portal-title {
@@ -127,18 +129,19 @@ if (is_logged_in()) {
             font-weight: 800;
             line-height: 1.2;
             letter-spacing: -0.5px;
+            color: #1e1b4b;
             margin-bottom: 1rem;
         }
 
         .portal-title .highlight {
-            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            background: linear-gradient(135deg, #7c3aed, #c026d3);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .portal-desc {
             font-size: 1.05rem;
-            color: #cbd5e1;
+            color: #64748b;
             line-height: 1.7;
             margin-bottom: 2.25rem;
             max-width: 580px;
@@ -150,22 +153,22 @@ if (is_logged_in()) {
             display: inline-flex;
             align-items: center;
             gap: 0.75rem;
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            background: linear-gradient(135deg, #7c3aed 0%, #9333ea 60%, #c026d3 100%);
             color: white;
             padding: 0.95rem 2.5rem;
             font-size: 1.05rem;
             font-weight: 600;
             border-radius: 12px;
             text-decoration: none;
-            box-shadow: 0 10px 25px -3px rgba(37, 99, 235, 0.45);
+            box-shadow: 0 10px 25px -4px rgba(124, 58, 237, 0.42);
             transition: all 0.25s ease;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: none;
         }
 
         .btn-enter:hover {
-            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            background: linear-gradient(135deg, #6d28d9 0%, #7e22ce 60%, #a21caf 100%);
             transform: translateY(-2px);
-            box-shadow: 0 14px 28px -3px rgba(37, 99, 235, 0.55);
+            box-shadow: 0 14px 28px -4px rgba(124, 58, 237, 0.52);
             color: white;
         }
 
@@ -173,8 +176,9 @@ if (is_logged_in()) {
             text-align: center;
             padding: 1.5rem 1rem;
             font-size: 0.8rem;
-            color: #94a3b8;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            color: #64748b;
+            background: rgba(255, 255, 255, 0.72);
+            border-top: 1px solid #ebe5f7;
             position: relative;
             z-index: 1;
         }

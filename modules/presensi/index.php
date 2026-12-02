@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/presensi_handler.php';
 require_once __DIR__ . '/../auth/auth_helper.php';
+require_once __DIR__ . '/../auth/admin_layout.php';
 
 $handler = new PresensiHandler($pdo);
 $message = '';
@@ -26,71 +27,43 @@ $statusHariIni = $handler->getStatusHariIni($pegawaiIdAktif);
 $bulanDipilih = $_GET['bulan'] ?? date('m');
 $tahunDipilih = $_GET['tahun'] ?? date('Y');
 $dataPresensi = $handler->getRekapBulanan($pegawaiIdAktif, $bulanDipilih, $tahunDipilih);
+
+$currentUser = get_logged_in_user();
+$breadcrumbs = [
+    ['label' => 'Dashboard', 'url' => '../../dashboard.php'],
+    ['label' => 'Presensi & kehadiran']
+];
+render_admin_shell_start('Presensi Harian & Kedisiplinan', $breadcrumbs, 'presensi', $currentUser);
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Presensi Harian & Evaluasi Kedisiplinan - Sistem Kepegawaian</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-dark: #1e40af;
-            --bg-body: #f8fafc;
-            --card-border: #e2e8f0;
-        }
-        body { font-family: 'Inter', sans-serif; background-color: var(--bg-body); color: #0f172a; }
-        .main-card { border-radius: 16px; border: 1px solid var(--card-border); background: #ffffff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.04); }
-        .clock-box { font-size: 2.4rem; font-weight: 700; letter-spacing: 2px; color: var(--primary); }
-        .badge-sangat-baik { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-        .badge-terlambat-ringan { background-color: #fef9c3; color: #854d0e; border: 1px solid #fef08a; }
-        .badge-terlambat-berat { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
-    </style>
-</head>
-<body>
-<div class="container py-4" style="max-width: 1080px;">
 
     <!-- Header Halaman -->
-    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-        <div class="d-flex align-items-center gap-3">
-            <a href="../../dashboard.php" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Kembali ke Dashboard">
-                <i class="bi bi-arrow-left fs-5"></i>
-            </a>
-            <div>
-                <h4 class="mb-0 fw-bold text-dark"><i class="bi bi-clock-history text-primary me-2"></i>Presensi Harian & Evaluasi Kedisiplinan</h4>
-                <small class="text-muted">Pencatatan stempel waktu server otomatis & pemantauan grading kinerja kedisiplinan</small>
-            </div>
-        </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div>
-            <a href="../../dashboard.php" class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium">
-                <i class="bi bi-house me-1"></i> Dashboard Pegawai
-            </a>
+            <h3 class="mb-1 fw-bold text-ink">Presensi harian &amp; kedisiplinan</h3>
+            <small style="color: var(--text-muted);">Pencatatan stempel waktu server otomatis &amp; pemantauan grading kinerja kedisiplinan</small>
         </div>
+        <a href="../../dashboard.php" class="btn btn-outline-purple btn-sm px-3 py-2 fw-medium">
+            <i class="bi bi-house me-1"></i> Dashboard saya
+        </a>
     </div>
 
     <?php if ($message): ?>
-        <div class="alert alert-<?= $messageType === 'success' ? 'success' : 'danger' ?> alert-dismissible fade show border-0 shadow-sm" role="alert">
+        <div class="alert alert-purple-<?= $messageType === 'success' ? 'success' : 'danger' ?> alert-dismissible fade show mb-4" role="alert">
             <i class="bi bi-info-circle-fill me-2"></i> <?= htmlspecialchars($message) ?>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     <?php endif; ?>
 
     <!-- Panduan Tingkat Kedisiplinan Kampus -->
-    <div class="alert alert-light border shadow-sm p-3 mb-4 rounded-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+    <div class="card-purple p-3 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
         <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-info-circle text-primary fs-5"></i>
-            <span class="small text-muted"><strong>Kriteria Penilaian Jam Masuk:</strong></span>
+            <i class="bi bi-info-circle text-lavender fs-5"></i>
+            <span class="small" style="color: var(--text-muted);"><strong>Kriteria Penilaian Jam Masuk:</strong></span>
         </div>
         <div class="d-flex flex-wrap gap-2 small">
-            <span class="badge badge-sangat-baik px-2 py-1"><i class="bi bi-check-circle me-1"></i> &le; 08:15 WIB : Sangat Baik (Tepat Waktu)</span>
+            <span class="badge badge-sangat-baik px-2 py-1"><i class="bi bi-check-circle me-1"></i> &le; 08:15 WIB : Sangat Baik</span>
             <span class="badge badge-terlambat-ringan px-2 py-1"><i class="bi bi-exclamation-circle me-1"></i> 08:16 - 08:30 WIB : Cukup (Toleransi)</span>
-            <span class="badge badge-terlambat-berat px-2 py-1"><i class="bi bi-x-circle me-1"></i> &gt; 08:30 WIB : Kurang (Perlu Evaluasi)</span>
+            <span class="badge badge-terlambat-berat px-2 py-1"><i class="bi bi-x-circle me-1"></i> &gt; 08:30 WIB : Kurang</span>
         </div>
     </div>
 
@@ -100,17 +73,16 @@ $dataPresensi = $handler->getRekapBulanan($pegawaiIdAktif, $bulanDipilih, $tahun
             <div class="main-card p-4 h-100 d-flex flex-column justify-content-between">
                 <div>
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-fingerprint text-primary me-2"></i>Terminal Presensi</h6>
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 small">Real-Time Server</span>
+                        <h6 class="fw-bold mb-0 text-ink"><i class="bi bi-fingerprint text-lavender me-2"></i>Terminal Presensi</h6>
+                        <span class="pill-cat-fungsional">Real-Time Server</span>
                     </div>
-                    <small class="text-muted d-block mb-3"><?= date('l, d F Y') ?></small>
+                    <small class="d-block mb-3" style="color: var(--text-muted);"><?= date('l, d F Y') ?></small>
                 </div>
 
                 <div class="text-center py-2">
-                    <div class="text-muted small mb-1">Stempel Waktu Server:</div>
+                    <div class="small mb-1" style="color: var(--text-muted);">Stempel Waktu Server:</div>
                     <div id="liveClock" class="clock-box mb-2"><?= date('H:i:s') ?> WIB</div>
-                    
-                    <!-- Indikator Dinamis Kategori Waktu Saat Ini -->
+
                     <div id="tierIndicator" class="mb-4">
                         <?php
                         $jamIni = date('H:i:s');
@@ -119,31 +91,30 @@ $dataPresensi = $handler->getRekapBulanan($pegawaiIdAktif, $bulanDipilih, $tahun
                         } elseif ($jamIni <= '08:30:00') {
                             echo '<span class="badge badge-terlambat-ringan px-3 py-2 rounded-pill"><i class="bi bi-hourglass-split me-1"></i> Masa Toleransi Keterlambatan</span>';
                         } else {
-                            echo '<span class="badge badge-terlambat-berat px-3 py-2 rounded-pill"><i class="bi bi-exclamation-triangle me-1"></i> Terlambat (>30 Menit - Evaluasi)</span>';
+                            echo '<span class="badge badge-terlambat-berat px-3 py-2 rounded-pill"><i class="bi bi-exclamation-triangle me-1"></i> Terlambat (&gt;30 Menit - Evaluasi)</span>';
                         }
                         ?>
                     </div>
 
-                    <!-- Tombol Cerdas dengan Validasi Status -->
                     <form method="POST" class="d-grid gap-2 d-sm-flex justify-content-sm-center">
-                        <button type="submit" name="aksi" value="masuk" class="btn btn-success px-4 py-2 fw-semibold shadow-sm" <?= !$statusHariIni['bisa_absen_masuk'] ? 'disabled' : '' ?>>
+                        <button type="submit" name="aksi" value="masuk" class="btn btn-purple px-4 py-2 fw-semibold" <?= !$statusHariIni['bisa_absen_masuk'] ? 'disabled' : '' ?>>
                             <i class="bi bi-box-arrow-in-right me-1"></i> Absen Masuk
                         </button>
-                        <button type="submit" name="aksi" value="keluar" class="btn btn-outline-danger px-4 py-2 fw-semibold" <?= !$statusHariIni['bisa_absen_keluar'] ? 'disabled' : '' ?>>
+                        <button type="submit" name="aksi" value="keluar" class="btn btn-outline-danger px-4 py-2 fw-semibold" style="border-radius: 10px;" <?= !$statusHariIni['bisa_absen_keluar'] ? 'disabled' : '' ?>>
                             <i class="bi bi-box-arrow-right me-1"></i> Absen Keluar
                         </button>
                     </form>
                 </div>
 
-                <div class="border-top pt-3 mt-3">
+                <div class="border-top border-purple pt-3 mt-3">
                     <div class="d-flex justify-content-between align-items-center small">
-                        <span class="text-muted">Status Kehadiran Hari Ini:</span>
+                        <span style="color: var(--text-muted);">Status Kehadiran Hari Ini:</span>
                         <?php if ($statusHariIni['sudah_keluar']): ?>
-                            <span class="badge bg-success-subtle text-success fw-semibold"><i class="bi bi-check-all"></i> Lengkap (Pulang: <?= $statusHariIni['jam_keluar'] ?>)</span>
+                            <span class="pill-cat-staf"><i class="bi bi-check-all me-1"></i>Lengkap (Pulang: <?= $statusHariIni['jam_keluar'] ?>)</span>
                         <?php elseif ($statusHariIni['sudah_masuk']): ?>
-                            <span class="badge bg-info-subtle text-info-emphasis fw-semibold"><i class="bi bi-clock"></i> Masuk: <?= $statusHariIni['jam_masuk'] ?> (<?= $statusHariIni['kategori_disiplin'] ?>)</span>
+                            <span class="pill-cat-fungsional"><i class="bi bi-clock me-1"></i>Masuk: <?= $statusHariIni['jam_masuk'] ?> (<?= $statusHariIni['kategori_disiplin'] ?>)</span>
                         <?php else: ?>
-                            <span class="badge bg-warning-subtle text-warning-emphasis fw-semibold"><i class="bi bi-dash-circle"></i> Belum Presensi</span>
+                            <span class="badge badge-terlambat-ringan px-2 py-1 rounded-pill"><i class="bi bi-dash-circle me-1"></i>Belum Presensi</span>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -155,33 +126,31 @@ $dataPresensi = $handler->getRekapBulanan($pegawaiIdAktif, $bulanDipilih, $tahun
             <div class="main-card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-speedometer2 text-primary me-2"></i>Evaluasi Kedisiplinan Pegawai</h6>
-                        <small class="text-muted">Metrik evaluasi kinerja untuk pimpinan & admin</small>
+                        <h6 class="fw-bold mb-0 text-ink"><i class="bi bi-speedometer2 text-lavender me-2"></i>Evaluasi Kedisiplinan Pegawai</h6>
+                        <small style="color: var(--text-muted);">Metrik evaluasi kinerja untuk pimpinan &amp; admin</small>
                     </div>
-                    <span class="badge bg-primary px-3 py-1 rounded-pill">Bulan <?= date('F Y') ?></span>
+                    <span class="pill-cat-fungsional">Bulan <?= date('F Y') ?></span>
                 </div>
 
-                <!-- Skor Indeks Disiplin -->
-                <div class="p-3 mb-3 bg-light rounded-3 border d-flex justify-content-between align-items-center">
+                <div class="p-3 mb-3 surface-soft-lavender rounded-3 d-flex justify-content-between align-items-center">
                     <div>
-                        <span class="text-muted small d-block">Indeks Kedisiplinan Kerja (KPI):</span>
-                        <h3 class="fw-bold mb-0 text-primary"><?= $dataPresensi['statistik']['indeks_disiplin'] ?>%</h3>
+                        <span class="small d-block" style="color: var(--text-muted);">Indeks Kedisiplinan Kerja (KPI):</span>
+                        <h3 class="fw-bold mb-0 text-lavender"><?= $dataPresensi['statistik']['indeks_disiplin'] ?>%</h3>
                     </div>
                     <div class="text-end">
                         <?php
                         $skor = $dataPresensi['statistik']['indeks_disiplin'];
                         if ($skor >= 90) {
-                            echo '<span class="badge bg-success fs-6 px-3 py-2 rounded-pill"><i class="bi bi-star-fill me-1"></i> Sangat Disiplin</span>';
+                            echo '<span class="pill-cat-staf fs-6 px-3 py-2"><i class="bi bi-star-fill me-1"></i> Sangat Disiplin</span>';
                         } elseif ($skor >= 75) {
-                            echo '<span class="badge bg-warning text-dark fs-6 px-3 py-2 rounded-pill"><i class="bi bi-check-circle me-1"></i> Disiplin Baik</span>';
+                            echo '<span class="badge badge-terlambat-ringan fs-6 px-3 py-2 rounded-pill"><i class="bi bi-check-circle me-1"></i> Disiplin Baik</span>';
                         } else {
-                            echo '<span class="badge bg-danger fs-6 px-3 py-2 rounded-pill"><i class="bi bi-exclamation-triangle me-1"></i> Perlu Evaluasi</span>';
+                            echo '<span class="badge badge-terlambat-berat fs-6 px-3 py-2 rounded-pill"><i class="bi bi-exclamation-triangle me-1"></i> Perlu Evaluasi</span>';
                         }
                         ?>
                     </div>
                 </div>
 
-                <!-- 4 Kotak Rincian Kategori Kedisiplinan -->
                 <div class="row g-2 text-center">
                     <div class="col-4">
                         <div class="p-3 rounded-3 badge-sangat-baik">
@@ -203,16 +172,16 @@ $dataPresensi = $handler->getRekapBulanan($pegawaiIdAktif, $bulanDipilih, $tahun
                     </div>
                 </div>
 
-                <div class="row g-2 text-center mt-1">
+                <div class="row g-2 text-center mt-2">
                     <div class="col-6">
-                        <div class="p-2 border rounded-3 bg-light">
-                            <small class="text-muted">Total Kehadiran:</small>
-                            <span class="fw-bold text-dark ms-1"><?= $dataPresensi['statistik']['total_hadir'] ?> Hari</span>
+                        <div class="p-2 rounded-3 surface-soft-lavender">
+                            <small style="color: var(--text-muted);">Total Kehadiran:</small>
+                            <span class="fw-bold text-ink ms-1"><?= $dataPresensi['statistik']['total_hadir'] ?> Hari</span>
                         </div>
                     </div>
                     <div class="col-6">
-                        <div class="p-2 border rounded-3 bg-light">
-                            <small class="text-muted">Pulang Lebih Awal (<16:00):</small>
+                        <div class="p-2 rounded-3 surface-soft-lavender">
+                            <small style="color: var(--text-muted);">Pulang Lebih Awal (&lt;16:00):</small>
                             <span class="fw-bold text-danger ms-1"><?= $dataPresensi['statistik']['total_pulang_cepat'] ?> Kali</span>
                         </div>
                     </div>
@@ -222,26 +191,26 @@ $dataPresensi = $handler->getRekapBulanan($pegawaiIdAktif, $bulanDipilih, $tahun
     </div>
 
     <!-- Tabel Riwayat Kehadiran Lengkap -->
-    <div class="main-card">
-        <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center bg-white">
-            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-table text-primary me-2"></i>Log Riwayat Presensi Mandiri</h6>
-            <span class="text-muted small">Periode: <?= $bulanDipilih ?> / <?= $tahunDipilih ?></span>
+    <div class="main-card overflow-hidden">
+        <div class="p-3 px-4 border-bottom border-purple d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0 text-ink"><i class="bi bi-table text-lavender me-2"></i>Log Riwayat Presensi Mandiri</h6>
+            <span class="small" style="color: var(--text-muted);">Periode: <?= $bulanDipilih ?> / <?= $tahunDipilih ?></span>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light text-muted small">
+            <table class="table table-purple table-hover align-middle">
+                <thead>
                     <tr>
-                        <th class="ps-4">TANGGAL</th>
-                        <th>JAM MASUK</th>
-                        <th>JAM KELUAR</th>
-                        <th>KATEGORI KEDISIPLINAN</th>
-                        <th>KETERANGAN SISTEM</th>
+                        <th class="ps-4">Tanggal</th>
+                        <th>Jam masuk</th>
+                        <th>Jam keluar</th>
+                        <th>Kategori kedisiplinan</th>
+                        <th>Keterangan sistem</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($dataPresensi['riwayat'])): ?>
                         <tr>
-                            <td colspan="5" class="text-center py-4 text-muted">Belum ada catatan presensi pada bulan ini.</td>
+                            <td colspan="5" class="text-center py-4" style="color: var(--text-muted);">Belum ada catatan presensi pada bulan ini.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($dataPresensi['riwayat'] as $row): ?>
@@ -249,16 +218,16 @@ $dataPresensi = $handler->getRekapBulanan($pegawaiIdAktif, $bulanDipilih, $tahun
                                 <td class="ps-4"><strong><?= date('d M Y', strtotime($row['tanggal'])) ?></strong></td>
                                 <td>
                                     <?php if ($row['jam_masuk']): ?>
-                                        <span class="fw-semibold text-dark"><i class="bi bi-box-arrow-in-right text-success me-1"></i><?= htmlspecialchars($row['jam_masuk']) ?></span>
+                                        <span class="fw-semibold text-ink"><i class="bi bi-box-arrow-in-right text-emerald me-1"></i><?= htmlspecialchars($row['jam_masuk']) ?></span>
                                     <?php else: ?>
-                                        <span class="text-muted">-</span>
+                                        <span style="color: var(--text-dim);">-</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
                                     <?php if ($row['jam_keluar']): ?>
-                                        <span class="fw-semibold text-dark"><i class="bi bi-box-arrow-right text-danger me-1"></i><?= htmlspecialchars($row['jam_keluar']) ?></span>
+                                        <span class="fw-semibold text-ink"><i class="bi bi-box-arrow-right text-danger me-1"></i><?= htmlspecialchars($row['jam_keluar']) ?></span>
                                     <?php else: ?>
-                                        <span class="text-muted small fst-italic">Belum Checkout</span>
+                                        <span class="small fst-italic" style="color: var(--text-dim);">Belum Checkout</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
@@ -271,11 +240,11 @@ $dataPresensi = $handler->getRekapBulanan($pegawaiIdAktif, $bulanDipilih, $tahun
                                     } elseif ($kat === 'Terlambat Berat') {
                                         echo '<span class="badge badge-terlambat-berat px-2 py-1"><i class="bi bi-exclamation-triangle me-1"></i>Terlambat Berat</span>';
                                     } else {
-                                        echo '<span class="badge bg-secondary px-2 py-1">' . htmlspecialchars($row['status_kehadiran']) . '</span>';
+                                        echo '<span class="pill-cat-fungsional">' . htmlspecialchars($row['status_kehadiran']) . '</span>';
                                     }
                                     ?>
                                 </td>
-                                <td class="small text-muted"><?= htmlspecialchars($row['keterangan'] ?? '-') ?></td>
+                                <td class="small" style="color: var(--text-muted);"><?= htmlspecialchars($row['keterangan'] ?? '-') ?></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -283,8 +252,8 @@ $dataPresensi = $handler->getRekapBulanan($pegawaiIdAktif, $bulanDipilih, $tahun
             </table>
         </div>
     </div>
-</div>
 
+<?php render_admin_shell_end(); ?>
 <script>
     function updateClock() {
         const now = new Date();
@@ -294,6 +263,5 @@ $dataPresensi = $handler->getRekapBulanan($pegawaiIdAktif, $bulanDipilih, $tahun
     }
     setInterval(updateClock, 1000);
 </script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
