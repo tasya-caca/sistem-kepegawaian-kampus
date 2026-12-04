@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/izin_handler.php';
 require_once __DIR__ . '/../auth/auth_helper.php';
+require_once __DIR__ . '/../auth/admin_layout.php';
 
 $handler = new IzinHandler($pdo);
 $message = '';
@@ -10,6 +11,7 @@ $pegawaiIdAktif = $_SESSION['pegawai_id'] ?? 1;
 $userRole       = strtolower($_SESSION['role'] ?? 'pegawai');
 $currentUserId  = $_SESSION['user_id'] ?? 1;
 $isVerifier     = in_array($userRole, ['admin', 'rektor']);
+$currentUser    = get_logged_in_user();
 
 // Filter status untuk verifikator
 $statusFilter = $_GET['status_filter'] ?? '';
@@ -37,6 +39,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         $res = $handler->verifikasiIzin($izinId, $statusVerif, $catatan, $currentUserId);
         $message = $res['message'];
         $messageType = $res['status'];
+        if ($res['status'] === 'success' && function_exists('catat_audit_log')) {
+            catat_audit_log($pdo, 'VERIFIKASI_CUTI', 'Izin', "Memverifikasi izin ID #{$izinId} menjadi {$statusVerif}");
+        }
     } elseif ($_POST['aksi'] === 'batalkan') {
         $izinId = (int)$_POST['izin_id'];
         $res = $handler->batalkanIzin($izinId, $pegawaiIdAktif);
@@ -69,8 +74,6 @@ $totalDitolakUniv = 0;
 
 if ($isVerifier) {
     $semuaPengajuan = $handler->getAllPengajuanIzin($statusFilter);
-    
-    // Hitung statistik seluruh pengajuan
     $semuaTanpaFilter = $handler->getAllPengajuanIzin();
     foreach ($semuaTanpaFilter as $p) {
         if ($p['status_verifikasi'] === 'Pending') $totalPendingUniv++;
@@ -79,78 +82,50 @@ if ($isVerifier) {
     }
 }
 
-// Cek tab aktif dari URL atau default
 $activeTab = $_GET['tab'] ?? ($isVerifier ? 'verifikasi' : 'mandiri');
-?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Layanan Pengajuan & Verifikasi Cuti / Izin - Sistem Kepegawaian</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-dark: #1e40af;
-            --bg-body: #f8fafc;
-            --card-border: #e2e8f0;
-        }
-        body { font-family: 'Inter', sans-serif; background-color: var(--bg-body); color: #0f172a; }
-        .main-card { border-radius: 16px; border: 1px solid var(--card-border); background: #ffffff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.04); }
-        .stat-card { border-radius: 14px; border: 1px solid var(--card-border); background: #ffffff; padding: 1.25rem; }
-        .nav-tabs .nav-link { color: #64748b; font-weight: 500; border: none; border-bottom: 2px solid transparent; padding: 0.75rem 1.25rem; }
-        .nav-tabs .nav-link.active { color: var(--primary); font-weight: 600; background: transparent; border-bottom: 2px solid var(--primary); }
-    </style>
-</head>
-<body>
-<?php require_once __DIR__ . '/../../includes/sidebar.php'; ?>
 
-<main class="admin-main-content">
-<div class="container-fluid py-2" style="max-width: 1200px;">
+$breadcrumbs = [
+    ['label' => $isVerifier ? 'Layanan' : 'Dashboard', 'url' => $isVerifier ? '../pegawai/index.php?tab=dashboard' : '../../dashboard.php'],
+    ['label' => $isVerifier ? 'Verifikasi cuti' : 'Cuti & izin']
+];
+render_admin_shell_start('Layanan Pengajuan & Verifikasi Cuti / Izin', $breadcrumbs, 'izin', $currentUser);
+?>
 
     <!-- Header Halaman -->
-    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div>
-            <h4 class="mb-0 fw-bold text-dark"><i class="bi bi-file-earmark-medical text-primary me-2"></i>Pengajuan & Verifikasi Cuti Pegawai</h4>
-            <small class="text-muted">Formulir permohonan izin mandiri, tracking status persetujuan, dan sinkronisasi presensi</small>
+            <h3 class="mb-1 fw-bold text-ink">Pengajuan &amp; verifikasi cuti pegawai</h3>
+            <small style="color: var(--text-muted);">Formulir permohonan izin mandiri, tracking status persetujuan, dan sinkronisasi presensi otomatis</small>
         </div>
         <div class="d-flex align-items-center gap-2">
             <?php if ($userRole === 'admin'): ?>
-                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 fw-semibold">
-                    <i class="bi bi-shield-lock me-1"></i> Mode Admin Kepegawaian
-                </span>
+                <span class="pill-cat-struktural"><i class="bi bi-shield-lock me-1"></i>Mode Admin Kepegawaian</span>
             <?php elseif ($userRole === 'rektor'): ?>
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fw-semibold">
-                    <i class="bi bi-award me-1"></i> Mode Pimpinan / Rektor
-                </span>
+                <span class="pill-cat-fungsional"><i class="bi bi-award me-1"></i>Mode Pimpinan / Rektor</span>
             <?php endif; ?>
+            <a href="../../dashboard.php" class="btn btn-outline-purple btn-sm px-3 py-2 fw-medium">
+                <i class="bi bi-house me-1"></i> Dashboard
+            </a>
         </div>
     </div>
 
     <!-- Notifikasi Alert -->
     <?php if ($message): ?>
-        <div class="alert alert-<?= $messageType === 'success' ? 'success' : 'danger' ?> alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
-            <div class="d-flex align-items-center">
-                <i class="bi bi-<?= $messageType === 'success' ? 'check-circle-fill' : 'exclamation-triangle-fill' ?> fs-5 me-2"></i>
-                <div><?= htmlspecialchars($message) ?></div>
-            </div>
+        <div class="alert alert-purple-<?= $messageType === 'success' ? 'success' : 'danger' ?> alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-<?= $messageType === 'success' ? 'check-circle-fill' : 'exclamation-triangle-fill' ?> me-2"></i>
+            <?= htmlspecialchars($message) ?>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     <?php endif; ?>
 
     <!-- Nav Tabs Jika Pengguna adalah Verifikator (Admin / Rektor) -->
     <?php if ($isVerifier): ?>
-        <ul class="nav nav-tabs mb-4">
+        <ul class="nav nav-tabs nav-tabs-purple mb-4 border-bottom border-purple">
             <li class="nav-item">
                 <a class="nav-link <?= $activeTab === 'verifikasi' ? 'active' : '' ?>" href="?tab=verifikasi">
                     <i class="bi bi-shield-check me-1"></i> Pusat Verifikasi Cuti Se-Universitas
                     <?php if ($totalPendingUniv > 0): ?>
-                        <span class="badge bg-danger ms-1"><?= $totalPendingUniv ?></span>
+                        <span class="badge bg-danger rounded-pill ms-1"><?= $totalPendingUniv ?></span>
                     <?php endif; ?>
                 </a>
             </li>
@@ -166,148 +141,135 @@ $activeTab = $_GET['tab'] ?? ($isVerifier ? 'verifikasi' : 'mandiri');
     <!-- PANEL 1: PUSAT VERIFIKASI (ADMIN & REKTOR) -->
     <!-- ========================================== -->
     <?php if ($isVerifier && $activeTab === 'verifikasi'): ?>
-        <!-- Kartu Statistik Universitas -->
         <div class="row g-3 mb-4">
             <div class="col-md-4">
                 <div class="stat-card d-flex align-items-center gap-3">
-                    <div class="bg-warning bg-opacity-10 text-warning rounded-3 p-3 fs-3">
+                    <div class="icon-circle" style="background: #fef3c7; color: #b45309;">
                         <i class="bi bi-hourglass-split"></i>
                     </div>
                     <div>
-                        <span class="text-muted small d-block">Perlu Tindakan (Pending)</span>
-                        <h3 class="fw-bold mb-0 text-dark"><?= $totalPendingUniv ?> Berkas</h3>
-                        <small class="text-muted">Menunggu persetujuan Anda</small>
+                        <span class="small d-block" style="color: var(--text-muted);">Perlu Tindakan (Pending)</span>
+                        <h3 class="fw-bold mb-0 text-ink"><?= $totalPendingUniv ?> Berkas</h3>
+                        <small style="color: var(--text-muted);">Menunggu persetujuan Anda</small>
                     </div>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="stat-card d-flex align-items-center gap-3">
-                    <div class="bg-success bg-opacity-10 text-success rounded-3 p-3 fs-3">
+                    <div class="icon-circle" style="background: #d1fae5; color: #059669;">
                         <i class="bi bi-check2-circle"></i>
                     </div>
                     <div>
-                        <span class="text-muted small d-block">Disetujui</span>
-                        <h3 class="fw-bold mb-0 text-success"><?= $totalDisetujuiUniv ?> Permohonan</h3>
-                        <small class="text-muted">Tersinkron ke presensi resmi</small>
+                        <span class="small d-block" style="color: var(--text-muted);">Disetujui</span>
+                        <h3 class="fw-bold mb-0 text-emerald"><?= $totalDisetujuiUniv ?> Permohonan</h3>
+                        <small style="color: var(--text-muted);">Tersinkron ke presensi resmi</small>
                     </div>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="stat-card d-flex align-items-center gap-3">
-                    <div class="bg-danger bg-opacity-10 text-danger rounded-3 p-3 fs-3">
+                    <div class="icon-circle" style="background: #ffe4e6; color: #be123c;">
                         <i class="bi bi-x-circle"></i>
                     </div>
                     <div>
-                        <span class="text-muted small d-block">Ditolak</span>
+                        <span class="small d-block" style="color: var(--text-muted);">Ditolak</span>
                         <h3 class="fw-bold mb-0 text-danger"><?= $totalDitolakUniv ?> Permohonan</h3>
-                        <small class="text-muted">Tidak memenuhi syarat</small>
+                        <small style="color: var(--text-muted);">Tidak memenuhi syarat</small>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="main-card p-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div class="main-card overflow-hidden">
+            <div class="p-4 border-bottom border-purple d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <div>
-                    <h5 class="fw-bold mb-1 text-dark"><i class="bi bi-patch-check-fill text-primary me-2"></i>Daftar Pengajuan Cuti & Izin Pegawai</h5>
-                    <p class="text-muted small mb-0">Klik tombol <strong>Verifikasi</strong> untuk menyetujui atau menolak permohonan beserta catatan resmi.</p>
+                    <h5 class="fw-bold mb-1 text-ink">Daftar Pengajuan Cuti &amp; Izin Pegawai</h5>
+                    <p class="small mb-0" style="color: var(--text-muted);">Klik tombol <strong>Verifikasi</strong> untuk menyetujui atau menolak permohonan beserta catatan resmi.</p>
                 </div>
-                <!-- Filter Status -->
                 <div class="d-flex align-items-center gap-2">
-                    <label class="small text-muted fw-semibold">Filter Status:</label>
                     <div class="btn-group btn-group-sm">
-                        <a href="?tab=verifikasi" class="btn <?= empty($statusFilter) ? 'btn-primary' : 'btn-outline-secondary' ?>">Semua</a>
-                        <a href="?tab=verifikasi&status_filter=Pending" class="btn <?= $statusFilter === 'Pending' ? 'btn-warning text-dark' : 'btn-outline-secondary' ?>">Pending</a>
-                        <a href="?tab=verifikasi&status_filter=Disetujui" class="btn <?= $statusFilter === 'Disetujui' ? 'btn-success' : 'btn-outline-secondary' ?>">Disetujui</a>
-                        <a href="?tab=verifikasi&status_filter=Ditolak" class="btn <?= $statusFilter === 'Ditolak' ? 'btn-danger' : 'btn-outline-secondary' ?>">Ditolak</a>
+                        <a href="?tab=verifikasi" class="btn <?= empty($statusFilter) ? 'btn-purple' : 'btn-outline-purple' ?>">Semua</a>
+                        <a href="?tab=verifikasi&status_filter=Pending" class="btn <?= $statusFilter === 'Pending' ? 'btn-purple' : 'btn-outline-purple' ?>">Pending</a>
+                        <a href="?tab=verifikasi&status_filter=Disetujui" class="btn <?= $statusFilter === 'Disetujui' ? 'btn-purple' : 'btn-outline-purple' ?>">Disetujui</a>
+                        <a href="?tab=verifikasi&status_filter=Ditolak" class="btn <?= $statusFilter === 'Ditolak' ? 'btn-purple' : 'btn-outline-purple' ?>">Ditolak</a>
                     </div>
                 </div>
             </div>
 
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+                <table class="table table-purple table-hover align-middle">
+                    <thead>
                         <tr>
-                            <th class="ps-3">Data Pegawai</th>
-                            <th>Jenis & Periode Cuti</th>
-                            <th>Alasan & Dokumen</th>
-                            <th>Status & Verifikator</th>
-                            <th class="text-end pe-3">Tindakan</th>
+                            <th class="ps-4">Data pegawai</th>
+                            <th>Jenis &amp; periode cuti</th>
+                            <th>Alasan &amp; dokumen</th>
+                            <th>Status &amp; verifikator</th>
+                            <th class="text-end pe-4">Tindakan</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (empty($semuaPengajuan)): ?>
                             <tr>
-                                <td colspan="5" class="text-center py-5 text-muted">
-                                    <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                                <td colspan="5" class="text-center py-5" style="color: var(--text-muted);">
+                                    <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
                                     Tidak ada data pengajuan permohonan cuti pada kategori ini.
                                 </td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($semuaPengajuan as $p): ?>
                                 <tr>
-                                    <td class="ps-3">
-                                        <div class="fw-bold text-dark"><?= htmlspecialchars($p['nama_lengkap']) ?></div>
-                                        <div class="small text-muted">NIP: <?= htmlspecialchars($p['nip']) ?></div>
-                                        <small class="badge bg-light text-dark border">
-                                            <?= htmlspecialchars($p['nama_unit'] ?? '-') ?> &bull; <?= htmlspecialchars($p['nama_jabatan'] ?? '-') ?>
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-ink"><?= htmlspecialchars($p['nama_lengkap']) ?></div>
+                                        <div class="small" style="color: var(--text-muted);">NIP: <?= htmlspecialchars($p['nip']) ?></div>
+                                        <small class="pill-cat-fungsional mt-1" style="font-size: 0.7rem; padding: 0.15rem 0.55rem;">
+                                            <?= htmlspecialchars($p['nama_unit'] ?? '-') ?>
                                         </small>
                                     </td>
                                     <td>
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-1">
-                                            <?= htmlspecialchars($p['jenis_pengajuan']) ?>
-                                        </span>
-                                        <div class="small fw-semibold text-dark">
-                                            <i class="bi bi-calendar3 me-1 text-muted"></i>
+                                        <span class="pill-cat-fungsional mb-1" style="font-size: 0.72rem;"><?= htmlspecialchars($p['jenis_pengajuan']) ?></span>
+                                        <div class="small fw-semibold text-ink">
+                                            <i class="bi bi-calendar3 me-1 text-lavender"></i>
                                             <?= date('d M Y', strtotime($p['tanggal_mulai'])) ?> - <?= date('d M Y', strtotime($p['tanggal_selesai'])) ?>
                                         </div>
-                                        <small class="text-muted"><?= $p['jumlah_hari'] ?> hari kerja</small>
+                                        <small style="color: var(--text-muted);"><?= $p['jumlah_hari'] ?> hari kerja</small>
                                     </td>
                                     <td style="max-width: 240px;">
-                                        <div class="small text-dark mb-1" title="<?= htmlspecialchars($p['alasan']) ?>">
-                                            <?= htmlspecialchars($p['alasan']) ?>
-                                        </div>
+                                        <div class="small text-ink mb-1"><?= htmlspecialchars($p['alasan']) ?></div>
                                         <?php if (!empty($p['dokumen_pendukung'])): ?>
-                                            <a href="../../<?= htmlspecialchars($p['dokumen_pendukung']) ?>" target="_blank" class="badge bg-light text-primary border text-decoration-none">
+                                            <a href="../../<?= htmlspecialchars($p['dokumen_pendukung']) ?>" target="_blank" class="pill-pegawai-count" style="font-size: 0.72rem; padding: 0.15rem 0.55rem;">
                                                 <i class="bi bi-paperclip"></i> Lihat Lampiran
                                             </a>
                                         <?php endif; ?>
                                         <?php if (!empty($p['catatan_verifikasi'])): ?>
-                                            <div class="small text-muted fst-italic mt-1 border-start border-2 ps-2">
-                                                <i class="bi bi-chat-left-text me-1"></i>"<?= htmlspecialchars($p['catatan_verifikasi']) ?>"
+                                            <div class="small fst-italic mt-1 ps-2" style="color: var(--text-muted); border-left: 2px solid #c084fc;">
+                                                "<?= htmlspecialchars($p['catatan_verifikasi']) ?>"
                                             </div>
                                         <?php endif; ?>
                                     </td>
                                     <td>
                                         <?php if ($p['status_verifikasi'] === 'Disetujui'): ?>
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                                                <i class="bi bi-check-circle-fill me-1"></i> Disetujui
-                                            </span>
+                                            <span class="pill-cat-staf"><i class="bi bi-check-circle-fill me-1"></i>Disetujui</span>
                                         <?php elseif ($p['status_verifikasi'] === 'Ditolak'): ?>
-                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
-                                                <i class="bi bi-x-circle-fill me-1"></i> Ditolak
-                                            </span>
+                                            <span class="pill-cat-struktural"><i class="bi bi-x-circle-fill me-1"></i>Ditolak</span>
                                         <?php else: ?>
-                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
-                                                <i class="bi bi-hourglass-split me-1"></i> Pending
-                                            </span>
+                                            <span class="badge badge-terlambat-ringan px-2 py-1 rounded-pill"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
                                         <?php endif; ?>
                                         <?php if (!empty($p['nama_verifikator'])): ?>
-                                            <div class="text-muted" style="font-size: 0.72rem;">Oleh: <?= htmlspecialchars($p['nama_verifikator']) ?></div>
+                                            <div class="mt-1" style="font-size: 0.72rem; color: var(--text-muted);">Oleh: <?= htmlspecialchars($p['nama_verifikator']) ?></div>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="text-end pe-3">
-                                        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalVerif<?= $p['id'] ?>">
+                                    <td class="text-end pe-4">
+                                        <button type="button" class="btn btn-sm btn-purple px-3" data-bs-toggle="modal" data-bs-target="#modalVerif<?= $p['id'] ?>">
                                             <i class="bi bi-pencil-square me-1"></i> Verifikasi
                                         </button>
 
                                         <!-- Modal Verifikasi Izin -->
                                         <div class="modal fade text-start" id="modalVerif<?= $p['id'] ?>" tabindex="-1">
                                             <div class="modal-dialog modal-dialog-centered">
-                                                <div class="modal-content border-0 shadow">
-                                                    <div class="modal-header bg-light">
-                                                        <h5 class="modal-title fw-bold text-dark fs-6">
-                                                            <i class="bi bi-shield-check text-primary me-2"></i>Verifikasi Permohonan Cuti
+                                                <div class="modal-content">
+                                                    <div class="modal-header px-4 py-3">
+                                                        <h5 class="modal-title fw-bold text-ink fs-6">
+                                                            <i class="bi bi-shield-check text-lavender me-2"></i>Verifikasi Permohonan Cuti
                                                         </h5>
                                                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                                     </div>
@@ -316,11 +278,10 @@ $activeTab = $_GET['tab'] ?? ($isVerifier ? 'verifikasi' : 'mandiri');
                                                             <input type="hidden" name="aksi" value="verifikasi">
                                                             <input type="hidden" name="izin_id" value="<?= $p['id'] ?>">
 
-                                                            <!-- Info Pegawai -->
-                                                            <div class="p-3 bg-light rounded-3 mb-3 border">
-                                                                <div class="fw-bold text-dark"><?= htmlspecialchars($p['nama_lengkap']) ?> (<?= htmlspecialchars($p['nip']) ?>)</div>
-                                                                <div class="small text-muted"><?= htmlspecialchars($p['nama_unit'] ?? '-') ?> &bull; <?= htmlspecialchars($p['nama_jabatan'] ?? '-') ?></div>
-                                                                <hr class="my-2">
+                                                            <div class="p-3 rounded-3 mb-3 surface-soft-lavender">
+                                                                <div class="fw-bold text-ink"><?= htmlspecialchars($p['nama_lengkap']) ?> (<?= htmlspecialchars($p['nip']) ?>)</div>
+                                                                <div class="small" style="color: var(--text-muted);"><?= htmlspecialchars($p['nama_unit'] ?? '-') ?> &bull; <?= htmlspecialchars($p['nama_jabatan'] ?? '-') ?></div>
+                                                                <hr class="my-2 border-purple">
                                                                 <div class="small">
                                                                     <strong>Jenis:</strong> <?= htmlspecialchars($p['jenis_pengajuan']) ?><br>
                                                                     <strong>Periode:</strong> <?= date('d M Y', strtotime($p['tanggal_mulai'])) ?> s/d <?= date('d M Y', strtotime($p['tanggal_selesai'])) ?> (<?= $p['jumlah_hari'] ?> hari)<br>
@@ -329,7 +290,7 @@ $activeTab = $_GET['tab'] ?? ($isVerifier ? 'verifikasi' : 'mandiri');
                                                             </div>
 
                                                             <div class="mb-3">
-                                                                <label class="form-label small fw-semibold">Keputusan Verifikasi <span class="text-danger">*</span></label>
+                                                                <label class="form-label small fw-semibold text-purple-soft">Keputusan Verifikasi <span class="text-danger">*</span></label>
                                                                 <select name="status_verifikasi" class="form-select" required>
                                                                     <option value="Disetujui" <?= $p['status_verifikasi'] === 'Disetujui' ? 'selected' : '' ?>>Setujui Permohonan (Sinkron ke Presensi)</option>
                                                                     <option value="Ditolak" <?= $p['status_verifikasi'] === 'Ditolak' ? 'selected' : '' ?>>Tolak Permohonan</option>
@@ -338,19 +299,18 @@ $activeTab = $_GET['tab'] ?? ($isVerifier ? 'verifikasi' : 'mandiri');
                                                             </div>
 
                                                             <div class="mb-3">
-                                                                <label class="form-label small fw-semibold">Catatan / Alasan Keputusan</label>
+                                                                <label class="form-label small fw-semibold text-purple-soft">Catatan / Alasan Keputusan</label>
                                                                 <textarea name="catatan_verifikasi" class="form-control" rows="3" placeholder="Masukkan catatan resmi verifikasi atau alasan penolakan..."><?= htmlspecialchars($p['catatan_verifikasi'] ?? '') ?></textarea>
-                                                                <small class="text-muted" style="font-size: 0.75rem;">Catatan ini akan dapat dilihat langsung oleh pegawai yang bersangkutan.</small>
                                                             </div>
 
-                                                            <div class="alert alert-info py-2 px-3 small mb-0">
+                                                            <div class="p-2 px-3 rounded-3 small surface-soft-lavender text-purple-soft">
                                                                 <i class="bi bi-info-circle me-1"></i>
-                                                                Permohonan yang <strong>Disetujui</strong> akan otomatis mengisi kehadiran pegawai sebagai <em><?= $p['jenis_pengajuan'] === 'Sakit' ? 'Sakit' : 'Izin' ?></em> pada modul Presensi.
+                                                                Permohonan yang <strong>Disetujui</strong> otomatis mengisi kehadiran pegawai sebagai <em><?= $p['jenis_pengajuan'] === 'Sakit' ? 'Sakit' : 'Izin' ?></em> pada modul Presensi.
                                                             </div>
                                                         </div>
-                                                        <div class="modal-footer bg-light">
-                                                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                                                            <button type="submit" class="btn btn-primary btn-sm px-4 fw-semibold">
+                                                        <div class="modal-footer px-4 py-3">
+                                                            <button type="button" class="btn btn-outline-purple btn-sm" data-bs-dismiss="modal">Batal</button>
+                                                            <button type="submit" class="btn btn-purple btn-sm px-4">
                                                                 <i class="bi bi-save me-1"></i> Simpan Keputusan
                                                             </button>
                                                         </div>
@@ -372,60 +332,58 @@ $activeTab = $_GET['tab'] ?? ($isVerifier ? 'verifikasi' : 'mandiri');
     <!-- PANEL 2: PENGAJUAN MANDIRI PEGAWAI         -->
     <!-- ========================================== -->
     <?php if (!$isVerifier || $activeTab === 'mandiri'): ?>
-        <!-- Ringkasan Kuota Cuti & Status Pegawai Aktif -->
         <div class="row g-3 mb-4">
             <div class="col-md-4">
                 <div class="stat-card d-flex align-items-center gap-3">
-                    <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 fs-3">
+                    <div class="icon-circle" style="background: #f3e8ff; color: #7e22ce;">
                         <i class="bi bi-calendar2-heart"></i>
                     </div>
                     <div>
-                        <span class="text-muted small d-block">Sisa Kuota Cuti Tahunan</span>
-                        <h3 class="fw-bold mb-0 text-dark"><?= $sisaCuti ?> Hari</h3>
-                        <small class="text-muted">Dari total alokasi <?= $kuotaTahunan ?> hari/tahun</small>
+                        <span class="small d-block" style="color: var(--text-muted);">Sisa Kuota Cuti Tahunan</span>
+                        <h3 class="fw-bold mb-0 text-ink"><?= $sisaCuti ?> Hari</h3>
+                        <small style="color: var(--text-muted);">Dari alokasi <?= $kuotaTahunan ?> hari/tahun</small>
                     </div>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="stat-card d-flex align-items-center gap-3">
-                    <div class="bg-warning bg-opacity-10 text-warning rounded-3 p-3 fs-3">
+                    <div class="icon-circle" style="background: #fef3c7; color: #b45309;">
                         <i class="bi bi-hourglass-split"></i>
                     </div>
                     <div>
-                        <span class="text-muted small d-block">Menunggu Persetujuan</span>
-                        <h3 class="fw-bold mb-0 text-dark"><?= $totalPending ?> Pengajuan</h3>
-                        <small class="text-muted">Proses verifikasi oleh atasan</small>
+                        <span class="small d-block" style="color: var(--text-muted);">Menunggu Persetujuan</span>
+                        <h3 class="fw-bold mb-0 text-ink"><?= $totalPending ?> Pengajuan</h3>
+                        <small style="color: var(--text-muted);">Proses verifikasi atasan</small>
                     </div>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="stat-card d-flex align-items-center gap-3">
-                    <div class="bg-success bg-opacity-10 text-success rounded-3 p-3 fs-3">
+                    <div class="icon-circle" style="background: #d1fae5; color: #059669;">
                         <i class="bi bi-check-circle-fill"></i>
                     </div>
                     <div>
-                        <span class="text-muted small d-block">Sinkronisasi Presensi</span>
-                        <h3 class="fw-bold mb-0 text-success">Otomatis</h3>
-                        <small class="text-muted">Terdaftar resmi di rekap kehadiran</small>
+                        <span class="small d-block" style="color: var(--text-muted);">Sinkronisasi Presensi</span>
+                        <h3 class="fw-bold mb-0 text-emerald">Otomatis</h3>
+                        <small style="color: var(--text-muted);">Terdaftar resmi di rekap kehadiran</small>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="row g-4">
-            <!-- Form Pengajuan Izin -->
             <div class="col-lg-5">
                 <div class="main-card p-4">
-                    <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
-                        <i class="bi bi-pencil-square text-primary fs-5"></i>
-                        <h5 class="fw-bold mb-0 text-dark">Form Pengajuan Izin / Cuti</h5>
+                    <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom border-purple">
+                        <i class="bi bi-pencil-square text-lavender fs-5"></i>
+                        <h5 class="fw-bold mb-0 text-ink">Form Pengajuan Izin / Cuti</h5>
                     </div>
 
                     <form method="POST" enctype="multipart/form-data">
                         <input type="hidden" name="aksi" value="ajukan">
 
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold">Jenis Pengajuan</label>
+                            <label class="form-label small fw-semibold text-purple-soft">Jenis Pengajuan</label>
                             <select name="jenis_pengajuan" class="form-select" required>
                                 <option value="Izin Penting">Izin Penting (Keperluan Pribadi)</option>
                                 <option value="Sakit">Sakit (Keterangan Dokter)</option>
@@ -436,72 +394,71 @@ $activeTab = $_GET['tab'] ?? ($isVerifier ? 'verifikasi' : 'mandiri');
 
                         <div class="row g-2 mb-3">
                             <div class="col">
-                                <label class="form-label small fw-semibold">Tanggal Mulai</label>
+                                <label class="form-label small fw-semibold text-purple-soft">Tanggal Mulai</label>
                                 <input type="date" name="tanggal_mulai" class="form-control" value="<?= date('Y-m-d') ?>" required>
                             </div>
                             <div class="col">
-                                <label class="form-label small fw-semibold">Tanggal Selesai</label>
+                                <label class="form-label small fw-semibold text-purple-soft">Tanggal Selesai</label>
                                 <input type="date" name="tanggal_selesai" class="form-control" value="<?= date('Y-m-d') ?>" required>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold">Alasan / Keperluan Permohonan</label>
+                            <label class="form-label small fw-semibold text-purple-soft">Alasan / Keperluan Permohonan</label>
                             <textarea name="alasan" class="form-control" rows="3" placeholder="Tuliskan keterangan dan alasan permohonan secara jelas..." required></textarea>
                         </div>
 
                         <div class="mb-4">
-                            <label class="form-label small fw-semibold">Lampiran Dokumen Pendukung (Opsional)</label>
+                            <label class="form-label small fw-semibold text-purple-soft">Lampiran Dokumen Pendukung (Opsional)</label>
                             <input type="file" name="dokumen" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
-                            <small class="text-muted" style="font-size: 0.75rem;">Surat keterangan dokter atau surat dinas (PDF/Gambar maks. 2MB).</small>
+                            <small style="color: var(--text-muted); font-size: 0.75rem;">Surat keterangan dokter atau surat dinas (PDF/Gambar maks. 2MB).</small>
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold shadow-sm">
+                        <button type="submit" class="btn btn-purple w-100 py-2">
                             <i class="bi bi-send me-1"></i> Kirim Permohonan Izin
                         </button>
                     </form>
                 </div>
             </div>
 
-            <!-- Tabel Riwayat Permohonan Mandiri -->
             <div class="col-lg-7">
-                <div class="main-card p-4">
-                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <div class="main-card overflow-hidden p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-purple">
                         <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-card-checklist text-primary fs-5"></i>
-                            <h5 class="fw-bold mb-0 text-dark">Riwayat Permohonan Saya</h5>
+                            <i class="bi bi-card-checklist text-lavender fs-5"></i>
+                            <h5 class="fw-bold mb-0 text-ink">Riwayat Permohonan Saya</h5>
                         </div>
-                        <span class="badge bg-light text-dark border small px-2 py-1">Pegawai ID: <?= $pegawaiIdAktif ?></span>
+                        <span class="pill-cat-fungsional">Pegawai ID: <?= $pegawaiIdAktif ?></span>
                     </div>
 
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
+                        <table class="table table-purple table-hover align-middle">
+                            <thead>
                                 <tr>
-                                    <th class="ps-3">Jenis & Periode</th>
+                                    <th>Jenis &amp; periode</th>
                                     <th>Alasan</th>
                                     <th>Status</th>
-                                    <th class="text-end pe-3">Aksi</th>
+                                    <th class="text-end">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <?php if (empty($riwayatIzin)): ?>
                                     <tr>
-                                        <td colspan="4" class="text-center py-4 text-muted">Belum ada riwayat permohonan izin atau cuti.</td>
+                                        <td colspan="4" class="text-center py-4" style="color: var(--text-muted);">Belum ada riwayat permohonan izin atau cuti.</td>
                                     </tr>
                                 <?php else: ?>
                                     <?php foreach ($riwayatIzin as $izin): ?>
                                         <tr>
-                                            <td class="ps-3">
-                                                <div class="fw-bold text-dark"><?= htmlspecialchars($izin['jenis_pengajuan']) ?></div>
-                                                <small class="text-muted">
+                                            <td>
+                                                <div class="fw-bold text-ink"><?= htmlspecialchars($izin['jenis_pengajuan']) ?></div>
+                                                <small style="color: var(--text-muted);">
                                                     <i class="bi bi-calendar-event me-1"></i>
                                                     <?= date('d M Y', strtotime($izin['tanggal_mulai'])) ?> - <?= date('d M Y', strtotime($izin['tanggal_selesai'])) ?>
                                                     (<?= $izin['jumlah_hari'] ?> hari)
                                                 </small>
                                                 <?php if (!empty($izin['dokumen_pendukung'])): ?>
                                                     <div class="mt-1">
-                                                        <a href="../../<?= htmlspecialchars($izin['dokumen_pendukung']) ?>" target="_blank" class="badge bg-light text-primary border text-decoration-none">
+                                                        <a href="../../<?= htmlspecialchars($izin['dokumen_pendukung']) ?>" target="_blank" class="pill-pegawai-count" style="font-size: 0.7rem; padding: 0.15rem 0.5rem;">
                                                             <i class="bi bi-paperclip"></i> Dokumen Lampiran
                                                         </a>
                                                     </div>
@@ -512,37 +469,31 @@ $activeTab = $_GET['tab'] ?? ($isVerifier ? 'verifikasi' : 'mandiri');
                                                     <?= htmlspecialchars($izin['alasan']) ?>
                                                 </span>
                                                 <?php if (!empty($izin['catatan_verifikasi'])): ?>
-                                                    <small class="text-primary d-block fst-italic">
+                                                    <small class="text-lavender d-block fst-italic">
                                                         <i class="bi bi-chat-quote"></i> "<?= htmlspecialchars($izin['catatan_verifikasi']) ?>"
                                                     </small>
                                                 <?php endif; ?>
                                             </td>
                                             <td>
                                                 <?php if ($izin['status_verifikasi'] === 'Disetujui'): ?>
-                                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                                                        <i class="bi bi-check-circle me-1"></i> Disetujui
-                                                    </span>
+                                                    <span class="pill-cat-staf"><i class="bi bi-check-circle me-1"></i>Disetujui</span>
                                                 <?php elseif ($izin['status_verifikasi'] === 'Ditolak'): ?>
-                                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
-                                                        <i class="bi bi-x-circle me-1"></i> Ditolak
-                                                    </span>
+                                                    <span class="pill-cat-struktural"><i class="bi bi-x-circle me-1"></i>Ditolak</span>
                                                 <?php else: ?>
-                                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
-                                                        <i class="bi bi-hourglass me-1"></i> Menunggu
-                                                    </span>
+                                                    <span class="badge badge-terlambat-ringan px-2 py-1 rounded-pill"><i class="bi bi-hourglass me-1"></i>Menunggu</span>
                                                 <?php endif; ?>
                                             </td>
-                                            <td class="text-end pe-3">
+                                            <td class="text-end">
                                                 <?php if ($izin['status_verifikasi'] === 'Pending'): ?>
                                                     <form method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan permohonan ini?');">
                                                         <input type="hidden" name="aksi" value="batalkan">
                                                         <input type="hidden" name="izin_id" value="<?= $izin['id'] ?>">
-                                                        <button type="submit" class="btn btn-outline-danger btn-sm">
-                                                            <i class="bi bi-trash me-1"></i> Batalkan
+                                                        <button type="submit" class="btn-icon-ghost danger" title="Batalkan">
+                                                            <i class="bi bi-trash"></i>
                                                         </button>
                                                     </form>
                                                 <?php else: ?>
-                                                    <small class="text-muted"><i class="bi bi-lock-fill"></i> Terverifikasi</small>
+                                                    <small style="color: var(--text-dim);"><i class="bi bi-lock-fill"></i> Terverifikasi</small>
                                                 <?php endif; ?>
                                             </td>
                                         </tr>
@@ -552,10 +503,10 @@ $activeTab = $_GET['tab'] ?? ($isVerifier ? 'verifikasi' : 'mandiri');
                         </table>
                     </div>
 
-                    <div class="mt-3 p-3 bg-light rounded-3 border">
-                        <small class="text-muted d-block">
-                            <i class="bi bi-info-circle text-primary me-1"></i>
-                            <strong>Catatan Integrasi:</strong> Apabila permohonan berstatus <strong>Disetujui</strong>, sistem Kepegawaian secara otomatis memasukkan jadwal tersebut ke rekapitulasi presensi harian sebagai status <em>Izin</em> atau <em>Sakit</em> sehingga pegawai tidak tercatat Alpa.
+                    <div class="mt-3 p-3 rounded-3 surface-soft-lavender">
+                        <small class="d-block" style="color: var(--text-muted);">
+                            <i class="bi bi-info-circle text-lavender me-1"></i>
+                            <strong>Catatan Integrasi:</strong> Permohonan berstatus <strong>Disetujui</strong> otomatis masuk ke rekapitulasi presensi harian sebagai <em>Izin</em> atau <em>Sakit</em>.
                         </small>
                     </div>
                 </div>
@@ -563,9 +514,6 @@ $activeTab = $_GET['tab'] ?? ($isVerifier ? 'verifikasi' : 'mandiri');
         </div>
     <?php endif; ?>
 
-</div>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php render_admin_shell_end(); ?>
 </body>
 </html>

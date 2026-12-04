@@ -323,11 +323,17 @@ class PegawaiHandler {
     }
 
     /**
-     * Dapatkan Daftar Semua Unit Kerja
+     * Dapatkan Daftar Semua Unit Kerja Beserta Jumlah Pegawai
      */
     public function getAllUnitKerja(): array {
         if (!$this->pdo) return [];
-        return $this->pdo->query("SELECT * FROM unit_kerja ORDER BY nama_unit ASC")->fetchAll();
+        return $this->pdo->query("
+            SELECT u.*, COUNT(p.id) AS jumlah_pegawai
+            FROM unit_kerja u
+            LEFT JOIN pegawai p ON p.unit_kerja_id = u.id
+            GROUP BY u.id, u.kode_unit, u.nama_unit, u.kategori, u.created_at
+            ORDER BY u.nama_unit ASC
+        ")->fetchAll();
     }
 
     /**
@@ -351,6 +357,69 @@ class PegawaiHandler {
         } catch (Exception $e) {
             return ['status' => false, 'message' => 'Gagal menambahkan unit kerja: ' . $e->getMessage()];
         }
+    }
+
+    /**
+     * Edit / Update Unit Kerja
+     */
+    public function updateUnitKerja(int $id, string $kodeUnit, string $namaUnit, string $kategori): array {
+        if (!$this->pdo) return ['status' => false, 'message' => 'Koneksi database tidak tersedia.'];
+
+        $kodeUnit = trim($kodeUnit);
+        $namaUnit = trim($namaUnit);
+        $kategori = trim($kategori);
+
+        if ($id <= 0 || empty($kodeUnit) || empty($namaUnit) || empty($kategori)) {
+            return ['status' => false, 'message' => 'ID, Kode Unit, Nama Unit, dan Kategori wajib diisi!'];
+        }
+
+        try {
+            $stmt = $this->pdo->prepare("UPDATE unit_kerja SET kode_unit = ?, nama_unit = ?, kategori = ? WHERE id = ?");
+            $stmt->execute([$kodeUnit, $namaUnit, $kategori, $id]);
+            return ['status' => true, 'message' => "Unit Kerja '{$namaUnit}' ({$kodeUnit}) berhasil diperbarui."];
+        } catch (Exception $e) {
+            return ['status' => false, 'message' => 'Gagal memperbarui unit kerja: ' . $e->getMessage()];
+        }
+    }
+
+    /**
+     * Dapatkan Daftar Pegawai yang Menempati Jabatan Tertentu
+     */
+    public function getPegawaiByJabatan(int $jabatanId): array {
+        if (!$this->pdo || $jabatanId <= 0) return [];
+        $stmt = $this->pdo->prepare("
+            SELECT p.id, p.nip, p.nidn, p.nama_lengkap, p.jenis_pegawai, p.email, p.no_hp,
+                   p.gaji_pokok, p.tunjangan_presensi, p.unit_kerja_id, p.jabatan_id,
+                   uk.nama_unit, uk.kategori AS kategori_unit,
+                   j.nama_jabatan, j.kategori AS kategori_jabatan, j.tunjangan_jabatan
+            FROM pegawai p
+            LEFT JOIN unit_kerja uk ON p.unit_kerja_id = uk.id
+            LEFT JOIN jabatan j ON p.jabatan_id = j.id
+            WHERE p.jabatan_id = ?
+            ORDER BY p.nama_lengkap ASC
+        ");
+        $stmt->execute([$jabatanId]);
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Dapatkan Daftar Pegawai yang Terdaftar pada Unit Kerja Tertentu
+     */
+    public function getPegawaiByUnit(int $unitId): array {
+        if (!$this->pdo || $unitId <= 0) return [];
+        $stmt = $this->pdo->prepare("
+            SELECT p.id, p.nip, p.nidn, p.nama_lengkap, p.jenis_pegawai, p.email, p.no_hp,
+                   p.gaji_pokok, p.tunjangan_presensi, p.unit_kerja_id, p.jabatan_id,
+                   uk.nama_unit, uk.kategori AS kategori_unit,
+                   j.nama_jabatan, j.kategori AS kategori_jabatan, j.tunjangan_jabatan
+            FROM pegawai p
+            LEFT JOIN unit_kerja uk ON p.unit_kerja_id = uk.id
+            LEFT JOIN jabatan j ON p.jabatan_id = j.id
+            WHERE p.unit_kerja_id = ?
+            ORDER BY p.nama_lengkap ASC
+        ");
+        $stmt->execute([$unitId]);
+        return $stmt->fetchAll();
     }
 
     /**

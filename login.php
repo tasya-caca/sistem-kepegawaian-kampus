@@ -110,19 +110,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <style>
         :root {
-            --primary-color: #2563eb;
-            --primary-dark: #1d4ed8;
+            --primary-color: #7c3aed;
+            --primary-dark: #6d28d9;
             --secondary-color: #475569;
-            --bg-body: #f8fafc;
+            --bg-body: #faf8ff;
             --surface-card: #ffffff;
-            --text-main: #0f172a;
+            --text-main: #1e1b4b;
             --text-muted: #64748b;
-            --border-color: #e2e8f0;
+            --border-color: #ebe5f7;
         }
 
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-body);
+            background-image:
+                radial-gradient(at 85% 10%, rgba(168, 85, 247, 0.14) 0px, transparent 50%),
+                radial-gradient(at 15% 90%, rgba(236, 72, 153, 0.10) 0px, transparent 50%);
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
@@ -140,12 +143,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             background: var(--surface-card);
             border: 1px solid var(--border-color);
             border-radius: 18px;
-            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 12px 30px -6px rgba(109, 40, 217, 0.12), 0 4px 12px -4px rgba(109, 40, 217, 0.06);
             overflow: hidden;
         }
 
         .auth-header {
-            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #2563eb 100%);
+            background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 55%, #c026d3 100%);
             color: white;
             padding: 2.2rem 2rem 2rem 2rem;
             text-align: center;
@@ -187,32 +190,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .form-control:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            border-color: #9333ea;
+            box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.14);
         }
 
         .input-group-text {
             border-radius: 10px;
             border-color: var(--border-color);
-            background-color: #f8fafc;
-            color: var(--text-muted);
+            background-color: #faf8ff;
+            color: #7c3aed;
         }
 
         .btn-primary-simpeg {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            background: linear-gradient(135deg, #7c3aed 0%, #9333ea 60%, #c026d3 100%);
             border: none;
             color: white;
             border-radius: 10px;
             padding: 0.75rem 1.25rem;
             font-weight: 600;
             letter-spacing: 0.3px;
+            box-shadow: 0 6px 16px -4px rgba(124, 58, 237, 0.42);
             transition: all 0.2s ease;
         }
 
         .btn-primary-simpeg:hover {
-            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            background: linear-gradient(135deg, #6d28d9 0%, #7e22ce 60%, #a21caf 100%);
             transform: translateY(-1px);
-            box-shadow: 0 6px 14px -3px rgba(37, 99, 235, 0.35);
+            box-shadow: 0 8px 20px -4px rgba(124, 58, 237, 0.5);
             color: white;
         }
 
@@ -225,7 +229,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .demo-pill:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+            background-color: #f3e8ff !important;
+            border-color: #d8b4fe !important;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.12);
         }
     </style>
 </head>
@@ -239,7 +245,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <i class="bi bi-mortarboard-fill"></i>
             </div>
             <h4 class="fw-bold mb-1">SISTEM KEPEGAWAIAN</h4>
-            <p class="mb-0 text-white-50 small">Single Gateway Login Multi-role</p>
+            <p class="mb-0 small" style="color: rgba(255, 255, 255, 0.85);">Single Gateway Login Multi-role</p>
         </div>
 
         <!-- Body Form -->
@@ -299,33 +305,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </span>
                 <div class="row g-2">
                     <div class="col-12">
-                        <button type="button" class="btn btn-light border w-100 demo-pill p-2" onclick="fillLogin('admin', 'admin123')">
+                        <button type="button" class="btn w-100 demo-pill p-2" style="background: #faf8ff; border: 1px solid #ebe5f7;" onclick="fillLogin('admin', 'admin123')">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <span class="badge bg-primary text-white me-1">Admin Pusat</span>
-                                    <span class="fw-semibold text-dark">admin</span>
+                                    <span class="badge me-1" style="background: #ede9fe; color: #6d28d9;">Admin Pusat</span>
+                                    <span class="fw-semibold" style="color: #1e1b4b;">admin</span>
                                 </div>
                                 <span class="text-muted small">admin123</span>
                             </div>
                         </button>
                     </div>
                     <div class="col-12">
-                        <button type="button" class="btn btn-light border w-100 demo-pill p-2" onclick="fillLogin('199208152020122001', 'password123')">
+                        <button type="button" class="btn w-100 demo-pill p-2" style="background: #faf8ff; border: 1px solid #ebe5f7;" onclick="fillLogin('199208152020122001', 'password123')">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <span class="badge bg-success text-white me-1">Pegawai/Dosen</span>
-                                    <span class="fw-semibold text-dark">199208152020122001</span>
+                                    <span class="badge me-1" style="background: #d1fae5; color: #047857;">Pegawai/Dosen</span>
+                                    <span class="fw-semibold" style="color: #1e1b4b;">199208152020122001</span>
                                 </div>
                                 <span class="text-muted small">password123</span>
                             </div>
                         </button>
                     </div>
                     <div class="col-12">
-                        <button type="button" class="btn btn-light border w-100 demo-pill p-2" onclick="fillLogin('rektor', 'rektor123')">
+                        <button type="button" class="btn w-100 demo-pill p-2" style="background: #faf8ff; border: 1px solid #ebe5f7;" onclick="fillLogin('rektor', 'rektor123')">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <span class="badge bg-warning text-dark me-1">Rektor / Pimpinan</span>
-                                    <span class="fw-semibold text-dark">rektor</span>
+                                    <span class="badge me-1" style="background: #fce7f3; color: #be185d;">Rektor / Pimpinan</span>
+                                    <span class="fw-semibold" style="color: #1e1b4b;">rektor</span>
                                 </div>
                                 <span class="text-muted small">rektor123</span>
                             </div>
@@ -336,7 +342,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         </div>
 
-        <div class="bg-light py-2 text-center border-top">
+        <div class="py-2 text-center" style="background-color: #faf8ff; border-top: 1px solid #ebe5f7;">
             <small class="text-muted" style="font-size: 0.72rem;">
                 Sistem Kepegawaian &copy; <?= date('Y') ?> &bull; Modul Autentikasi
             </small>
