@@ -1,6 +1,0 @@
-Peran: Backend & Database Specialist
-Tugas yang Dikerjakan:
-1. Membuat ERD dan skema database (db_kepegawaian_kampus.sql).
-2. Membangun module presensi harian, real time, dan rekap kehadiran.
-3. Membangun modul pengajuan & verifikasi cuti/izin pegawai.
-4. Menyusun modul input beban mengajar SKS dosen.
