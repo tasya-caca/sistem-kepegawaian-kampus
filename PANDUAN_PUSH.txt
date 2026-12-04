@@ -1,0 +1,16 @@
+PANDUAN PUSH BAGIAN JENNY / MONIKA (URUTAN KE-3, SETELAH MIA PUSH)
+==================================================================
+Peran: Frontend & Analytics Specialist (Monika Jeni Wati - 24.N1.0044)
+
+1. Buka folder repo kelompok di laptop Jenny, lalu tarik update dari Tasya & Mia:
+   git pull origin main
+2. Copy SEMUA isi di dalam folder `3-jenny` ini ke root folder repo kelompok (pastikan `app/`, `resources/`, `routes/`, `tests/`, `package.json`, `README.md` menyatu).
+3. Jalankan perintah Git di terminal folder repo Jenny (memakai akun GitHub Jenny):
+   git add -A
+   git commit -m "feat(payroll-analytics): UI Unika, kalkulator gaji, slip gaji PDF, kartu profil, & dashboard Chart.js"
+   git push origin main
+4. Selesai! Setelah semua push beres, jalankan di lokal masing-masing:
+   composer install
+   npm install
+   npm run build
+   php artisan migrate --seed
