@@ -2,7 +2,7 @@
 /**
  * Shared Light-White + Royal Purple Theme & Role-Aware Sidebar Layout Helper
  * Mendukung Role: Admin Pusat, Pimpinan/Rektor, dan Pegawai/Dosen
- * Sistem Informasi Kepegawaian Kampus (SIMPEG)
+ * Sistem Informasi Kepegawaian Kampus
  * Pengembang: Amiria Hia (Mia) - Lead Developer & System Analyst
  */
 
@@ -66,7 +66,7 @@ if (!function_exists('render_admin_shell_start')) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($pageTitle) ?> — SIMPEG</title>
+    <title><?= htmlspecialchars($pageTitle) ?> — Sistem Informasi Kepegawaian</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -798,7 +798,7 @@ if (!function_exists('render_admin_shell_start')) {
                 <i class="bi bi-mortarboard-fill"></i>
             </div>
             <div class="overflow-hidden">
-                <div class="fw-bold text-ink lh-1" style="font-size: 1rem; letter-spacing: 0.02em;">SIMPEG</div>
+                <div class="fw-bold text-ink lh-1" style="font-size: 0.92rem; letter-spacing: 0.01em;">Sistem Kepegawaian</div>
                 <small class="d-block text-truncate mt-1" style="font-size: 0.72rem; color: var(--text-muted);"><?= htmlspecialchars($brandSub) ?></small>
             </div>
         </a>
@@ -837,6 +837,9 @@ if (!function_exists('render_admin_shell_start')) {
                 <a href="<?= $root ?>/modules/rektor/index.php" class="sidebar-link <?= $activeMenu === 'rektor' ? 'active' : '' ?>">
                     <i class="bi bi-bar-chart-line"></i><span>Dashboard pimpinan</span>
                 </a>
+                <a href="<?= $root ?>/modules/rektor/persetujuan.php" class="sidebar-link <?= $activeMenu === 'rektor_persetujuan' ? 'active' : '' ?>">
+                    <i class="bi bi-patch-check"></i><span>Otorisasi &amp; pengesahan</span>
+                </a>
 
                 <div class="sidebar-group-title">Administrasi</div>
                 <a href="<?= $root ?>/modules/users/index.php" class="sidebar-link <?= $activeMenu === 'users' ? 'active' : '' ?>">
@@ -866,12 +869,18 @@ if (!function_exists('render_admin_shell_start')) {
                     <i class="bi bi-award"></i><span>Jabatan &amp; tunjangan</span>
                 </a>
 
-                <div class="sidebar-group-title">Layanan &amp; otorisasi</div>
+                <div class="sidebar-group-title">Otorisasi pimpinan</div>
+                <a href="<?= $root ?>/modules/rektor/persetujuan.php" class="sidebar-link <?= $activeMenu === 'rektor_persetujuan' ? 'active' : '' ?>">
+                    <i class="bi bi-patch-check"></i><span>Pusat pengesahan</span>
+                </a>
                 <a href="<?= $root ?>/modules/izin/index.php" class="sidebar-link <?= $activeMenu === 'izin' ? 'active' : '' ?>">
                     <i class="bi bi-calendar-check"></i><span>Verifikasi cuti</span>
                 </a>
                 <a href="<?= $root ?>/modules/spt/index.php" class="sidebar-link <?= $activeMenu === 'spt' ? 'active' : '' ?>">
                     <i class="bi bi-briefcase"></i><span>Surat tugas (SPT)</span>
+                </a>
+                <a href="<?= $root ?>/modules/kalkulator/index.php" class="sidebar-link <?= $activeMenu === 'kalkulator' ? 'active' : '' ?>">
+                    <i class="bi bi-calculator"></i><span>Kalkulator &amp; slip gaji</span>
                 </a>
                 <a href="<?= $root ?>/modules/pengumuman/index.php" class="sidebar-link <?= $activeMenu === 'pengumuman' ? 'active' : '' ?>">
                     <i class="bi bi-megaphone"></i><span>Pengumuman kampus</span>

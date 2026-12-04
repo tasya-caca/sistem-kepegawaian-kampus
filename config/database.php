@@ -207,6 +207,26 @@ if ($pdo) {
               `ip_address` VARCHAR(45) DEFAULT '127.0.0.1',
               `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             ) ENGINE=InnoDB;
+
+            -- Skema: Pengesahan & Persetujuan Penggajian Rektorat
+            CREATE TABLE IF NOT EXISTS `persetujuan_gaji` (
+              `id` INT(11) AUTO_INCREMENT PRIMARY KEY,
+              `pegawai_id` INT(11) NOT NULL,
+              `bulan` TINYINT(2) NOT NULL,
+              `tahun` SMALLINT(4) NOT NULL,
+              `gaji_pokok` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+              `tunjangan_jabatan` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+              `tunjangan_presensi` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+              `honor_sks` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+              `total_gaji` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+              `status_approval` ENUM('Menunggu', 'Disetujui', 'Revisi') NOT NULL DEFAULT 'Menunggu',
+              `disetujui_oleh` INT(11) NULL,
+              `catatan` TEXT NULL,
+              `approved_at` DATETIME NULL,
+              `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+              `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              UNIQUE KEY `unique_approval_periode` (`pegawai_id`, `bulan`, `tahun`)
+            ) ENGINE=InnoDB;
         ");
 
         if ($pdo->query("SELECT COUNT(*) FROM `pengumuman`")->fetchColumn() == 0) {

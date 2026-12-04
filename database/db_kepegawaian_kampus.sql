@@ -236,3 +236,26 @@ INSERT INTO `audit_logs` (`id`, `user_id`, `username`, `aksi`, `modul`, `rincian
 (2, 2, '199208152020122001', 'ABSEN_MASUK', 'Presensi', 'Presensi harian tercatat tepat waktu pukul 07:45:10 WIB', '127.0.0.1'),
 (3, 1, 'admin', 'APPROVE_CUTI', 'Izin', 'Menyetujui permohonan Cuti Tahunan Pegawai ID 1', '127.0.0.1')
 ON DUPLICATE KEY UPDATE `aksi` = VALUES(`aksi`);
+
+-- ==============================================================
+-- 11. Pengesahan & Persetujuan Penggajian Rektorat
+-- ==============================================================
+CREATE TABLE IF NOT EXISTS `persetujuan_gaji` (
+  `id` INT(11) AUTO_INCREMENT PRIMARY KEY,
+  `pegawai_id` INT(11) NOT NULL,
+  `bulan` TINYINT(2) NOT NULL,
+  `tahun` SMALLINT(4) NOT NULL,
+  `gaji_pokok` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `tunjangan_jabatan` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `tunjangan_presensi` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `honor_sks` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `total_gaji` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `status_approval` ENUM('Menunggu', 'Disetujui', 'Revisi') NOT NULL DEFAULT 'Menunggu',
+  `disetujui_oleh` INT(11) NULL,
+  `catatan` TEXT NULL,
+  `approved_at` DATETIME NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY `unique_approval_periode` (`pegawai_id`, `bulan`, `tahun`),
+  FOREIGN KEY (`pegawai_id`) REFERENCES `pegawai`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
