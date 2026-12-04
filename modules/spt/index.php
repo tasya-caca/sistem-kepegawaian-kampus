@@ -111,7 +111,7 @@ if ($pdo) {
 
 $currentUser = get_logged_in_user();
 $breadcrumbs = [
-    ['label' => $isManager ? 'Layanan' : 'Dashboard', 'url' => $isManager ? '../pegawai/index.php?tab=dashboard' : '../../dashboard.php'],
+    ['label' => $isManager ? 'Layanan' : 'Dashboard', 'url' => get_role_dashboard_url()],
     ['label' => 'Surat tugas (SPT)']
 ];
 render_admin_shell_start('Surat Perintah Tugas (SPT & SPPD)', $breadcrumbs, 'spt', $currentUser);
@@ -124,7 +124,7 @@ render_admin_shell_start('Surat Perintah Tugas (SPT & SPPD)', $breadcrumbs, 'spt
             <small style="color: var(--text-muted);">Pengelolaan surat penugasan dinas, seminar Tridharma, dan perjalanan dinas resmi</small>
         </div>
         <div class="d-flex gap-2">
-            <a href="../../dashboard.php" class="btn btn-outline-purple btn-sm px-3 py-2 fw-medium">
+            <a href="<?= htmlspecialchars(get_role_dashboard_url()) ?>" class="btn btn-outline-purple btn-sm px-3 py-2 fw-medium">
                 <i class="bi bi-house me-1"></i> Dashboard
             </a>
             <button type="button" class="btn btn-purple btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#modalAjukanSpt">

@@ -85,7 +85,7 @@ if ($isVerifier) {
 $activeTab = $_GET['tab'] ?? ($isVerifier ? 'verifikasi' : 'mandiri');
 
 $breadcrumbs = [
-    ['label' => $isVerifier ? 'Layanan' : 'Dashboard', 'url' => $isVerifier ? '../pegawai/index.php?tab=dashboard' : '../../dashboard.php'],
+    ['label' => $isVerifier ? 'Layanan' : 'Dashboard', 'url' => get_role_dashboard_url()],
     ['label' => $isVerifier ? 'Verifikasi cuti' : 'Cuti & izin']
 ];
 render_admin_shell_start('Layanan Pengajuan & Verifikasi Cuti / Izin', $breadcrumbs, 'izin', $currentUser);
@@ -103,7 +103,7 @@ render_admin_shell_start('Layanan Pengajuan & Verifikasi Cuti / Izin', $breadcru
             <?php elseif ($userRole === 'rektor'): ?>
                 <span class="pill-cat-fungsional"><i class="bi bi-award me-1"></i>Mode Pimpinan / Rektor</span>
             <?php endif; ?>
-            <a href="../../dashboard.php" class="btn btn-outline-purple btn-sm px-3 py-2 fw-medium">
+            <a href="<?= htmlspecialchars(get_role_dashboard_url()) ?>" class="btn btn-outline-purple btn-sm px-3 py-2 fw-medium">
                 <i class="bi bi-house me-1"></i> Dashboard
             </a>
         </div>

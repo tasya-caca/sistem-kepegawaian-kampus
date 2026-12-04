@@ -6,6 +6,20 @@
  * Pengembang: Amiria Hia (Mia) - Lead Developer & System Analyst
  */
 
+if (!function_exists('get_role_dashboard_url')) {
+    function get_role_dashboard_url(?string $roleOverride = null): string {
+        $root = function_exists('get_base_url') ? get_base_url() : '';
+        $role = strtolower($roleOverride ?? ($_SESSION['role'] ?? 'pegawai'));
+        if ($role === 'admin') {
+            return $root . '/modules/pegawai/index.php?tab=dashboard';
+        }
+        if ($role === 'rektor') {
+            return $root . '/modules/rektor/index.php';
+        }
+        return $root . '/dashboard.php';
+    }
+}
+
 if (!function_exists('render_admin_shell_start')) {
     function render_admin_shell_start(
         string $pageTitle,
@@ -793,7 +807,7 @@ if (!function_exists('render_admin_shell_start')) {
 <div class="admin-shell">
     <!-- SIDEBAR KIRI PUTIH + AKSEN UNGU (DINAMIS SESUAI ROLE) -->
     <aside class="admin-sidebar" id="adminSidebar">
-        <a href="<?= $root ?>/<?= $isAdmin ? 'modules/pegawai/index.php?tab=dashboard' : ($isRektor ? 'modules/rektor/index.php' : 'dashboard.php') ?>" class="sidebar-brand">
+        <a href="<?= htmlspecialchars(get_role_dashboard_url($role)) ?>" class="sidebar-brand">
             <div class="brand-icon-purple">
                 <i class="bi bi-mortarboard-fill"></i>
             </div>
@@ -927,7 +941,7 @@ if (!function_exists('render_admin_shell_start')) {
                         <i class="bi bi-three-dots"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end p-2" style="min-width: 210px;">
-                        <li><a class="dropdown-item py-2" href="<?= $root ?>/dashboard.php"><i class="bi bi-house-door me-2 text-lavender"></i> Dashboard Pegawai</a></li>
+                        <li><a class="dropdown-item py-2" href="<?= htmlspecialchars(get_role_dashboard_url($role)) ?>"><i class="bi bi-house-door me-2 text-lavender"></i> <?= $isAdmin ? 'Dashboard Admin' : ($isRektor ? 'Dashboard Pimpinan' : 'Dashboard Pegawai') ?></a></li>
                         <?php if ($isLoggedIn): ?>
                             <li><a class="dropdown-item py-2" href="<?= $root ?>/dashboard.php?open_password=1"><i class="bi bi-key me-2 text-lavender"></i> Ganti Kata Sandi</a></li>
                             <li><hr class="dropdown-divider"></li>

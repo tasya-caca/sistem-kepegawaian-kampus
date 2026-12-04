@@ -244,8 +244,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="brand-badge">
                 <i class="bi bi-mortarboard-fill"></i>
             </div>
-            <h4 class="fw-bold mb-1">SISTEM KEPEGAWAIAN</h4>
-            <p class="mb-0 small" style="color: rgba(255, 255, 255, 0.85);">Single Gateway Login Multi-role</p>
+            <h4 class="fw-bold mb-0">SISTEM KEPEGAWAIAN</h4>
         </div>
 
         <!-- Body Form -->

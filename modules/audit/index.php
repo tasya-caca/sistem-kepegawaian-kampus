@@ -49,7 +49,7 @@ if ($pdo) {
 
 $currentUser = get_logged_in_user();
 $breadcrumbs = [
-    ['label' => 'Administrasi', 'url' => '../pegawai/index.php?tab=dashboard'],
+    ['label' => 'Administrasi', 'url' => get_role_dashboard_url()],
     ['label' => 'Audit trail']
 ];
 render_admin_shell_start('Audit Trail & Log Keamanan', $breadcrumbs, 'audit', $currentUser);
@@ -62,7 +62,7 @@ render_admin_shell_start('Audit Trail & Log Keamanan', $breadcrumbs, 'audit', $c
             <small style="color: var(--text-muted);">Rekam jejak transparansi manipulasi data, perubahan gaji, dan aktivitas otorisasi sistem</small>
         </div>
         <div class="d-flex gap-2">
-            <a href="../../dashboard.php" class="btn btn-outline-purple btn-sm px-3 py-2 fw-medium">
+            <a href="<?= htmlspecialchars(get_role_dashboard_url()) ?>" class="btn btn-outline-purple btn-sm px-3 py-2 fw-medium">
                 <i class="bi bi-house me-1"></i> Dashboard
             </a>
             <button onclick="window.print()" class="btn btn-purple btn-sm px-3 py-2">

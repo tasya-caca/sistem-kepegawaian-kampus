@@ -89,7 +89,7 @@ if ($pdo) {
 
 $currentUser = get_logged_in_user();
 $breadcrumbs = [
-    ['label' => $isManager ? 'Layanan' : 'Dashboard', 'url' => $isManager ? '../pegawai/index.php?tab=dashboard' : '../../dashboard.php'],
+    ['label' => $isManager ? 'Layanan' : 'Dashboard', 'url' => get_role_dashboard_url()],
     ['label' => 'Pengumuman kampus']
 ];
 render_admin_shell_start('Papan Pengumuman Kampus', $breadcrumbs, 'pengumuman', $currentUser, $searchKeyword);
@@ -102,7 +102,7 @@ render_admin_shell_start('Papan Pengumuman Kampus', $breadcrumbs, 'pengumuman', 
             <small style="color: var(--text-muted);">Kanal resmi informasi akademik, kepegawaian, dan kebijakan universitas</small>
         </div>
         <div class="d-flex gap-2">
-            <a href="../../dashboard.php" class="btn btn-outline-purple btn-sm px-3 py-2 fw-medium">
+            <a href="<?= htmlspecialchars(get_role_dashboard_url()) ?>" class="btn btn-outline-purple btn-sm px-3 py-2 fw-medium">
                 <i class="bi bi-house me-1"></i> Dashboard
             </a>
             <?php if ($isManager): ?>
