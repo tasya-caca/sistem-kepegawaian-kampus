@@ -1,0 +1,71 @@
+<x-layouts.guest title="Masuk Sistem">
+    <h2 class="text-lg font-bold text-[#1A1A1A] mb-1">Portal Login Terpadu</h2>
+    <p class="text-xs text-gray-500 mb-5">Masuk menggunakan NIP atau NIDN dan kata sandi Anda.</p>
+
+    <form action="{{ route('login.post') }}" method="POST" class="space-y-4" x-data="{ loading: false }" @submit="loading = true">
+        @csrf
+
+        <div>
+            <label for="nip_nidn" class="block text-xs font-semibold text-[#1A1A1A] mb-1">NIP / NIDN</label>
+            <input type="text" id="nip_nidn" name="nip_nidn" value="{{ old('nip_nidn') }}"
+                   placeholder="Contoh: 199208152020122001" required autofocus
+                   class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:border-[#FFD500] focus:outline-none">
+            @error('nip_nidn')
+                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <div class="flex items-center justify-between mb-1">
+                <label for="password" class="block text-xs font-semibold text-[#1A1A1A]">Kata Sandi</label>
+                <a href="{{ route('password.forgot') }}" class="text-xs text-gray-600 hover:text-[#1A1A1A] underline">Lupa kata sandi?</a>
+            </div>
+            <input type="password" id="password" name="password" placeholder="Masukkan kata sandi" required
+                   class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:border-[#FFD500] focus:outline-none">
+            @error('password')
+                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-gray-600">
+            <input type="checkbox" name="remember" class="rounded border-gray-300">
+            <span>Ingat sesi saya</span>
+        </label>
+
+        <button type="submit" :disabled="loading"
+                class="w-full rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold py-2.5 text-sm transition cursor-pointer disabled:opacity-60">
+            <span x-show="!loading">Masuk ke SIMPEG</span>
+            <span x-show="loading" x-cloak>Memverifikasi...</span>
+        </button>
+    </form>
+
+    <!-- Akun Contoh Pengujian (Klik untuk Isi Cepat) -->
+    <div class="mt-6 pt-5 border-t border-gray-100" x-data="{ showDemo: false }">
+        <button type="button" @click="showDemo = !showDemo"
+                class="w-full flex items-center justify-between text-xs font-semibold text-gray-600 hover:text-[#1A1A1A]">
+            <span>Lihat Akun Contoh (6 Role)</span>
+            <span x-text="showDemo ? 'Tutup ▲' : 'Buka ▼'"></span>
+        </button>
+        <div x-show="showDemo" x-cloak class="mt-3 space-y-1.5 text-xs">
+            @php
+                $demos = [
+                    ['Super Admin (BMSI)', '198801012015011001'],
+                    ['Admin SDM (LPSDM)', '198902142016032001'],
+                    ['Admin Payroll (BAK)', '199003202017042001'],
+                    ['Atasan (Kaprodi SI)', '198405102012081001'],
+                    ['Pimpinan (Rektor)', '197206152000031001'],
+                    ['Pegawai (Dosen)', '199208152020122001'],
+                ];
+            @endphp
+            @foreach($demos as $d)
+                <button type="button"
+                        onclick="document.getElementById('nip_nidn').value='{{ $d[1] }}'; document.getElementById('password').value='Password123!';"
+                        class="w-full text-left px-3 py-1.5 rounded-lg bg-[#F5F6F8] hover:bg-amber-50 flex justify-between items-center">
+                    <span class="font-medium text-[#1A1A1A]">{{ $d[0] }}</span>
+                    <span class="font-mono text-[11px] text-gray-500">{{ $d[1] }}</span>
+                </button>
+            @endforeach
+            <p class="text-[11px] text-gray-400 pt-1">Password default semua akun contoh: <code>Password123!</code></p>
+        </div>
+    </div>
+</x-layouts.guest>
