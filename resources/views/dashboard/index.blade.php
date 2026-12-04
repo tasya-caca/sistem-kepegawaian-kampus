@@ -1,0 +1,241 @@
+<x-layouts.app title="Dashboard" :breadcrumbs="[['label' => 'Dashboard']]">
+    <!-- Sambutan -->
+    <div class="bg-[#1A1A1A] text-white rounded-2xl p-6 mb-6 border-b-4 border-[#FFD500] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#FFD500] text-[#1A1A1A] text-[11px] font-bold mb-2">
+                {{ $user->roleLabel() }}
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold">Selamat Datang, {{ $pegawai?->nama_bergelar ?? $user->name }}</h1>
+            <p class="text-xs text-gray-300 mt-1">
+                NIP: {{ $user->nip_nidn }} &middot;
+                {{ $pegawai?->unitKerja?->nama ?? 'Universitas Katolik Soegijapranata' }}
+            </p>
+        </div>
+        <div class="text-left md:text-right text-xs text-gray-300">
+            <div class="font-semibold text-white">{{ now()->translatedFormat('l, d F Y') }}</div>
+            <div>Kampus Bendan Duwur, Semarang</div>
+        </div>
+    </div>
+
+    <!-- Ringkasan Pribadi (Semua Role yang memiliki data pegawai) -->
+    @if($pegawai)
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <a href="{{ route('presensi.index') }}" class="block hover:opacity-95">
+                <x-stat-card label="Presensi Hari Ini"
+                    :value="$presensiHariIni ? strtoupper($presensiHariIni->status) : 'Belum Absen'"
+                    :sub="$presensiHariIni?->jam_masuk ? 'Masuk: ' . $presensiHariIni->jam_masuk->format('H:i') . ' WIB' : 'Klik untuk absen masuk'"
+                    :accent="true" />
+            </a>
+            <a href="{{ route('presensi.index') }}" class="block hover:opacity-95">
+                <x-stat-card label="Kehadiran Bulan Ini"
+                    :value="$rekapPribadi['hadir'] . ' Hari'"
+                    :sub="'Terlambat: ' . $rekapPribadi['terlambat'] . ' kali'" />
+            </a>
+            <a href="{{ route('cuti.index') }}" class="block hover:opacity-95">
+                <x-stat-card label="Sisa Kuota Cuti Tahunan"
+                    :value="$sisaCuti . ' Hari'"
+                    sub="Tahun berjalan {{ now()->year }}" />
+            </a>
+            <a href="{{ route('struktur.saya') }}" class="block hover:opacity-95">
+                <x-stat-card label="Atasan Langsung"
+                    :value="$pegawai->atasan?->nama_lengkap ?? 'Pimpinan'"
+                    :sub="$pegawai->atasan?->ringkasan_jabatan ?? 'Langsung Yayasan'" />
+            </a>
+        </div>
+    @endif
+
+    <!-- DASHBOARD KHUSUS ADMIN SDM (LPSDM) -->
+    @if($role === 'admin_sdm')
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <x-stat-card label="Total Pegawai Aktif" :value="$dataRole['total_pegawai'] ?? 0" sub="Seluruh unit kerja Unika" />
+            <x-stat-card label="Dosen vs Tendik" :value="($dataRole['total_dosen'] ?? 0) . ' / ' . ($dataRole['total_tendik'] ?? 0)" sub="Dosen / Tenaga Kependidikan" />
+            <x-stat-card label="Kontrak Berakhir <= 90 Hari"
+                :value="($dataRole['kontrak_30']->count() + $dataRole['kontrak_60']->count() + $dataRole['kontrak_90']->count())"
+                sub="30h: {{ $dataRole['kontrak_30']->count() }} | 60h: {{ $dataRole['kontrak_60']->count() }} | 90h: {{ $dataRole['kontrak_90']->count() }}"
+                :accent="true" />
+            <x-stat-card label="Pegawai Baru (90 Hari)" :value="$dataRole['pegawai_baru'] ?? 0" sub="Bergabung 3 bulan terakhir" />
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+            <x-card title="Sebaran Pegawai per Unit Kerja Induk">
+                <canvas id="sdmUnitChart" height="190"></canvas>
+            </x-card>
+
+            <x-card title="Monitoring Kontrak Hampir Habis" x-data="{ tab: '30' }">
+                <div class="flex gap-2 mb-3 text-xs">
+                    <button type="button" @click="tab = '30'" :class="tab === '30' ? 'bg-[#FFD500] text-[#1A1A1A]' : 'bg-[#F5F6F8] text-gray-600'" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer">
+                        &le; 30 Hari ({{ $dataRole['kontrak_30']->count() }})
+                    </button>
+                    <button type="button" @click="tab = '60'" :class="tab === '60' ? 'bg-[#FFD500] text-[#1A1A1A]' : 'bg-[#F5F6F8] text-gray-600'" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer">
+                        31-60 Hari ({{ $dataRole['kontrak_60']->count() }})
+                    </button>
+                    <button type="button" @click="tab = '90'" :class="tab === '90' ? 'bg-[#FFD500] text-[#1A1A1A]' : 'bg-[#F5F6F8] text-gray-600'" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer">
+                        61-90 Hari ({{ $dataRole['kontrak_90']->count() }})
+                    </button>
+                </div>
+
+                @foreach(['30' => 'kontrak_30', '60' => 'kontrak_60', '90' => 'kontrak_90'] as $kKey => $kField)
+                    <div x-show="tab === '{{ $kKey }}'" class="space-y-2 max-h-60 overflow-y-auto">
+                        @forelse($dataRole[$kField] as $ktr)
+                            <a href="{{ route('pegawai.kartu', $ktr->pegawai_id) }}" class="flex items-center justify-between rounded-xl bg-[#F5F6F8] hover:bg-amber-50 px-3 py-2 text-xs">
+                                <div>
+                                    <div class="font-semibold text-[#1A1A1A]">{{ $ktr->pegawai->nama_bergelar }}</div>
+                                    <div class="text-gray-500">{{ $ktr->pegawai->unitKerja?->nama }}</div>
+                                </div>
+                                <x-badge :type="$kKey === '30' ? 'danger' : 'warning'">
+                                    {{ $ktr->tanggal_selesai->translatedFormat('d M Y') }}
+                                </x-badge>
+                            </a>
+                        @empty
+                            <p class="text-xs text-gray-400 py-4 text-center">Tidak ada kontrak berakhir pada rentang ini.</p>
+                        @endforelse
+                    </div>
+                @endforeach
+            </x-card>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const ctx = document.getElementById('sdmUnitChart');
+                if (ctx && window.Chart) {
+                    const units = @json($dataRole['per_unit']->values());
+                    new window.Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: units.map(u => u.kode),
+                            datasets: [{
+                                label: 'Jumlah Pegawai',
+                                data: units.map(u => u.pegawai_count),
+                                backgroundColor: '#FFD500',
+                                borderColor: '#1A1A1A',
+                                borderWidth: 1,
+                                borderRadius: 6
+                            }]
+                        },
+                        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                    });
+                }
+            });
+        </script>
+
+    <!-- DASHBOARD EKSEKUTIF PIMPINAN (REKTOR / WAREK / KEPALA BIRO) -->
+    @elseif($role === 'pimpinan')
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <x-stat-card label="Total Pegawai Universitas" :value="$dataRole['total_pegawai'] ?? 0" sub="Dosen: {{ $dataRole['total_dosen'] ?? 0 }} | Tendik: {{ $dataRole['total_tendik'] ?? 0 }}" />
+            <x-stat-card label="Tingkat Kehadiran Bulan Ini" :value="($dataRole['tingkat_kehadiran'] ?? 0) . '%'" sub="Rata-rata seluruh unit kerja" />
+            <x-stat-card label="Anggaran Gaji ({{ $dataRole['periode_anggaran'] ?? '-' }})"
+                :value="'Rp ' . number_format($dataRole['anggaran_gaji_bulan_ini'] ?? 0, 0, ',', '.')"
+                sub="Realisasi periode terakhir" :accent="true" />
+            <a href="{{ route('pencarian.index') }}" class="block">
+                <x-stat-card label="Pencarian Pegawai & Profil" value="Buka Direktori" sub="Termasuk rincian gaji resmi" />
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+            <x-card title="Sebaran Pegawai per Unit Kerja / Biro / Fakultas">
+                <canvas id="pimpinanUnitChart" height="190"></canvas>
+            </x-card>
+            <x-card title="Rasio Dosen vs Tenaga Kependidikan">
+                <div class="max-w-xs mx-auto">
+                    <canvas id="pimpinanRasioChart" height="190"></canvas>
+                </div>
+            </x-card>
+            <x-card title="Tren Tingkat Kehadiran 6 Bulan Terakhir (%)">
+                <canvas id="pimpinanHadirChart" height="180"></canvas>
+            </x-card>
+            <x-card title="Tren Realisasi Anggaran Gaji per Bulan (Rp)">
+                <canvas id="pimpinanGajiChart" height="180"></canvas>
+            </x-card>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (!window.Chart) return;
+                const unitData = @json($dataRole['chart_unit']);
+                const hadirData = @json($dataRole['chart_kehadiran']);
+                const gajiData = @json($dataRole['chart_gaji']);
+
+                new window.Chart(document.getElementById('pimpinanUnitChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: unitData.map(i => i.nama),
+                        datasets: [{ label: 'Pegawai', data: unitData.map(i => i.jumlah), backgroundColor: '#1A1A1A', borderRadius: 6 }]
+                    },
+                    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                });
+
+                new window.Chart(document.getElementById('pimpinanRasioChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Dosen', 'Tendik'],
+                        datasets: [{ data: [{{ $dataRole['total_dosen'] ?? 0 }}, {{ $dataRole['total_tendik'] ?? 0 }}], backgroundColor: ['#FFD500', '#1A1A1A'] }]
+                    }
+                });
+
+                new window.Chart(document.getElementById('pimpinanHadirChart'), {
+                    type: 'line',
+                    data: {
+                        labels: hadirData.map(i => i.label),
+                        datasets: [{ label: 'Kehadiran (%)', data: hadirData.map(i => i.persen), borderColor: '#1A1A1A', backgroundColor: '#FFD500', tension: 0.3, fill: false }]
+                    },
+                    options: { scales: { y: { min: 0, max: 100 } } }
+                });
+
+                new window.Chart(document.getElementById('pimpinanGajiChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: gajiData.map(i => i.label),
+                        datasets: [{ label: 'Anggaran Gaji', data: gajiData.map(i => i.anggaran), backgroundColor: '#FFD500', borderColor: '#1A1A1A', borderWidth: 1, borderRadius: 6 }]
+                    },
+                    options: { scales: { y: { beginAtZero: true } } }
+                });
+            });
+        </script>
+
+    <!-- DASHBOARD ATASAN -->
+    @elseif($role === 'atasan')
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <a href="{{ route('atasan.tim.index') }}" class="block"><x-stat-card label="Anggota Tim Unit" :value="$dataRole['jumlah_bawahan'] ?? 0" sub="Lihat presensi & daftar tim" /></a>
+            <a href="{{ route('atasan.cuti.index') }}" class="block"><x-stat-card label="Cuti Menunggu Persetujuan" :value="$dataRole['cuti_menunggu'] ?? 0" sub="Klik untuk tinjau permohonan" :accent="true" /></a>
+            <a href="{{ route('atasan.sks.index') }}" class="block"><x-stat-card label="Verifikasi SKS Menunggu" :value="$dataRole['sks_menunggu'] ?? 0" sub="Klik untuk verifikasi SKS" /></a>
+        </div>
+    @elseif($role === 'admin_payroll')
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <x-stat-card label="Pegawai Masuk Penggajian" :value="$dataRole['total_pegawai_aktif'] ?? 0" sub="Pegawai berstatus aktif" />
+            <a href="{{ route('payroll.proses.index') }}" class="block">
+                <x-stat-card label="Periode Penggajian Terakhir"
+                    :value="$dataRole['periode_terakhir']?->periode_label ?? 'Belum Ada'"
+                    :sub="'Status: ' . strtoupper($dataRole['periode_terakhir']?->status ?? '-')" :accent="true" />
+            </a>
+        </div>
+    @elseif($role === 'super_admin')
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
+            <x-stat-card label="Total Akun Terdaftar" :value="$dataRole['total_user'] ?? 0" />
+            <x-stat-card label="Akun Aktif" :value="$dataRole['user_aktif'] ?? 0" />
+            <x-stat-card label="Akun Diblokir" :value="$dataRole['user_blokir'] ?? 0" />
+            <x-stat-card label="Aktivitas Audit Hari Ini" :value="$dataRole['log_hari_ini'] ?? 0" :accent="true" />
+        </div>
+    @endif
+
+    <!-- Pengumuman Terbaru -->
+    <x-card title="Pengumuman Internal Universitas" subtitle="Informasi resmi dari Rektorat, LPSDM, dan BAK">
+        @if($pengumuman->isEmpty())
+            <x-empty-state title="Belum Ada Pengumuman" description="Belum ada pengumuman internal yang diterbitkan." />
+        @else
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @foreach($pengumuman as $info)
+                    <div class="rounded-xl border border-gray-200 bg-[#F5F6F8] p-4">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <x-badge :type="$info->prioritas === 'mendesak' ? 'danger' : ($info->prioritas === 'penting' ? 'warning' : 'info')">
+                                {{ strtoupper($info->prioritas) }} &middot; {{ strtoupper($info->kategori) }}
+                            </x-badge>
+                            <span class="text-[11px] text-gray-500">{{ $info->tanggal_terbit->translatedFormat('d M Y') }}</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-[#1A1A1A] mb-1">{{ $info->judul }}</h3>
+                        <p class="text-xs text-gray-600 leading-relaxed">{{ $info->isi }}</p>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </x-card>
+</x-layouts.app>
