@@ -9,7 +9,7 @@
                class="rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-4 py-2 text-xs">
                 Ekspor PDF
             </a>
-            <a href="{{ route('laporan.excel', ['bulan' => $bulan, 'tahun' => $tahun]) }}"
+            <a href="{{ route('laporan.excel', ['bulan' => $bulan, 'tahun' => $tahun, 'unit_id' => $unitId]) }}"
                class="rounded-xl bg-[#1A1A1A] text-white font-bold px-4 py-2 text-xs">
                 Ekspor Excel (.CSV)
             </a>

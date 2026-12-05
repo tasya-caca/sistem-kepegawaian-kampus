@@ -26,42 +26,43 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @foreach($komponens as $k)
+                            @php($formId = 'form-komp-' . $k->id)
                             <tr class="hover:bg-gray-50">
-                                <form action="{{ route('payroll.komponen.update', $k->id) }}" method="POST">
-                                    @csrf
-                                    @method('PUT')
-                                    <td class="py-3 px-4">
-                                        <div class="font-mono text-xs text-gray-400">{{ $k->kode }}</div>
-                                        <input type="text" name="nama" value="{{ $k->nama }}" class="mt-0.5 w-full rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-semibold">
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <x-badge :type="$k->jenis === 'pendapatan' ? 'disetujui' : 'danger'">{{ ucfirst($k->jenis) }}</x-badge>
-                                        <div class="text-[11px] text-gray-500 mt-1">{{ str_replace('_', ' ', $k->kategori) }}</div>
-                                    </td>
-                                    <td class="py-3 px-4 text-xs text-gray-600">
-                                        {{ $k->golongan ? 'Gol: ' . $k->golongan : '' }}
-                                        {{ $k->status_kepegawaian ? 'Status: ' . $k->status_kepegawaian : '' }}
-                                        {{ !$k->golongan && !$k->status_kepegawaian ? 'Berlaku Umum' : '' }}
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <div class="flex items-center gap-1.5">
-                                            <input type="number" step="0.01" name="nominal" value="{{ $k->nominal }}" class="w-32 rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-semibold">
-                                            <select name="satuan" class="rounded-lg border border-gray-200 px-2 py-1 text-xs">
-                                                @foreach(['tetap', 'per_hari', 'per_sks', 'per_kejadian', 'persen'] as $sat)
-                                                    <option value="{{ $sat }}" @selected($k->satuan === $sat)>{{ str_replace('_', ' ', $sat) }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <input type="checkbox" name="is_aktif" value="1" @checked($k->is_aktif)>
-                                    </td>
-                                    <td class="py-3 px-4 text-right">
+                                <td class="py-3 px-4">
+                                    <div class="font-mono text-xs text-gray-400">{{ $k->kode }}</div>
+                                    <input type="text" form="{{ $formId }}" name="nama" value="{{ $k->nama }}" class="mt-0.5 w-full rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-semibold">
+                                </td>
+                                <td class="py-3 px-4">
+                                    <x-badge :type="$k->jenis === 'pendapatan' ? 'disetujui' : 'danger'">{{ ucfirst($k->jenis) }}</x-badge>
+                                    <div class="text-[11px] text-gray-500 mt-1">{{ str_replace('_', ' ', $k->kategori) }}</div>
+                                </td>
+                                <td class="py-3 px-4 text-xs text-gray-600">
+                                    {{ $k->golongan ? 'Gol: ' . $k->golongan : '' }}
+                                    {{ $k->status_kepegawaian ? 'Status: ' . $k->status_kepegawaian : '' }}
+                                    {{ !$k->golongan && !$k->status_kepegawaian ? 'Berlaku Umum' : '' }}
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" form="{{ $formId }}" step="0.01" name="nominal" value="{{ $k->nominal }}" class="w-32 rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-semibold">
+                                        <select form="{{ $formId }}" name="satuan" class="rounded-lg border border-gray-200 px-2 py-1 text-xs">
+                                            @foreach(['tetap', 'per_hari', 'per_sks', 'per_kejadian', 'persen'] as $sat)
+                                                <option value="{{ $sat }}" @selected($k->satuan === $sat)>{{ str_replace('_', ' ', $sat) }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <input type="checkbox" form="{{ $formId }}" name="is_aktif" value="1" @checked($k->is_aktif)>
+                                </td>
+                                <td class="py-3 px-4 text-right">
+                                    <form id="{{ $formId }}" action="{{ route('payroll.komponen.update', $k->id) }}" method="POST" class="inline">
+                                        @csrf
+                                        @method('PUT')
                                         <button type="submit" class="rounded-lg bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-3 py-1.5 text-xs cursor-pointer">
                                             Perbarui
                                         </button>
-                                    </td>
-                                </form>
+                                    </form>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

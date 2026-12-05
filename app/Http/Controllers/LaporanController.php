@@ -114,7 +114,16 @@ class LaporanController extends Controller
     {
         $bulan = (int) $request->query('bulan', now()->month);
         $tahun = (int) $request->query('tahun', now()->year);
-        $pegawais = Pegawai::with(['unitKerja', 'jabatans'])->where('is_aktif', true)->orderBy('nama_lengkap')->get();
+        $unitId = $request->query('unit_id');
+
+        $pegawaiQuery = Pegawai::with(['unitKerja', 'jabatans'])->where('is_aktif', true);
+        if (! empty($unitId)) {
+            $unit = UnitKerja::with('childrenRecursive')->find($unitId);
+            if ($unit) {
+                $pegawaiQuery->whereIn('unit_kerja_id', $unit->descendantIds());
+            }
+        }
+        $pegawais = $pegawaiQuery->orderBy('nama_lengkap')->get();
 
         return response()->streamDownload(function () use ($pegawais, $bulan, $tahun) {
             $out = fopen('php://output', 'w');

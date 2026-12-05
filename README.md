@@ -56,7 +56,7 @@ Lokasi Kampus: **Jl. Pawiyatan Luhur IV/1, Bendan Duwur, Semarang 50234** (di ba
 
 1. **Masuk ke direktori proyek:**
    ```bash
-   cd "c:\laragon\www\tugas manpro\simpeg-unika"
+   cd "c:\laragon\www\tugas manpro"
    ```
 2. **Salin dan sesuaikan file environment:**
    ```bash

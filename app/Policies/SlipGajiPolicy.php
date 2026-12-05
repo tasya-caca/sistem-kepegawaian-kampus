@@ -13,6 +13,8 @@ class SlipGajiPolicy
             return true;
         }
 
-        return $user->pegawai && $slip->pegawai_id === $user->pegawai->id;
+        return $user->pegawai
+            && $slip->pegawai_id === $user->pegawai->id
+            && $slip->penggajian?->status === 'released';
     }
 }

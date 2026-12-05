@@ -64,11 +64,17 @@ class PegawaiExcelController extends Controller
         ]);
 
         $handle = fopen($request->file('file')->getRealPath(), 'r');
-        $header = fgetcsv($handle);
+        $firstLine = fgets($handle) ?: '';
+        $delimiter = str_contains($firstLine, ';') && ! str_contains($firstLine, ',') ? ';' : ',';
+        rewind($handle);
+        $header = fgetcsv($handle, 0, $delimiter);
         $imported = 0;
 
-        DB::transaction(function () use ($handle, &$imported) {
-            while (($row = fgetcsv($handle)) !== false) {
+        DB::transaction(function () use ($handle, $delimiter, &$imported) {
+            while (($row = fgetcsv($handle, 0, $delimiter)) !== false) {
+                if (isset($row[0])) {
+                    $row[0] = ltrim($row[0], "\xEF\xBB\xBF");
+                }
                 if (count($row) < 8 || empty($row[0])) {
                     continue;
                 }

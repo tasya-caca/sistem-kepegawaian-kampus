@@ -198,6 +198,13 @@
                         <span x-show="sidebarOpen" class="truncate">Shift Satpam</span>
                     </a>
                     @endif
+                    @if(\Illuminate\Support\Facades\Route::has('organisasi.chart'))
+                    <a href="{{ route('organisasi.chart') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('organisasi.*') ? 'bg-[#FFD500] text-[#1A1A1A] font-semibold' : 'text-gray-300 hover:bg-white/10 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+                        <span x-show="sidebarOpen" class="truncate">Bagan Organisasi</span>
+                    </a>
+                    @endif
                     @if(\Illuminate\Support\Facades\Route::has('laporan.index'))
                     <a href="{{ route('laporan.index') }}"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('laporan.*') ? 'bg-[#FFD500] text-[#1A1A1A] font-semibold' : 'text-gray-300 hover:bg-white/10 hover:text-white' }}">
@@ -222,6 +229,13 @@
                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('payroll.proses.*') ? 'bg-[#FFD500] text-[#1A1A1A] font-semibold' : 'text-gray-300 hover:bg-white/10 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                         <span x-show="sidebarOpen" class="truncate">Proses Penggajian</span>
+                    </a>
+                    @endif
+                    @if(\Illuminate\Support\Facades\Route::has('laporan.index'))
+                    <a href="{{ route('laporan.index') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('laporan.*') ? 'bg-[#FFD500] text-[#1A1A1A] font-semibold' : 'text-gray-300 hover:bg-white/10 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span x-show="sidebarOpen" class="truncate">Laporan Keuangan & SDM</span>
                     </a>
                     @endif
                 @endif
