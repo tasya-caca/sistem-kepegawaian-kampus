@@ -148,4 +148,108 @@
             </button>
         </div>
     </form>
+
+    <!-- Manajemen Masa Kontrak Kerja -->
+    <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <x-card title="Tambah / Perpanjang Kontrak" class="lg:col-span-1">
+            <form action="{{ route('admin.pegawai.kontrak.store', $pegawai->id) }}" method="POST" class="space-y-3">
+                @csrf
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Nomor Kontrak / SK *</label>
+                    <input type="text" name="nomor_kontrak" required placeholder="Contoh: 045/SK-SDM/2026"
+                           class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                    @error('nomor_kontrak') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Jenis Kontrak *</label>
+                        <select name="jenis_kontrak" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                            <option value="PKWT">PKWT</option>
+                            <option value="Dosen Tidak Tetap">Dosen Tidak Tetap</option>
+                            <option value="Kontrak Tahunan">Kontrak Tahunan</option>
+                            <option value="Pengangkatan Tetap">Pengangkatan Tetap</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Status *</label>
+                        <select name="status" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                            <option value="aktif">Aktif</option>
+                            <option value="diperpanjang">Diperpanjang</option>
+                            <option value="selesai">Selesai</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Tanggal Mulai *</label>
+                        <input type="date" name="tanggal_mulai" value="{{ date('Y-m-d') }}" required class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Tanggal Selesai *</label>
+                        <input type="date" name="tanggal_selesai" value="{{ now()->addYear()->format('Y-m-d') }}" required class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                        @error('tanggal_selesai') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Keterangan</label>
+                    <input type="text" name="keterangan" placeholder="Catatan perpanjangan..." class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                </div>
+                <button type="submit" class="w-full rounded-xl bg-[#1A1A1A] hover:bg-black text-[#FFD500] font-bold py-2.5 text-sm cursor-pointer">
+                    Simpan Kontrak Baru
+                </button>
+            </form>
+        </x-card>
+
+        <x-card title="Riwayat Kontrak Pegawai ({{ $pegawai->kontrak->count() }})" class="lg:col-span-2">
+            @if($pegawai->kontrak->isEmpty())
+                <x-empty-state title="Belum Ada Data Kontrak" description="Pegawai tetap atau belum memiliki catatan kontrak kerja." />
+            @else
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-200 uppercase text-gray-500 bg-[#F5F6F8]">
+                                <th class="py-2.5 px-3">Nomor & Jenis</th>
+                                <th class="py-2.5 px-3">Berlaku</th>
+                                <th class="py-2.5 px-3">Tanggal Selesai</th>
+                                <th class="py-2.5 px-3">Status</th>
+                                <th class="py-2.5 px-3 text-right">Ubah</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            @foreach($pegawai->kontrak as $ktr)
+                                @php($kForm = 'form-kontrak-' . $ktr->id)
+                                <tr>
+                                    <td class="py-2.5 px-3">
+                                        <div class="font-semibold text-[#1A1A1A]">{{ $ktr->nomor_kontrak }}</div>
+                                        <div class="text-gray-500">{{ $ktr->jenis_kontrak }}</div>
+                                    </td>
+                                    <td class="py-2.5 px-3 whitespace-nowrap">{{ $ktr->tanggal_mulai->format('d/m/Y') }}</td>
+                                    <td class="py-2.5 px-3">
+                                        <input type="date" form="{{ $kForm }}" name="tanggal_selesai" value="{{ $ktr->tanggal_selesai->format('Y-m-d') }}"
+                                               class="rounded-lg border border-gray-300 px-2 py-1 text-xs">
+                                    </td>
+                                    <td class="py-2.5 px-3">
+                                        <select form="{{ $kForm }}" name="status" class="rounded-lg border border-gray-300 px-2 py-1 text-xs">
+                                            <option value="aktif" @selected($ktr->status === 'aktif')>Aktif</option>
+                                            <option value="diperpanjang" @selected($ktr->status === 'diperpanjang')>Diperpanjang</option>
+                                            <option value="selesai" @selected($ktr->status === 'selesai')>Selesai</option>
+                                        </select>
+                                    </td>
+                                    <td class="py-2.5 px-3 text-right">
+                                        <form id="{{ $kForm }}" action="{{ route('admin.kontrak.update', $ktr->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('PUT')
+                                            <button type="submit" class="rounded-lg bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-2.5 py-1 text-xs cursor-pointer">
+                                                Simpan
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </x-card>
+    </div>
 </x-layouts.app>

@@ -2,8 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\JadwalShift;
 use App\Models\KomponenGaji;
+use App\Models\Kontrak;
+use App\Models\Pegawai;
 use App\Models\Penggajian;
+use App\Models\Presensi;
 use App\Models\SlipGaji;
 use App\Models\UnitKerja;
 use App\Models\User;
@@ -137,5 +141,88 @@ class CrossModuleIntegrationTest extends TestCase
         $csvText = $res->streamedContent();
         $this->assertStringContainsString('Aulia', $csvText);
         $this->assertStringNotContainsString('Rektor', $csvText);
+    }
+
+    public function test_manajemen_kontrak_pegawai_shift_presensi_dan_koreksi_sdm(): void
+    {
+        $adminSdm = User::where('nip_nidn', '198902142016032001')->first();
+        $pegawaiKontrak = Pegawai::where('nip', '199901012025011099')->first();
+
+        // 1. Tambah kontrak baru di edit pegawai
+        $this->actingAs($adminSdm)
+            ->get(route('admin.pegawai.edit', $pegawaiKontrak->id))
+            ->assertOk()
+            ->assertSee('Tambah / Perpanjang Kontrak');
+
+        $this->actingAs($adminSdm)
+            ->post(route('admin.pegawai.kontrak.store', $pegawaiKontrak->id), [
+                'nomor_kontrak' => '099/SK-SDM/2026',
+                'jenis_kontrak' => 'PKWT',
+                'tanggal_mulai' => now()->format('Y-m-d'),
+                'tanggal_selesai' => now()->addYear()->format('Y-m-d'),
+                'status' => 'aktif',
+                'keterangan' => 'Perpanjangan kontrak 1 tahun',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $kontrakBaru = Kontrak::where('nomor_kontrak', '099/SK-SDM/2026')->first();
+        $this->assertNotNull($kontrakBaru);
+        $this->assertEquals('aktif', $kontrakBaru->status);
+
+        // Update status kontrak
+        $this->actingAs($adminSdm)
+            ->put(route('admin.kontrak.update', $kontrakBaru->id), [
+                'status' => 'selesai',
+                'tanggal_selesai' => now()->addMonths(6)->format('Y-m-d'),
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+        $this->assertEquals('selesai', $kontrakBaru->fresh()->status);
+
+        // 2. Jadwal shift tampil di portal presensi satpam (update atau buat shift hari ini via controller)
+        $satpam = Pegawai::whereHas('unitKerja', fn ($q) => $q->where('kode', 'BAU-KAM'))->first();
+        $this->assertNotNull($satpam);
+
+        $this->actingAs($adminSdm)
+            ->post(route('admin.shift.store'), [
+                'pegawai_id' => $satpam->id,
+                'tanggal' => now()->format('Y-m-d'),
+                'shift' => 'siang',
+                'lokasi_pos' => 'Pos Bendan Duwur',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->actingAs($satpam->user)
+            ->get(route('presensi.index'))
+            ->assertOk()
+            ->assertSee('Jadwal Shift Keamanan Saya')
+            ->assertSee('Pos Bendan Duwur');
+
+        // 3. Koreksi presensi Admin SDM
+        $this->actingAs($satpam->user)->get(route('admin.presensi.koreksi.index'))->assertForbidden();
+        $this->actingAs($adminSdm)->get(route('admin.presensi.koreksi.index'))->assertOk();
+
+        $tglKoreksi = now()->subDays(2)->format('Y-m-d');
+        $this->actingAs($adminSdm)
+            ->post(route('admin.presensi.koreksi.store'), [
+                'pegawai_id' => $pegawaiKontrak->id,
+                'tanggal' => $tglKoreksi,
+                'status' => 'hadir',
+                'jam_masuk' => '07:55',
+                'jam_keluar' => '16:35',
+                'keterangan' => 'Lupa absen keluar di sistem',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertTrue(
+            Presensi::where('pegawai_id', $pegawaiKontrak->id)
+                ->whereDate('tanggal', $tglKoreksi)
+                ->where('status', 'hadir')
+                ->whereNotNull('jam_keluar')
+                ->exists()
+        );
     }
 }

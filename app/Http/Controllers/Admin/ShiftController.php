@@ -45,15 +45,24 @@ class ShiftController extends Controller
             default => [null, null],
         };
 
-        JadwalShift::updateOrCreate(
-            ['pegawai_id' => $data['pegawai_id'], 'tanggal' => $data['tanggal']],
-            [
-                'shift' => $data['shift'],
-                'jam_mulai' => $jam[0],
-                'jam_selesai' => $jam[1],
-                'lokasi_pos' => $data['lokasi_pos'] ?: 'Gerbang Utama Bendan Duwur',
-            ]
-        );
+        $payload = [
+            'pegawai_id' => $data['pegawai_id'],
+            'tanggal' => $data['tanggal'],
+            'shift' => $data['shift'],
+            'jam_mulai' => $jam[0],
+            'jam_selesai' => $jam[1],
+            'lokasi_pos' => $data['lokasi_pos'] ?: 'Gerbang Utama Bendan Duwur',
+        ];
+
+        $existing = JadwalShift::where('pegawai_id', $data['pegawai_id'])
+            ->whereDate('tanggal', $data['tanggal'])
+            ->first();
+
+        if ($existing) {
+            $existing->update($payload);
+        } else {
+            JadwalShift::create($payload);
+        }
 
         return back()->with('success', 'Jadwal shift keamanan berhasil disimpan.');
     }

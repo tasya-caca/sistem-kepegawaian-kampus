@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\JabatanController;
+use App\Http\Controllers\Admin\KontrakController;
 use App\Http\Controllers\Admin\PegawaiController;
 use App\Http\Controllers\Admin\PegawaiExcelController;
 use App\Http\Controllers\Admin\PengumumanController;
@@ -57,6 +58,8 @@ Route::middleware(['auth', 'active.user'])->group(function () {
         Route::get('/pegawai/template', [PegawaiExcelController::class, 'template'])->name('pegawai.template');
         Route::post('/pegawai/import', [PegawaiExcelController::class, 'import'])->name('pegawai.import');
         Route::resource('pegawai', PegawaiController::class)->except(['show']);
+        Route::post('/pegawai/{pegawai}/kontrak', [KontrakController::class, 'store'])->name('pegawai.kontrak.store');
+        Route::put('/kontrak/{kontrak}', [KontrakController::class, 'update'])->name('kontrak.update');
         Route::resource('unit-kerja', UnitKerjaController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('jabatan', JabatanController::class)->only(['index', 'store', 'update', 'destroy']);
     });

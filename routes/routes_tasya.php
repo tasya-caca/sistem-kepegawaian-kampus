@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CutiMasterController;
+use App\Http\Controllers\Admin\PresensiKoreksiController;
 use App\Http\Controllers\Admin\ShiftController;
 use App\Http\Controllers\Pegawai\BebanMengajarController;
 use App\Http\Controllers\Pegawai\CutiController;
@@ -29,5 +30,8 @@ Route::middleware(['auth', 'active.user'])->group(function () {
 
         Route::get('/shift-satpam', [ShiftController::class, 'index'])->name('shift.index');
         Route::post('/shift-satpam', [ShiftController::class, 'store'])->name('shift.store');
+
+        Route::get('/presensi-koreksi', [PresensiKoreksiController::class, 'index'])->name('presensi.koreksi.index');
+        Route::post('/presensi-koreksi', [PresensiKoreksiController::class, 'store'])->name('presensi.koreksi.store');
     });
 });

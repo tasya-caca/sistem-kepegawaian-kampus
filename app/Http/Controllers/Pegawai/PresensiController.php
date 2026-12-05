@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pegawai;
 
 use App\Http\Controllers\Controller;
+use App\Models\JadwalShift;
 use App\Models\Pengaturan;
 use App\Models\Presensi;
 use Illuminate\Http\RedirectResponse;
@@ -40,6 +41,20 @@ class PresensiController extends Controller
         $jamMasukKerja = Pengaturan::getValue('jam_masuk_kerja', '08:00');
         $toleransiMenit = (int) Pengaturan::getValue('toleransi_terlambat_menit', 15);
 
+        $shiftHariIni = JadwalShift::where('pegawai_id', $pegawai->id)
+            ->whereDate('tanggal', today())
+            ->first();
+
+        if ($shiftHariIni && $shiftHariIni->shift !== 'libur' && $shiftHariIni->jam_mulai) {
+            $jamMasukKerja = $shiftHariIni->jam_mulai;
+        }
+
+        $jadwalShifts = JadwalShift::where('pegawai_id', $pegawai->id)
+            ->whereDate('tanggal', '>=', today())
+            ->orderBy('tanggal')
+            ->limit(7)
+            ->get();
+
         return view('pegawai.presensi.index', compact(
             'pegawai',
             'presensiHariIni',
@@ -48,7 +63,9 @@ class PresensiController extends Controller
             'bulan',
             'tahun',
             'jamMasukKerja',
-            'toleransiMenit'
+            'toleransiMenit',
+            'shiftHariIni',
+            'jadwalShifts'
         ));
     }
 
@@ -65,6 +82,10 @@ class PresensiController extends Controller
         }
 
         $jamMasukConfig = Pengaturan::getValue('jam_masuk_kerja', '08:00');
+        $shiftHariIni = JadwalShift::where('pegawai_id', $pegawai->id)->whereDate('tanggal', $today)->first();
+        if ($shiftHariIni && $shiftHariIni->shift !== 'libur' && $shiftHariIni->jam_mulai) {
+            $jamMasukConfig = $shiftHariIni->jam_mulai;
+        }
         $toleransi = (int) Pengaturan::getValue('toleransi_terlambat_menit', 15);
         $batasMasuk = $serverNow->copy()->setTimeFromTimeString($jamMasukConfig)->addMinutes($toleransi);
 

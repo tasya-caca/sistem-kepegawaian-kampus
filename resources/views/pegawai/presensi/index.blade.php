@@ -1,7 +1,15 @@
 <x-layouts.app title="Presensi Harian & Rekap" :breadcrumbs="[['label' => 'Presensi Harian']]">
     <div class="mb-5">
         <h1 class="text-xl font-bold text-[#1A1A1A]">Presensi Harian & Rekap Kehadiran</h1>
-        <p class="text-xs text-gray-500 mt-1">Waktu pencatatan menggunakan jam server resmi Universitas (WIB). Jam masuk standar: {{ $jamMasukKerja }} WIB (toleransi {{ $toleransiMenit }} menit).</p>
+        <p class="text-xs text-gray-500 mt-1">
+            Waktu pencatatan menggunakan jam server resmi Universitas (WIB).
+            @if(!empty($shiftHariIni))
+                Jadwal shift hari ini: <strong>{{ strtoupper($shiftHariIni->shift) }}</strong>
+                @if($shiftHariIni->jam_mulai) ({{ $shiftHariIni->jam_mulai }}–{{ $shiftHariIni->jam_selesai }} WIB &middot; {{ $shiftHariIni->lokasi_pos }}) @endif.
+            @else
+                Jam masuk standar: {{ $jamMasukKerja }} WIB (toleransi {{ $toleransiMenit }} menit).
+            @endif
+        </p>
     </div>
 
     <!-- Kartu Absen Mobile-Friendly -->
@@ -125,4 +133,33 @@
             </div>
         @endif
     </x-card>
+
+    @if(isset($jadwalShifts) && $jadwalShifts->isNotEmpty())
+        <x-card title="Jadwal Shift Keamanan Saya (7 Hari Ke Depan)" class="mt-5">
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-gray-200 uppercase text-gray-500 bg-[#F5F6F8]">
+                            <th class="py-2.5 px-4">Tanggal</th>
+                            <th class="py-2.5 px-4">Shift</th>
+                            <th class="py-2.5 px-4">Jam Tugas</th>
+                            <th class="py-2.5 px-4">Lokasi Pos</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @foreach($jadwalShifts as $sh)
+                            <tr class="{{ $sh->tanggal->isToday() ? 'bg-amber-50/70' : '' }}">
+                                <td class="py-2.5 px-4 font-semibold">{{ $sh->tanggal->translatedFormat('l, d M Y') }}</td>
+                                <td class="py-2.5 px-4">
+                                    <x-badge :type="$sh->shift === 'libur' ? 'neutral' : 'unika'">{{ strtoupper($sh->shift) }}</x-badge>
+                                </td>
+                                <td class="py-2.5 px-4 font-mono">{{ $sh->jam_mulai ? "{$sh->jam_mulai} - {$sh->jam_selesai} WIB" : 'Libur Tugas' }}</td>
+                                <td class="py-2.5 px-4 text-gray-600">{{ $sh->lokasi_pos }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </x-card>
+    @endif
 </x-layouts.app>

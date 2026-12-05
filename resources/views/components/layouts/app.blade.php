@@ -198,6 +198,13 @@
                         <span x-show="sidebarOpen" class="truncate">Shift Satpam</span>
                     </a>
                     @endif
+                    @if(\Illuminate\Support\Facades\Route::has('admin.presensi.koreksi.index'))
+                    <a href="{{ route('admin.presensi.koreksi.index') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('admin.presensi.*') ? 'bg-[#FFD500] text-[#1A1A1A] font-semibold' : 'text-gray-300 hover:bg-white/10 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        <span x-show="sidebarOpen" class="truncate">Koreksi Presensi</span>
+                    </a>
+                    @endif
                     @if(\Illuminate\Support\Facades\Route::has('organisasi.chart'))
                     <a href="{{ route('organisasi.chart') }}"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('organisasi.*') ? 'bg-[#FFD500] text-[#1A1A1A] font-semibold' : 'text-gray-300 hover:bg-white/10 hover:text-white' }}">
