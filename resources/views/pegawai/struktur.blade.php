@@ -1,6 +1,6 @@
-<x-layouts.app title="Struktur Organisasi Saya" :breadcrumbs="[['label' => 'Struktur Saya']]">
+<x-layouts.app title="Struktur Organisasi" :breadcrumbs="[['label' => 'Struktur Organisasi']]">
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-[#1A1A1A]">Struktur Organisasi Saya</h1>
+        <h1 class="text-xl font-bold text-[#1A1A1A]">Struktur Organisasi</h1>
         <p class="text-xs text-gray-500 mt-1">Posisi Anda dalam hierarki unit kerja Universitas Katolik Soegijapranata.</p>
     </div>
 
@@ -17,7 +17,7 @@
             </div>
 
             <div class="mt-5 pt-4 border-t border-gray-100">
-                <div class="text-xs font-semibold text-gray-500 mb-2">Jabatan Saya</div>
+                <div class="text-xs font-semibold text-gray-500 mb-2">Jabatan Aktif</div>
                 <div class="space-y-1.5">
                     @foreach($pegawai->jabatans as $j)
                         <div class="flex justify-between items-center text-xs bg-[#F5F6F8] px-3 py-2 rounded-xl">
