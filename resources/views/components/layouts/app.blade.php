@@ -120,7 +120,7 @@
                     <a href="{{ route('slip-gaji.index') }}"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('slip-gaji.*') ? 'bg-[#FFD500] text-[#1A1A1A] font-semibold' : 'text-gray-300 hover:bg-white/10 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
-                        <span x-show="sidebarOpen" class="truncate">Slip Gaji Saya</span>
+                        <span x-show="sidebarOpen" class="truncate">Slip Gaji</span>
                     </a>
                     @endif
 
@@ -128,7 +128,7 @@
                     <a href="{{ route('struktur.saya') }}"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('struktur.saya') ? 'bg-[#FFD500] text-[#1A1A1A] font-semibold' : 'text-gray-300 hover:bg-white/10 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        <span x-show="sidebarOpen" class="truncate">Struktur Saya</span>
+                        <span x-show="sidebarOpen" class="truncate">Struktur Organisasi</span>
                     </a>
                     @endif
                 @endif
@@ -140,7 +140,7 @@
                     <a href="{{ route('atasan.cuti.index') }}"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('atasan.cuti.*') ? 'bg-[#FFD500] text-[#1A1A1A] font-semibold' : 'text-gray-300 hover:bg-white/10 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span x-show="sidebarOpen" class="truncate">Inbox Cuti Tim</span>
+                        <span x-show="sidebarOpen" class="truncate">Permohonan Cuti</span>
                     </a>
                     @endif
                     @if(\Illuminate\Support\Facades\Route::has('atasan.sks.index'))

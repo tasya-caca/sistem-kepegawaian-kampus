@@ -1,6 +1,6 @@
-<x-layouts.app title="Slip Gaji Saya" :breadcrumbs="[['label' => 'Slip Gaji Saya']]">
+<x-layouts.app title="Slip Gaji" :breadcrumbs="[['label' => 'Slip Gaji']]">
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-[#1A1A1A]">Daftar Slip Gaji Saya</h1>
+        <h1 class="text-xl font-bold text-[#1A1A1A]">Daftar Slip Gaji</h1>
         <p class="text-xs text-gray-500 mt-1">Slip gaji resmi yang telah dirilis oleh Biro Administrasi Keuangan (BAK) Unika Soegijapranata.</p>
     </div>
 
