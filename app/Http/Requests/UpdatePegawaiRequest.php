@@ -29,7 +29,13 @@ class UpdatePegawaiRequest extends FormRequest
             'tanggal_lahir' => ['nullable', 'date'],
             'alamat' => ['nullable', 'string'],
             'no_hp' => ['nullable', 'string', 'max:30'],
-            'email_institusi' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($userId)],
+            'email_institusi' => [
+                'required',
+                'email',
+                'max:150',
+                Rule::unique('users', 'email')->ignore($userId),
+                Rule::unique('pegawai', 'email_institusi')->ignore($pegawaiId),
+            ],
             'foto' => UpdateFotoProfilRequest::fotoRules(false),
             'tipe_pegawai' => ['required', Rule::in(['dosen', 'tendik'])],
             'status_kepegawaian' => ['required', Rule::in(['tetap', 'tidak_tetap', 'kontrak'])],
@@ -43,7 +49,7 @@ class UpdatePegawaiRequest extends FormRequest
             'is_aktif' => ['nullable', 'boolean'],
             'jabatan_ids' => ['required', 'array', 'min:1'],
             'jabatan_ids.*' => ['exists:jabatan,id'],
-            'jabatan_utama_id' => ['required', 'exists:jabatan,id'],
+            'jabatan_utama_id' => ['required', 'exists:jabatan,id', Rule::in($this->input('jabatan_ids', []))],
         ];
     }
 
@@ -52,8 +58,10 @@ class UpdatePegawaiRequest extends FormRequest
         return array_merge(UpdateFotoProfilRequest::fotoMessages(), [
             'nip.required' => 'NIP wajib diisi.',
             'nip.unique' => 'NIP sudah terdaftar pada pegawai lain.',
+            'email_institusi.unique' => 'Email institusi sudah digunakan pegawai lain.',
             'atasan_id.not_in' => 'Pegawai tidak dapat menjadi atasan bagi dirinya sendiri.',
             'jabatan_ids.required' => 'Minimal pilih satu jabatan.',
+            'jabatan_utama_id.in' => 'Jabatan utama harus termasuk dalam daftar jabatan yang dipilih.',
         ]);
     }
 }

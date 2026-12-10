@@ -167,32 +167,37 @@ class PegawaiController extends Controller
         $data = $request->validated();
         $oldSnapshot = $pegawai->load('jabatans')->toArray();
 
-        DB::transaction(function () use ($request, $data, $pegawai, $oldSnapshot, $fotoService) {
+        DB::transaction(function () use ($request, $data, $pegawai, $oldSnapshot, $fotoService): void {
+            $isAktif = $request->has('is_aktif') ? $request->boolean('is_aktif') : $pegawai->is_aktif;
+
             $updatePayload = [
                 'nip' => $data['nip'],
-                'nidn' => $data['nidn'] ?? null,
+                'nidn' => array_key_exists('nidn', $data) ? $data['nidn'] : $pegawai->nidn,
                 'nama_lengkap' => $data['nama_lengkap'],
-                'gelar_depan' => $data['gelar_depan'] ?? null,
-                'gelar_belakang' => $data['gelar_belakang'] ?? null,
+                'gelar_depan' => array_key_exists('gelar_depan', $data) ? $data['gelar_depan'] : $pegawai->gelar_depan,
+                'gelar_belakang' => array_key_exists('gelar_belakang', $data) ? $data['gelar_belakang'] : $pegawai->gelar_belakang,
                 'jenis_kelamin' => $data['jenis_kelamin'],
-                'tempat_lahir' => $data['tempat_lahir'] ?? null,
-                'tanggal_lahir' => $data['tanggal_lahir'] ?? null,
-                'alamat' => $data['alamat'] ?? null,
-                'no_hp' => $data['no_hp'] ?? null,
+                'tempat_lahir' => array_key_exists('tempat_lahir', $data) ? $data['tempat_lahir'] : $pegawai->tempat_lahir,
+                'tanggal_lahir' => array_key_exists('tanggal_lahir', $data) ? $data['tanggal_lahir'] : $pegawai->tanggal_lahir,
+                'alamat' => array_key_exists('alamat', $data) ? $data['alamat'] : $pegawai->alamat,
+                'no_hp' => array_key_exists('no_hp', $data) ? $data['no_hp'] : $pegawai->no_hp,
                 'email_institusi' => $data['email_institusi'],
                 'tipe_pegawai' => $data['tipe_pegawai'],
                 'status_kepegawaian' => $data['status_kepegawaian'],
                 'unit_kerja_id' => $data['unit_kerja_id'],
-                'atasan_id' => $data['atasan_id'] ?? null,
-                'golongan' => $data['golongan'] ?? null,
-                'pangkat' => $data['pangkat'] ?? null,
-                'no_rekening' => $data['no_rekening'] ?? null,
-                'nama_bank' => $data['nama_bank'] ?? null,
+                'atasan_id' => array_key_exists('atasan_id', $data) ? $data['atasan_id'] : $pegawai->atasan_id,
+                'golongan' => array_key_exists('golongan', $data) ? $data['golongan'] : $pegawai->golongan,
+                'pangkat' => array_key_exists('pangkat', $data) ? $data['pangkat'] : $pegawai->pangkat,
+                'no_rekening' => array_key_exists('no_rekening', $data) ? $data['no_rekening'] : $pegawai->no_rekening,
+                'nama_bank' => array_key_exists('nama_bank', $data) ? $data['nama_bank'] : $pegawai->nama_bank,
                 'tanggal_masuk' => $data['tanggal_masuk'],
-                'is_aktif' => $request->boolean('is_aktif', true),
+                'is_aktif' => $isAktif,
             ];
 
             $oldUnitId = $pegawai->unit_kerja_id;
+            $existingPivots = $pegawai->jabatans->keyBy('id');
+            $oldUtamaJabId = $pegawai->jabatans->firstWhere('pivot.is_utama', true)?->id;
+
             $pegawai->update($updatePayload);
 
             if ($request->hasFile('foto')) {
@@ -204,32 +209,40 @@ class PegawaiController extends Controller
                     'nip_nidn' => $data['nip'],
                     'name' => $data['nama_lengkap'],
                     'email' => $data['email_institusi'],
-                    'is_active' => $request->boolean('is_aktif', true),
+                    'is_active' => $isAktif,
                 ]);
             }
 
             $oldJabIds = collect($oldSnapshot['jabatans'])->pluck('id')->sort()->values()->all();
             $newJabIds = collect($data['jabatan_ids'])->map(fn ($id) => (int) $id)->sort()->values()->all();
+            $unitBerubah = (int) $oldUnitId !== (int) $data['unit_kerja_id'];
 
             $syncData = [];
             foreach ($data['jabatan_ids'] as $jabId) {
+                $existingPivot = $existingPivots->get((int) $jabId)?->pivot;
+                $keepPivotMeta = $existingPivot && ! $unitBerubah;
+
                 $syncData[$jabId] = [
                     'unit_kerja_id' => $data['unit_kerja_id'],
                     'is_utama' => (int) $jabId === (int) $data['jabatan_utama_id'],
-                    'tanggal_mulai' => now()->format('Y-m-d'),
+                    'tanggal_mulai' => $keepPivotMeta
+                        ? ($existingPivot->tanggal_mulai ?? now()->format('Y-m-d'))
+                        : now()->format('Y-m-d'),
+                    'tanggal_selesai' => $keepPivotMeta ? $existingPivot->tanggal_selesai : null,
+                    'nomor_sk' => $keepPivotMeta ? $existingPivot->nomor_sk : null,
                 ];
             }
             $pegawai->jabatans()->sync($syncData);
 
-            // Catat riwayat mutasi/promosi jika unit atau jabatan berubah
-            if ($oldUnitId != $data['unit_kerja_id'] || $oldJabIds !== $newJabIds) {
+            // Catat riwayat mutasi/promosi jika unit, daftar jabatan, atau jabatan utama berubah
+            if ($unitBerubah || $oldJabIds !== $newJabIds || (int) $oldUtamaJabId !== (int) $data['jabatan_utama_id']) {
                 $unit = UnitKerja::find($data['unit_kerja_id']);
                 $jabUtama = Jabatan::find($data['jabatan_utama_id']);
                 RiwayatJabatan::create([
                     'pegawai_id' => $pegawai->id,
                     'jabatan_id' => $data['jabatan_utama_id'],
                     'unit_kerja_id' => $data['unit_kerja_id'],
-                    'jenis_perubahan' => $oldUnitId != $data['unit_kerja_id'] ? 'mutasi' : 'promosi',
+                    'jenis_perubahan' => $unitBerubah ? 'mutasi' : 'promosi',
                     'jabatan_nama' => $jabUtama?->nama ?? '-',
                     'unit_nama' => $unit?->nama ?? '-',
                     'tanggal_efektif' => now()->format('Y-m-d'),

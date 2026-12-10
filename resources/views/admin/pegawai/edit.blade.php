@@ -41,6 +41,7 @@
                 <div>
                     <label class="block text-xs font-semibold mb-1">Email Institusi *</label>
                     <input type="email" name="email_institusi" value="{{ old('email_institusi', $pegawai->email_institusi) }}" required class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                    @error('email_institusi') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Gelar Depan</label>
@@ -132,6 +133,7 @@
                 </div>
                 <div class="flex items-end pb-2">
                     <label class="flex items-center gap-2 text-sm">
+                        <input type="hidden" name="is_aktif" value="0">
                         <input type="checkbox" name="is_aktif" value="1" @checked(old('is_aktif', $pegawai->is_aktif))>
                         <span class="font-semibold">Status Pegawai Aktif</span>
                     </label>
@@ -152,6 +154,7 @@
                         </label>
                     @endforeach
                 </div>
+                @error('jabatan_ids') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 <div class="mt-3 max-w-md">
                     <label class="block text-xs font-semibold mb-1">Jabatan Utama *</label>
                     <select name="jabatan_utama_id" required class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
@@ -159,6 +162,7 @@
                             <option value="{{ $j->id }}" @selected($utamaJab == $j->id)>{{ $j->nama }}</option>
                         @endforeach
                     </select>
+                    @error('jabatan_utama_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
             </div>
         </x-card>
