@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\KomponenGajiTidakLengkapException;
 use App\Models\Pegawai;
 use App\Models\Presensi;
+use App\Models\SlipGaji;
 use App\Services\SalaryCalculatorService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -24,17 +27,24 @@ class PegawaiProfileCardController extends Controller
             'riwayatJabatan',
         ]);
 
+        $bolehLihatKontrak = Gate::allows('viewContractAndHistory', $pegawai);
+        $bolehLihatPresensiHarian = Gate::allows('viewDailyAttendance', $pegawai);
+
         $today = now();
-        $presensiHariIni = Presensi::where('pegawai_id', $pegawai->id)
-            ->whereDate('tanggal', $today->toDateString())
-            ->first();
+        $presensiHariIni = $bolehLihatPresensiHarian
+            ? Presensi::where('pegawai_id', $pegawai->id)
+                ->whereDate('tanggal', $today->toDateString())
+                ->first()
+            : null;
 
         $bulan = (int) $request->query('bulan', $today->month);
         $tahun = (int) $request->query('tahun', $today->year);
 
+        $awalBulan = Carbon::create($tahun, $bulan, 1)->startOfMonth()->toDateString();
+        $akhirBulan = Carbon::create($tahun, $bulan, 1)->endOfMonth()->toDateString();
+
         $presensiBulanIni = Presensi::where('pegawai_id', $pegawai->id)
-            ->whereMonth('tanggal', $bulan)
-            ->whereYear('tanggal', $tahun)
+            ->whereBetween('tanggal', [$awalBulan, $akhirBulan])
             ->get();
 
         $rekapPresensi = [
@@ -45,11 +55,33 @@ class PegawaiProfileCardController extends Controller
             'alpa' => $presensiBulanIni->where('status', 'alpa')->count(),
         ];
 
-        // Rincian gaji HANYA dihitung/ditampilkan untuk Pimpinan, Admin Payroll, dan pemilik data
+        // Rincian gaji HANYA untuk Pimpinan, Admin Payroll, dan pemilik data (khusus periode released)
         $bolehLihatGaji = Gate::allows('viewSalary', $pegawai);
-        $rincianGaji = $bolehLihatGaji
-            ? $calculator->calculateForPegawai($pegawai, $bulan, $tahun)
-            : null;
+        $isPrivilegedSalaryViewer = $request->user()->hasAnyRole(['pimpinan', 'admin_payroll']);
+        $rincianGaji = null;
+        $gajiBelumRilis = false;
+        $gajiError = null;
+
+        if ($bolehLihatGaji) {
+            $snapshot = SlipGaji::with('penggajian')
+                ->where('pegawai_id', $pegawai->id)
+                ->whereHas('penggajian', fn ($q) => $q->where('bulan', $bulan)->where('tahun', $tahun))
+                ->first();
+
+            if (! $isPrivilegedSalaryViewer) {
+                if ($snapshot && $snapshot->penggajian?->status === 'released') {
+                    $rincianGaji = $calculator->calculateForPegawai($pegawai, $bulan, $tahun);
+                } else {
+                    $gajiBelumRilis = true;
+                }
+            } else {
+                try {
+                    $rincianGaji = $calculator->calculateForPegawai($pegawai, $bulan, $tahun);
+                } catch (KomponenGajiTidakLengkapException $e) {
+                    $gajiError = $e->getMessage();
+                }
+            }
+        }
 
         $jalurUnit = $this->buildJalurUnit($pegawai);
 
@@ -58,7 +90,11 @@ class PegawaiProfileCardController extends Controller
             'presensiHariIni',
             'rekapPresensi',
             'bolehLihatGaji',
+            'bolehLihatKontrak',
+            'bolehLihatPresensiHarian',
             'rincianGaji',
+            'gajiBelumRilis',
+            'gajiError',
             'jalurUnit',
             'bulan',
             'tahun'

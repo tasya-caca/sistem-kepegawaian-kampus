@@ -24,8 +24,11 @@ class SksVerifikasiController extends Controller
 
         if (! $user->hasRole('admin_sdm')) {
             $bawahanIds = $pegawai
-                ? Pegawai::where('atasan_id', $pegawai->id)
-                    ->orWhere('unit_kerja_id', $pegawai->unit_kerja_id)
+                ? Pegawai::where('id', '!=', $pegawai->id)
+                    ->where(function ($q) use ($pegawai) {
+                        $q->where('atasan_id', $pegawai->id)
+                            ->orWhere('unit_kerja_id', $pegawai->unit_kerja_id);
+                    })
                     ->pluck('id')
                 : collect();
             $query->whereIn('pegawai_id', $bawahanIds);

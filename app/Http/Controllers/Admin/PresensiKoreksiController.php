@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Notifikasi;
 use App\Models\Pegawai;
+use App\Models\Penggajian;
 use App\Models\Presensi;
 use App\Services\AuditLoggerService;
 use Carbon\Carbon;
@@ -66,6 +67,16 @@ class PresensiKoreksiController extends Controller
             'tanggal.required' => 'Tanggal wajib diisi.',
             'keterangan.required' => 'Alasan koreksi presensi wajib diisi.',
         ]);
+
+        $tglKoreksi = Carbon::parse($data['tanggal']);
+        $periodeTerkunci = Penggajian::where('bulan', (int) $tglKoreksi->month)
+            ->where('tahun', (int) $tglKoreksi->year)
+            ->whereIn('status', ['locked', 'released'])
+            ->exists();
+
+        if ($periodeTerkunci) {
+            return back()->with('error', 'Koreksi presensi ditolak karena periode penggajian bulan tersebut sudah dikunci atau dirilis.');
+        }
 
         $pegawai = Pegawai::findOrFail($data['pegawai_id']);
         $existing = Presensi::where('pegawai_id', $pegawai->id)

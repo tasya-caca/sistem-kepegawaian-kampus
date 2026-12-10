@@ -33,12 +33,18 @@ class DashboardController extends Controller
             ? Presensi::where('pegawai_id', $pegawai->id)->whereDate('tanggal', today())->first()
             : null;
 
+        $awalBulanIni = now()->startOfMonth()->toDateString();
+        $akhirBulanIni = now()->endOfMonth()->toDateString();
+        $logsBulanIni = $pegawai
+            ? Presensi::where('pegawai_id', $pegawai->id)->whereBetween('tanggal', [$awalBulanIni, $akhirBulanIni])->get()
+            : collect();
+
         $rekapPribadi = $pegawai
             ? [
-                'hadir' => Presensi::where('pegawai_id', $pegawai->id)->whereMonth('tanggal', now()->month)->whereYear('tanggal', now()->year)->whereIn('status', ['hadir', 'terlambat'])->count(),
-                'terlambat' => Presensi::where('pegawai_id', $pegawai->id)->whereMonth('tanggal', now()->month)->whereYear('tanggal', now()->year)->where('status', 'terlambat')->count(),
-                'izin' => Presensi::where('pegawai_id', $pegawai->id)->whereMonth('tanggal', now()->month)->whereYear('tanggal', now()->year)->where('status', 'izin')->count(),
-                'sakit' => Presensi::where('pegawai_id', $pegawai->id)->whereMonth('tanggal', now()->month)->whereYear('tanggal', now()->year)->where('status', 'sakit')->count(),
+                'hadir' => $logsBulanIni->whereIn('status', ['hadir', 'terlambat'])->count(),
+                'terlambat' => $logsBulanIni->where('status', 'terlambat')->count(),
+                'izin' => $logsBulanIni->where('status', 'izin')->count(),
+                'sakit' => $logsBulanIni->where('status', 'sakit')->count(),
             ]
             : ['hadir' => 0, 'terlambat' => 0, 'izin' => 0, 'sakit' => 0];
 
@@ -76,8 +82,8 @@ class DashboardController extends Controller
             ];
         } elseif ($role === 'pimpinan') {
             $totalAktif = Pegawai::where('is_aktif', true)->count();
-            $hadirBulanIni = Presensi::whereMonth('tanggal', now()->month)->whereYear('tanggal', now()->year)->whereIn('status', ['hadir', 'terlambat'])->count();
-            $totalLogBulanIni = max(1, Presensi::whereMonth('tanggal', now()->month)->whereYear('tanggal', now()->year)->count());
+            $hadirBulanIni = Presensi::whereBetween('tanggal', [$awalBulanIni, $akhirBulanIni])->whereIn('status', ['hadir', 'terlambat'])->count();
+            $totalLogBulanIni = max(1, Presensi::whereBetween('tanggal', [$awalBulanIni, $akhirBulanIni])->count());
             $payrollTerbaru = Penggajian::orderByDesc('tahun')->orderByDesc('bulan')->first();
 
             // Sebaran pegawai per Unit Induk (Rektorat/Biro/Lembaga/UPT/Fakultas)
@@ -96,8 +102,10 @@ class DashboardController extends Controller
             // Tren kehadiran 6 bulan terakhir
             $trenKehadiran = collect(range(5, 0))->map(function ($m) {
                 $dt = now()->subMonths($m);
-                $total = Presensi::whereMonth('tanggal', $dt->month)->whereYear('tanggal', $dt->year)->count();
-                $hadir = Presensi::whereMonth('tanggal', $dt->month)->whereYear('tanggal', $dt->year)->whereIn('status', ['hadir', 'terlambat'])->count();
+                $awal = $dt->copy()->startOfMonth()->toDateString();
+                $akhir = $dt->copy()->endOfMonth()->toDateString();
+                $total = Presensi::whereBetween('tanggal', [$awal, $akhir])->count();
+                $hadir = Presensi::whereBetween('tanggal', [$awal, $akhir])->whereIn('status', ['hadir', 'terlambat'])->count();
                 return [
                     'label' => $dt->translatedFormat('M Y'),
                     'persen' => $total > 0 ? round(($hadir / $total) * 100, 1) : 0,

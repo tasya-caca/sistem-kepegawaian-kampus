@@ -7,6 +7,7 @@ use App\Models\KalenderLibur;
 use App\Models\Notifikasi;
 use App\Models\Pegawai;
 use App\Models\PengajuanCuti;
+use App\Models\Penggajian;
 use App\Models\Presensi;
 use App\Services\AuditLoggerService;
 use Carbon\CarbonPeriod;
@@ -52,6 +53,32 @@ class CutiApprovalController extends Controller
             return back()->with('error', 'Pengajuan cuti ini sudah diproses sebelumnya.');
         }
 
+        $liburDates = [];
+        $period = CarbonPeriod::create($cuti->tanggal_mulai, $cuti->tanggal_selesai);
+        if ($validated['status'] === 'disetujui') {
+            $liburDates = KalenderLibur::whereBetween('tanggal', [$cuti->tanggal_mulai, $cuti->tanggal_selesai])
+                ->pluck('tanggal')
+                ->map(fn ($d) => $d->format('Y-m-d'))
+                ->all();
+
+            $periodeChecked = [];
+            foreach ($period as $date) {
+                if (! $date->isWeekend() && ! in_array($date->format('Y-m-d'), $liburDates)) {
+                    $key = $date->year . '-' . $date->month;
+                    if (! isset($periodeChecked[$key])) {
+                        $periodeChecked[$key] = true;
+                        $terkunci = Penggajian::where('bulan', (int) $date->month)
+                            ->where('tahun', (int) $date->year)
+                            ->whereIn('status', ['locked', 'released'])
+                            ->exists();
+                        if ($terkunci) {
+                            return back()->with('error', 'Persetujuan cuti pada rentang tanggal tersebut ditolak karena periode penggajian bulan terkait sudah dikunci atau dirilis.');
+                        }
+                    }
+                }
+            }
+        }
+
         $old = $cuti->toArray();
         $cuti->update([
             'status' => $validated['status'],
@@ -62,13 +89,7 @@ class CutiApprovalController extends Controller
 
         // Sinkronisasi ke tabel presensi jika disetujui
         if ($validated['status'] === 'disetujui') {
-            $liburDates = KalenderLibur::whereBetween('tanggal', [$cuti->tanggal_mulai, $cuti->tanggal_selesai])
-                ->pluck('tanggal')
-                ->map(fn ($d) => $d->format('Y-m-d'))
-                ->all();
-
             $presensiStatus = str_contains(strtolower($cuti->jenisCuti->nama), 'sakit') ? 'sakit' : 'izin';
-            $period = CarbonPeriod::create($cuti->tanggal_mulai, $cuti->tanggal_selesai);
             foreach ($period as $date) {
                 if (! $date->isWeekend() && ! in_array($date->format('Y-m-d'), $liburDates)) {
                     Presensi::updateOrCreate(

@@ -8,6 +8,7 @@ use App\Models\Pegawai;
 use App\Models\UnitKerja;
 use App\Models\User;
 use App\Services\AuditLoggerService;
+use App\Support\CsvSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,7 @@ class PegawaiExcelController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['NIP', 'NIDN', 'Nama Bergelar', 'Tipe', 'Status', 'Unit Kerja', 'Jabatan', 'Golongan', 'Email', 'No HP', 'Tanggal Masuk']);
             foreach ($pegawais as $p) {
-                fputcsv($out, [
+                fputcsv($out, CsvSanitizer::escapeRow([
                     $p->nip,
                     $p->nidn ?? '',
                     $p->nama_bergelar,
@@ -37,7 +38,7 @@ class PegawaiExcelController extends Controller
                     $p->email_institusi ?? '-',
                     $p->no_hp ?? '-',
                     $p->tanggal_masuk?->format('Y-m-d'),
-                ]);
+                ]));
             }
             fclose($out);
         }, 'Data_Pegawai_Unika_' . now()->format('Ymd') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

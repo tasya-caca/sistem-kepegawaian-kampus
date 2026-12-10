@@ -9,6 +9,11 @@ class BebanMengajarPolicy
 {
     public function verify(User $user, BebanMengajar $beban): bool
     {
+        // Tidak ada yang boleh memverifikasi beban SKS miliknya sendiri
+        if ($user->pegawai && $beban->pegawai_id === $user->pegawai->id) {
+            return false;
+        }
+
         if ($user->hasRole('admin_sdm')) {
             return true;
         }

@@ -48,15 +48,31 @@ class BebanMengajarController extends Controller
     {
         $pegawai = $request->user()->pegawai;
         $data = $request->validated();
+        $kodeMk = strtoupper(trim($data['kode_mk']));
+        $kelas = strtoupper(trim($data['kelas']));
+
+        $duplikat = BebanMengajar::where('pegawai_id', $pegawai->id)
+            ->where('tahun_akademik', $data['tahun_akademik'])
+            ->where('semester', $data['semester'])
+            ->where('kode_mk', $kodeMk)
+            ->where('kelas', $kelas)
+            ->exists();
+
+        if ($duplikat) {
+            return back()->withInput()->with(
+                'error',
+                "Mata kuliah {$kodeMk} kelas {$kelas} untuk semester {$data['semester']} TA {$data['tahun_akademik']} sudah terdaftar."
+            );
+        }
 
         $beban = BebanMengajar::create([
             'pegawai_id' => $pegawai->id,
             'tahun_akademik' => $data['tahun_akademik'],
             'semester' => $data['semester'],
-            'kode_mk' => strtoupper($data['kode_mk']),
+            'kode_mk' => $kodeMk,
             'nama_mk' => $data['nama_mk'],
             'sks' => $data['sks'],
-            'kelas' => strtoupper($data['kelas']),
+            'kelas' => $kelas,
             'status_verifikasi' => 'menunggu',
         ]);
 

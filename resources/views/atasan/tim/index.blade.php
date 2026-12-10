@@ -61,7 +61,11 @@
                                 <td class="py-3 px-4 text-center font-bold text-sky-700">{{ $row['sakit'] }}</td>
                                 <td class="py-3 px-4 text-center font-bold text-rose-700">{{ $row['alpa'] }}</td>
                                 <td class="py-3 px-4 text-right">
-                                    <a href="{{ route('pegawai.kartu', $row['pegawai']->id) }}" class="px-2.5 py-1 rounded-lg bg-[#F5F6F8] hover:bg-[#FFD500] text-xs font-semibold">Kartu</a>
+                                    @if(auth()->user()->can('viewFull', $row['pegawai']))
+                                        <a href="{{ route('pegawai.kartu', $row['pegawai']->id) }}" class="px-2.5 py-1 rounded-lg bg-[#F5F6F8] hover:bg-[#FFD500] text-xs font-semibold">Kartu</a>
+                                    @else
+                                        <a href="{{ route('pegawai.publik', $row['pegawai']->id) }}" class="px-2.5 py-1 rounded-lg bg-[#F5F6F8] hover:bg-amber-50 text-xs font-semibold">Profil Publik</a>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

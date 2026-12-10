@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\JadwalShift;
 use App\Models\Pengaturan;
 use App\Models\Presensi;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -24,9 +25,11 @@ class PresensiController extends Controller
             ->whereDate('tanggal', today())
             ->first();
 
+        $awalBulan = Carbon::create($tahun, $bulan, 1)->startOfMonth()->toDateString();
+        $akhirBulan = Carbon::create($tahun, $bulan, 1)->endOfMonth()->toDateString();
+
         $riwayat = Presensi::where('pegawai_id', $pegawai->id)
-            ->whereMonth('tanggal', $bulan)
-            ->whereYear('tanggal', $tahun)
+            ->whereBetween('tanggal', [$awalBulan, $akhirBulan])
             ->orderByDesc('tanggal')
             ->get();
 

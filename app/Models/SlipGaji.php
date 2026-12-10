@@ -28,19 +28,21 @@ class SlipGaji extends Model
         'tunjangan_lain',
         'total_potongan',
         'total_diterima',
+        'potongan_melebihi_pendapatan',
         'rincian_json',
     ];
 
     protected function casts(): array
     {
         return [
-            'gaji_pokok' => 'decimal:2',
-            'tunjangan_jabatan' => 'decimal:2',
-            'tunjangan_presensi' => 'decimal:2',
-            'honor_sks' => 'decimal:2',
-            'tunjangan_lain' => 'decimal:2',
-            'total_potongan' => 'decimal:2',
-            'total_diterima' => 'decimal:2',
+            'gaji_pokok' => 'integer',
+            'tunjangan_jabatan' => 'integer',
+            'tunjangan_presensi' => 'integer',
+            'honor_sks' => 'integer',
+            'tunjangan_lain' => 'integer',
+            'total_potongan' => 'integer',
+            'total_diterima' => 'integer',
+            'potongan_melebihi_pendapatan' => 'boolean',
             'rincian_json' => 'array',
         ];
     }

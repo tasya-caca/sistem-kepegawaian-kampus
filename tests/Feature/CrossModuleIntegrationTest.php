@@ -98,15 +98,20 @@ class CrossModuleIntegrationTest extends TestCase
             ->where('pegawai_id', $dosenUser->pegawai->id)
             ->first();
 
-        // Saat status draft, pegawai pemilik dilarang membuka slip langsung lewat URL
+        // Saat status draft, rilis langsung ditolak & pegawai pemilik dilarang membuka slip langsung lewat URL
+        $this->actingAs($adminPayroll)->post(route('payroll.proses.release', $penggajian->id))->assertSessionHas('error');
         $this->actingAs($dosenUser)->get(route('slip-gaji.show', $slipDosen->id))->assertForbidden();
         $this->actingAs($dosenUser)->get(route('slip-gaji.pdf', $slipDosen->id))->assertForbidden();
 
         // Admin Payroll tetap boleh mencetak preview PDF
         $this->actingAs($adminPayroll)->get(route('payroll.slip.pdf', $slipDosen->id))->assertOk();
 
-        // Setelah released, pemilik boleh melihat dan mengunduh
-        $this->actingAs($adminPayroll)->post(route('payroll.proses.release', $penggajian->id))->assertRedirect();
+        // Saat status locked, pegawai pemilik masih dilarang membuka slip
+        $this->actingAs($adminPayroll)->post(route('payroll.proses.lock', $penggajian->id))->assertSessionHas('success');
+        $this->actingAs($dosenUser)->get(route('slip-gaji.show', $slipDosen->id))->assertForbidden();
+
+        // Setelah released dari locked, pemilik boleh melihat dan mengunduh
+        $this->actingAs($adminPayroll)->post(route('payroll.proses.release', $penggajian->id))->assertSessionHas('success');
         $this->actingAs($dosenUser)->get(route('slip-gaji.show', $slipDosen->id))->assertOk();
         $this->actingAs($dosenUser)->get(route('slip-gaji.pdf', $slipDosen->id))->assertOk();
     }
@@ -256,6 +261,12 @@ class CrossModuleIntegrationTest extends TestCase
             'url' => route('pegawai.publik', $rekanSatuUnit->id),
         ]);
 
+        // 1b. Pegawai biasa tidak dapat menebak NIP rekan lewat kotak pencarian Direktori
+        $this->actingAs($dosenUser)
+            ->getJson('/api/pencarian-pegawai?q=' . urlencode($rekanSatuUnit->nip))
+            ->assertOk()
+            ->assertJsonMissing(['id' => $rekanSatuUnit->id]);
+
         // 2. Pegawai biasa bisa membuka Profil Publik rekan tanpa data sensitif (presensi/gaji/NIP/kontrak)
         $this->actingAs($dosenUser)
             ->get(route('pegawai.publik', $rekanSatuUnit->id))
@@ -271,17 +282,38 @@ class CrossModuleIntegrationTest extends TestCase
             ->get(route('pegawai.kartu', $rekanSatuUnit->id))
             ->assertForbidden();
 
-        // Di halaman Struktur Saya, rekan satu unit mengarah ke Profil Publik, bukan Kartu Profil lengkap
+        // Di halaman Struktur Saya, daftar atasan/bawahan/rekan hanya informasional (tidak bisa diklik masuk ke profil/kartu oleh role mana pun)
         $this->actingAs($dosenUser)
             ->get(route('struktur.saya'))
             ->assertOk()
-            ->assertSee($rekanSatuUnit->nama_lengkap)
-            ->assertSee(route('pegawai.publik', $rekanSatuUnit->id))
-            ->assertDontSee(route('pegawai.kartu', $rekanSatuUnit->id));
+            ->assertDontSee(route('pegawai.publik', $rekanSatuUnit->id))
+            ->assertDontSee(route('pegawai.kartu', $rekanSatuUnit->id))
+            ->assertDontSee(route('pegawai.publik', $atasan->pegawai->id))
+            ->assertDontSee(route('pegawai.kartu', $atasan->pegawai->id));
 
-        // 4. Pegawai biasa tetap bisa melihat Profil Lengkap & gaji miliknya sendiri
+        foreach ([$atasan, $pimpinan] as $roleUser) {
+            $this->actingAs($roleUser)
+                ->get(route('struktur.saya'))
+                ->assertOk()
+                ->assertDontSee(route('pegawai.publik', $rekanSatuUnit->id))
+                ->assertDontSee(route('pegawai.kartu', $rekanSatuUnit->id))
+                ->assertDontSee(route('pegawai.publik', $bawahanSi->id))
+                ->assertDontSee(route('pegawai.kartu', $bawahanSi->id));
+        }
+
+        // 4. Pegawai biasa hanya melihat gaji miliknya sendiri pada periode yang sudah dirilis (bukan draft/estimasi)
         $this->actingAs($dosenUser)
             ->get(route('pegawai.kartu', $bawahanSi->id))
+            ->assertOk()
+            ->assertDontSee('Total Gaji Bersih Diterima');
+
+        $periodeRilis = now()->subMonth();
+        $this->actingAs($dosenUser)
+            ->get(route('pegawai.kartu', [
+                'pegawai' => $bawahanSi->id,
+                'bulan' => $periodeRilis->month,
+                'tahun' => $periodeRilis->year,
+            ]))
             ->assertOk()
             ->assertSee('Total Gaji Bersih Diterima');
 

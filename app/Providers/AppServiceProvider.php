@@ -5,7 +5,10 @@ namespace App\Providers;
 use App\Models\BebanMengajar;
 use App\Models\Pegawai;
 use App\Models\PengajuanCuti;
+use App\Models\Penggajian;
 use App\Models\SlipGaji;
+use App\Observers\PenggajianObserver;
+use App\Observers\SlipGajiObserver;
 use App\Policies\BebanMengajarPolicy;
 use App\Policies\PegawaiPolicy;
 use App\Policies\PengajuanCutiPolicy;
@@ -24,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Carbon::setLocale('id');
+
+        Penggajian::observe(PenggajianObserver::class);
+        SlipGaji::observe(SlipGajiObserver::class);
 
         Gate::policy(Pegawai::class, PegawaiPolicy::class);
         Gate::policy(PengajuanCuti::class, PengajuanCutiPolicy::class);

@@ -21,11 +21,11 @@ use Illuminate\Support\Facades\Route;
 // Rute Autentikasi, RBAC, Master SDM & Approval Atasan (Bagian Mia - 24.N1.0042)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
     Route::get('/lupa-sandi', [AuthController::class, 'showForgotPassword'])->name('password.forgot');
-    Route::post('/lupa-sandi', [AuthController::class, 'sendResetToken'])->name('password.forgot.post');
+    Route::post('/lupa-sandi', [AuthController::class, 'sendResetToken'])->middleware('throttle:5,1')->name('password.forgot.post');
     Route::get('/reset-sandi', [AuthController::class, 'showResetForm'])->name('password.reset.form');
-    Route::post('/reset-sandi', [AuthController::class, 'resetPassword'])->name('password.reset.post');
+    Route::post('/reset-sandi', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1')->name('password.reset.post');
 });
 
 Route::middleware(['auth', 'active.user'])->group(function () {

@@ -16,17 +16,25 @@ class Penggajian extends Model
         'status',
         'total_pegawai',
         'total_anggaran',
+        'skipped_pegawai_json',
+        'konfirmasi_parsial',
         'diproses_oleh',
         'locked_at',
         'released_at',
+        'alasan_buka_kunci',
+        'unlocked_at',
+        'unlocked_by',
     ];
 
     protected function casts(): array
     {
         return [
-            'total_anggaran' => 'decimal:2',
+            'total_anggaran' => 'integer',
+            'skipped_pegawai_json' => 'array',
+            'konfirmasi_parsial' => 'boolean',
             'locked_at' => 'datetime',
             'released_at' => 'datetime',
+            'unlocked_at' => 'datetime',
         ];
     }
 
@@ -38,6 +46,11 @@ class Penggajian extends Model
     public function pemroses(): BelongsTo
     {
         return $this->belongsTo(User::class, 'diproses_oleh');
+    }
+
+    public function pembukaKunci(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'unlocked_by');
     }
 
     public function getPeriodeLabelAttribute(): string

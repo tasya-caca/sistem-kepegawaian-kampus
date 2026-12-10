@@ -35,6 +35,7 @@ class OperasionalAndPayrollSeeder extends Seeder
             ['toleransi_terlambat_menit', '15', 'presensi', 'Toleransi Terlambat (Menit)'],
             ['tahun_akademik_aktif', '2026/2027', 'akademik', 'Tahun Akademik Aktif'],
             ['semester_aktif', 'gasal', 'akademik', 'Semester Berjalan'],
+            ['kalender_semester_json', '{"gasal_awal":[8,9,10,11,12],"gasal_akhir":[1],"genap":[2,3,4,5,6,7]}', 'akademik', 'Pemetaan Bulan ke Semester (JSON)'],
         ];
 
         foreach ($pengaturans as $p) {
@@ -241,14 +242,14 @@ class OperasionalAndPayrollSeeder extends Seeder
         if (BebanMengajar::count() === 0) {
             $bulanIni = (int) $today->format('n');
             $tahunIni = (int) $today->format('Y');
-            $semAktif = $bulanIni >= 7 ? 'gasal' : 'genap';
-            $taAktif = $bulanIni >= 7 ? "{$tahunIni}/" . ($tahunIni + 1) : ($tahunIni - 1) . "/{$tahunIni}";
+            $periodeAktif = SalaryCalculatorService::resolveAkademikPeriod($bulanIni, $tahunIni);
+            $semAktif = $periodeAktif['semester'];
+            $taAktif = $periodeAktif['tahun_akademik'];
 
             $bulanLalu = $today->copy()->subMonth();
-            $semLalu = (int) $bulanLalu->format('n') >= 7 ? 'gasal' : 'genap';
-            $taLalu = (int) $bulanLalu->format('n') >= 7
-                ? $bulanLalu->year . '/' . ($bulanLalu->year + 1)
-                : ($bulanLalu->year - 1) . '/' . $bulanLalu->year;
+            $periodeLaluSem = SalaryCalculatorService::resolveAkademikPeriod((int) $bulanLalu->format('n'), (int) $bulanLalu->format('Y'));
+            $semLalu = $periodeLaluSem['semester'];
+            $taLalu = $periodeLaluSem['tahun_akademik'];
 
             $daftarMkSample = [
                 ['SI-204', 'Manajemen Proyek Sistem Informasi', 3, 'A'],
@@ -301,10 +302,8 @@ class OperasionalAndPayrollSeeder extends Seeder
             $penggajian = Penggajian::create([
                 'bulan' => $bulanPayroll,
                 'tahun' => $tahunPayroll,
-                'status' => 'released',
+                'status' => 'draft',
                 'diproses_oleh' => $adminPayrollUser?->id,
-                'locked_at' => now()->subDays(5),
-                'released_at' => now()->subDays(4),
             ]);
 
             $totalAnggaran = 0;
@@ -331,6 +330,7 @@ class OperasionalAndPayrollSeeder extends Seeder
                     'tunjangan_lain' => $calc['tunjangan_lain'],
                     'total_potongan' => $calc['total_potongan'],
                     'total_diterima' => $calc['total_diterima'],
+                    'potongan_melebihi_pendapatan' => $calc['potongan_melebihi_pendapatan'],
                     'rincian_json' => $calc['rincian'],
                 ]);
 
@@ -340,7 +340,16 @@ class OperasionalAndPayrollSeeder extends Seeder
             $penggajian->update([
                 'total_pegawai' => $allPegawai->count(),
                 'total_anggaran' => $totalAnggaran,
+                'status' => 'locked',
+                'locked_at' => now()->subDays(5),
             ]);
+
+            \App\Observers\PenggajianObserver::allowTransition(function () use ($penggajian) {
+                $penggajian->update([
+                    'status' => 'released',
+                    'released_at' => now()->subDays(4),
+                ]);
+            });
         }
 
         // 8. Pengumuman Internal, Notifikasi, Audit Log & Jadwal Shift Satpam

@@ -3,10 +3,15 @@
 namespace Tests\Feature;
 
 use App\Models\BebanMengajar;
+use App\Models\JadwalShift;
 use App\Models\JenisCuti;
+use App\Models\KalenderLibur;
+use App\Models\Pegawai;
 use App\Models\PengajuanCuti;
+use App\Models\Penggajian;
 use App\Models\Presensi;
 use App\Models\User;
+use Carbon\Carbon;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -133,5 +138,136 @@ class PresensiCutiSksTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertEquals('disetujui', $beban->fresh()->status_verifikasi);
+
+        // Input duplikat kode MK + kelas pada semester & TA yang sama ditolak dengan ramah
+        $this->actingAs($dosenUser)
+            ->post(route('sks.store'), [
+                'tahun_akademik' => '2026/2027',
+                'semester' => 'gasal',
+                'kode_mk' => 'si-999',
+                'nama_mk' => 'Duplikat MK',
+                'sks' => 3,
+                'kelas' => 'a',
+            ])
+            ->assertSessionHas('error');
+
+        // Atasan (Kaprodi) TIDAK boleh memverifikasi SKS miliknya sendiri (403)
+        $bebanKaprodi = BebanMengajar::create([
+            'pegawai_id' => $atasanUser->pegawai->id,
+            'tahun_akademik' => '2026/2027',
+            'semester' => 'gasal',
+            'kode_mk' => 'SI-KPD',
+            'nama_mk' => 'Kapita Selekta Kaprodi',
+            'sks' => 2,
+            'kelas' => 'A',
+            'status_verifikasi' => 'menunggu',
+        ]);
+
+        $this->actingAs($atasanUser)
+            ->post(route('atasan.sks.decide', $bebanKaprodi->id), ['status_verifikasi' => 'disetujui'])
+            ->assertForbidden();
+
+        // Pengajuan sendiri tidak muncul di inbox verifikasi SKS atasan
+        $this->actingAs($atasanUser)
+            ->get(route('atasan.sks.index'))
+            ->assertOk()
+            ->assertDontSee('SI-KPD');
+    }
+
+    public function test_command_presensi_alpa_harian_dan_proteksi_cuti_periode_terkunci(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 7, 23, 55, 0));
+
+        try {
+            $dosen = Pegawai::where('nip', '199208152020122001')->firstOrFail();
+            $kaprodi = Pegawai::where('nip', '198405102012081001')->firstOrFail();
+            $satpam = Pegawai::whereHas('unitKerja', fn ($q) => $q->where('kode', 'BAU-KAM'))->firstOrFail();
+            $jenisCuti = JenisCuti::where('kode', 'CT')->firstOrFail();
+
+            // Siapkan kondisi pengecualian pada Senin 2026-12-07 (bulan aktif belum dirilis):
+            // - Kaprodi sudah absen hadir
+            Presensi::where('pegawai_id', $kaprodi->id)->whereDate('tanggal', '2026-12-07')->delete();
+            Presensi::create(['pegawai_id' => $kaprodi->id, 'tanggal' => '2026-12-07', 'status' => 'hadir']);
+            // - Dosen punya cuti disetujui pada 2026-12-07
+            Presensi::where('pegawai_id', $dosen->id)->whereDate('tanggal', '2026-12-07')->delete();
+            PengajuanCuti::create([
+                'pegawai_id' => $dosen->id,
+                'jenis_cuti_id' => $jenisCuti->id,
+                'tanggal_mulai' => '2026-12-07',
+                'tanggal_selesai' => '2026-12-07',
+                'jumlah_hari' => 1,
+                'alasan' => 'Izin resmi',
+                'status' => 'disetujui',
+            ]);
+            // - Satpam punya jadwal shift libur
+            Presensi::where('pegawai_id', $satpam->id)->whereDate('tanggal', '2026-12-07')->delete();
+            JadwalShift::where('pegawai_id', $satpam->id)->whereDate('tanggal', '2026-12-07')->delete();
+            JadwalShift::create([
+                'pegawai_id' => $satpam->id,
+                'tanggal' => '2026-12-07',
+                'shift' => 'libur',
+            ]);
+
+            // Pegawai aktif lain tanpa absen ditandai alpa
+            $tendik = Pegawai::where('nip', '199409112021031004')->firstOrFail();
+            Presensi::where('pegawai_id', $tendik->id)->whereDate('tanggal', '2026-12-07')->delete();
+
+            // Jalankan command
+            $this->artisan('presensi:tandai-alpa', ['--tanggal' => '2026-12-07'])
+                ->assertSuccessful();
+
+            // Kaprodi tetap hadir, Dosen & Satpam TIDAK ditandai alpa
+            $this->assertSame('hadir', Presensi::where('pegawai_id', $kaprodi->id)->whereDate('tanggal', '2026-12-07')->value('status'));
+            $this->assertFalse(Presensi::where('pegawai_id', $dosen->id)->whereDate('tanggal', '2026-12-07')->where('status', 'alpa')->exists());
+            $this->assertFalse(Presensi::where('pegawai_id', $satpam->id)->whereDate('tanggal', '2026-12-07')->where('status', 'alpa')->exists());
+
+            $this->assertSame('alpa', Presensi::where('pegawai_id', $tendik->id)->whereDate('tanggal', '2026-12-07')->value('status'));
+
+            // Jalankan lagi pada hari yang sama -> idempotent
+            $this->artisan('presensi:tandai-alpa', ['--tanggal' => '2026-12-07'])
+                ->assertSuccessful();
+
+            // Akhir pekan (Minggu 2026-12-06) & hari libur (Selasa 2026-12-08) dilewati
+            Presensi::where('pegawai_id', $tendik->id)->whereDate('tanggal', '2026-12-06')->delete();
+            $this->artisan('presensi:tandai-alpa', ['--tanggal' => '2026-12-06'])
+                ->assertSuccessful();
+            $this->assertFalse(Presensi::whereDate('tanggal', '2026-12-06')->where('status', 'alpa')->exists());
+
+            Presensi::where('pegawai_id', $tendik->id)->whereDate('tanggal', '2026-12-08')->delete();
+            KalenderLibur::firstOrCreate(['tanggal' => '2026-12-08'], ['nama' => 'Libur Uji', 'jenis' => 'kampus']);
+            $this->artisan('presensi:tandai-alpa', ['--tanggal' => '2026-12-08'])
+                ->assertSuccessful();
+            $this->assertFalse(Presensi::whereDate('tanggal', '2026-12-08')->where('status', 'alpa')->exists());
+
+            // Tanggal pada bulan penggajian RELEASED (2026-11) dilewati oleh command
+            Presensi::where('pegawai_id', $tendik->id)->whereDate('tanggal', '2026-11-16')->delete();
+            $this->artisan('presensi:tandai-alpa', ['--tanggal' => '2026-11-16'])
+                ->assertSuccessful();
+            $this->assertFalse(Presensi::where('pegawai_id', $tendik->id)->whereDate('tanggal', '2026-11-16')->exists());
+
+            // Approval cuti yang menyentuh periode penggajian RELEASED/LOCKED ditolak
+            $periodeReleased = Penggajian::where('status', 'released')->firstOrFail();
+            $tglReleased = Carbon::create($periodeReleased->tahun, $periodeReleased->bulan, 10);
+            if ($tglReleased->isWeekend()) {
+                $tglReleased->next(Carbon::MONDAY);
+            }
+            $cutiLockedPeriod = PengajuanCuti::create([
+                'pegawai_id' => $dosen->id,
+                'jenis_cuti_id' => $jenisCuti->id,
+                'tanggal_mulai' => $tglReleased->format('Y-m-d'),
+                'tanggal_selesai' => $tglReleased->format('Y-m-d'),
+                'jumlah_hari' => 1,
+                'alasan' => 'Cuti susulan bulan terkunci',
+                'status' => 'menunggu',
+            ]);
+
+            $atasanUser = User::where('nip_nidn', '198405102012081001')->firstOrFail();
+            $this->actingAs($atasanUser)
+                ->post(route('atasan.cuti.decide', $cutiLockedPeriod->id), ['status' => 'disetujui'])
+                ->assertSessionHas('error');
+            $this->assertSame('menunggu', $cutiLockedPeriod->fresh()->status);
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 }

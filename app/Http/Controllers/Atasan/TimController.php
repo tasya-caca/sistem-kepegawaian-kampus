@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Atasan;
 use App\Http\Controllers\Controller;
 use App\Models\Pegawai;
 use App\Models\Presensi;
+use App\Support\CsvSanitizer;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\View\View;
@@ -49,15 +51,18 @@ class TimController extends Controller
 
         $filename = "Rekap_Presensi_Tim_{$bulan}_{$tahun}.csv";
 
-        return response()->streamDownload(function () use ($anggota, $bulan, $tahun) {
+        $awalBulan = Carbon::create($tahun, $bulan, 1)->startOfMonth()->toDateString();
+        $akhirBulan = Carbon::create($tahun, $bulan, 1)->endOfMonth()->toDateString();
+
+        return response()->streamDownload(function () use ($anggota, $awalBulan, $akhirBulan) {
             $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['NIP', 'Nama Pegawai', 'Unit Kerja', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa']);
             foreach ($anggota as $p) {
                 $logs = Presensi::where('pegawai_id', $p->id)
-                    ->whereMonth('tanggal', $bulan)
-                    ->whereYear('tanggal', $tahun)
+                    ->whereBetween('tanggal', [$awalBulan, $akhirBulan])
                     ->get();
-                fputcsv($out, [
+                fputcsv($out, CsvSanitizer::escapeRow([
                     $p->nip,
                     $p->nama_bergelar,
                     $p->unitKerja?->nama ?? '-',
@@ -66,7 +71,7 @@ class TimController extends Controller
                     $logs->where('status', 'izin')->count(),
                     $logs->where('status', 'sakit')->count(),
                     $logs->where('status', 'alpa')->count(),
-                ]);
+                ]));
             }
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);

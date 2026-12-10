@@ -85,7 +85,7 @@ class PegawaiFotoService
 
         $src = $raw !== false ? @imagecreatefromstring($raw) : false;
         if (! $src) {
-            return [(string) $raw, $ext];
+            throw new \RuntimeException('Berkas gambar tidak valid atau gagal diproses.');
         }
 
         $srcW = imagesx($src);

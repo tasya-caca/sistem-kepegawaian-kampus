@@ -1,10 +1,16 @@
-<x-layouts.app title="Laporan Terpadu" :breadcrumbs="[['label' => 'Laporan Eksekutif']]">
+<x-layouts.app title="Laporan Kehadiran & Kepegawaian" :breadcrumbs="[['label' => 'Laporan']]">
     <div class="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-            <h1 class="text-xl font-bold text-[#1A1A1A]">Laporan Kepegawaian, Kehadiran & Anggaran</h1>
-            <p class="text-xs text-gray-500 mt-1">Unduh laporan rekapitulasi resmi dalam format PDF maupun Spreadsheet (Excel CSV).</p>
+            <h1 class="text-xl font-bold text-[#1A1A1A]">Laporan Kepegawaian &amp; Kehadiran</h1>
+            <p class="text-xs text-gray-500 mt-1">Unduh rekapitulasi kehadiran pegawai resmi dalam format PDF maupun Spreadsheet (Excel CSV).</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
+            @if($bolehLihatLaporanGaji)
+                <a href="{{ route('laporan.gaji') }}"
+                   class="rounded-xl border border-[#1A1A1A] bg-white hover:bg-amber-50 text-[#1A1A1A] font-bold px-4 py-2 text-xs">
+                    Laporan Anggaran Gaji
+                </a>
+            @endif
             <a href="{{ route('laporan.pdf', ['bulan' => $bulan, 'tahun' => $tahun, 'unit_id' => $unitId]) }}"
                class="rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-4 py-2 text-xs">
                 Ekspor PDF
@@ -34,38 +40,13 @@
         </form>
     </x-card>
 
-    @if($bolehLihatGaji && $rekapGajiPerUnit->isNotEmpty())
-        <x-card title="Ringkasan Realisasi Gaji per Unit Kerja" class="mb-5">
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#F5F6F8]">
-                            <th class="py-3 px-4">Unit Kerja</th>
-                            <th class="py-3 px-4 text-center">Jumlah Pegawai</th>
-                            <th class="py-3 px-4 text-right">Total Realisasi Gaji</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @foreach($rekapGajiPerUnit as $rg)
-                            <tr>
-                                <td class="py-2.5 px-4 font-semibold">{{ $rg->unit_snapshot }}</td>
-                                <td class="py-2.5 px-4 text-center">{{ $rg->jumlah_pegawai }}</td>
-                                <td class="py-2.5 px-4 text-right font-bold">Rp {{ number_format($rg->total_anggaran, 0, ',', '.') }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </x-card>
-    @endif
-
-    <x-card title="Rekap Daftar Pegawai & Kehadiran ({{ $rekapKehadiran->count() }} Pegawai)">
+    <x-card title="Rekap Daftar Pegawai &amp; Kehadiran ({{ $rekapKehadiran->count() }} Pegawai)">
         <div class="overflow-x-auto">
             <table class="w-full text-xs text-left border-collapse">
                 <thead>
                     <tr class="border-b border-gray-200 uppercase text-gray-500 bg-[#F5F6F8]">
-                        <th class="py-3 px-4">NIP & Nama</th>
-                        <th class="py-3 px-4">Unit Kerja & Jabatan</th>
+                        <th class="py-3 px-4">NIP &amp; Nama</th>
+                        <th class="py-3 px-4">Unit Kerja &amp; Jabatan</th>
                         <th class="py-3 px-4 text-center">Hadir</th>
                         <th class="py-3 px-4 text-center">Terlambat</th>
                         <th class="py-3 px-4 text-center">Izin</th>

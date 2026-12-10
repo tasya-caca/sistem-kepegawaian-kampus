@@ -72,13 +72,18 @@ class GlobalSearchController extends Controller
         $query = Pegawai::with(['unitKerja', 'jabatans'])
             ->where('is_aktif', true);
 
+        $bolehCariNip = $request->user()?->hasAnyRole(['super_admin', 'admin_sdm', 'admin_payroll', 'pimpinan', 'atasan']) ?? false;
+
         if ($keyword !== '') {
-            $query->where(function ($q) use ($keyword) {
-                $q->where('nip', 'like', "%{$keyword}%")
-                    ->orWhere('nidn', 'like', "%{$keyword}%")
-                    ->orWhere('nama_lengkap', 'like', "%{$keyword}%")
+            $query->where(function ($q) use ($keyword, $bolehCariNip) {
+                $q->where('nama_lengkap', 'like', "%{$keyword}%")
                     ->orWhereHas('unitKerja', fn ($u) => $u->where('nama', 'like', "%{$keyword}%")->orWhere('kode', 'like', "%{$keyword}%"))
                     ->orWhereHas('jabatans', fn ($j) => $j->where('nama', 'like', "%{$keyword}%"));
+
+                if ($bolehCariNip) {
+                    $q->orWhere('nip', 'like', "%{$keyword}%")
+                        ->orWhere('nidn', 'like', "%{$keyword}%");
+                }
             });
         }
 

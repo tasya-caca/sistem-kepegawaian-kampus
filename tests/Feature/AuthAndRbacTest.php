@@ -99,16 +99,102 @@ class AuthAndRbacTest extends TestCase
             ->assertSee('Total Gaji Bersih Diterima');
 
         $payroll = User::where('nip_nidn', '199003202017042001')->first();
+        // Admin Payroll boleh melihat Kartu & Gaji, namun kontrak & presensi harian disembunyikan (hak minimum)
         $this->actingAs($payroll)
             ->get(route('pegawai.kartu', $targetPegawai->id))
             ->assertOk()
-            ->assertSee('Total Gaji Bersih Diterima');
+            ->assertSee('Total Gaji Bersih Diterima')
+            ->assertDontSee('Masa Kontrak')
+            ->assertDontSee('Status Presensi Hari Ini');
+
+        // Super Admin tidak membuka kartu detail pegawai lain (403); hanya Profil Publik
+        $superAdmin = User::where('nip_nidn', '198801012015011001')->first();
+        $this->actingAs($superAdmin)
+            ->get(route('pegawai.kartu', $targetPegawai->id))
+            ->assertForbidden();
+        $this->actingAs($superAdmin)
+            ->get(route('pegawai.publik', $targetPegawai->id))
+            ->assertOk();
 
         $owner = User::where('nip_nidn', '199208152020122001')->first();
+        // Periode bulan berjalan belum dirilis -> pemilik tidak boleh melihat rincian estimasi/draft
         $this->actingAs($owner)
             ->get(route('pegawai.kartu', $targetPegawai->id))
             ->assertOk()
+            ->assertDontSee('Total Gaji Bersih Diterima')
+            ->assertSee('belum dirilis');
+
+        // Periode yang sudah dirilis (bulan lalu) BOLEH dilihat pemilik
+        $periodeLalu = now()->subMonth();
+        $this->actingAs($owner)
+            ->get(route('pegawai.kartu', [
+                'pegawai' => $targetPegawai->id,
+                'bulan' => $periodeLalu->month,
+                'tahun' => $periodeLalu->year,
+            ]))
+            ->assertOk()
             ->assertSee('Total Gaji Bersih Diterima');
+    }
+
+    public function test_admin_sdm_tidak_boleh_eskalasi_role_dan_user_tidak_boleh_ubah_role_sendiri(): void
+    {
+        $adminSdm = User::where('nip_nidn', '198902142016032001')->first();
+        $superAdmin = User::where('nip_nidn', '198801012015011001')->first();
+        $pimpinan = User::where('nip_nidn', '197206152000031001')->first();
+        $payroll = User::where('nip_nidn', '199003202017042001')->first();
+        $dosenUser = User::where('nip_nidn', '199208152020122001')->first();
+
+        // Admin SDM tidak boleh menaikkan role pegawai biasa menjadi super_admin / admin_payroll / pimpinan
+        foreach (['super_admin', 'admin_payroll', 'pimpinan'] as $restricted) {
+            $this->actingAs($adminSdm)
+                ->patch(route('admin.users.role', $dosenUser->id), ['role' => $restricted])
+                ->assertForbidden();
+        }
+
+        // Admin SDM boleh mengubah role pegawai biasa ke atasan
+        $this->actingAs($adminSdm)
+            ->patch(route('admin.users.role', $dosenUser->id), ['role' => 'atasan'])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+        $this->assertTrue($dosenUser->fresh()->hasRole('atasan'));
+
+        // Admin SDM tidak boleh mengubah role, reset password, atau memblokir akun privileged
+        foreach ([$superAdmin, $pimpinan, $payroll] as $target) {
+            $this->actingAs($adminSdm)
+                ->patch(route('admin.users.role', $target->id), ['role' => 'pegawai'])
+                ->assertForbidden();
+            $this->actingAs($adminSdm)
+                ->post(route('admin.users.reset-password', $target->id))
+                ->assertForbidden();
+            $this->actingAs($adminSdm)
+                ->patch(route('admin.users.toggle-active', $target->id))
+                ->assertForbidden();
+        }
+
+        // Tidak ada yang boleh mengubah role atau memblokir akunnya sendiri (termasuk Super Admin)
+        $this->actingAs($superAdmin)
+            ->patch(route('admin.users.role', $superAdmin->id), ['role' => 'pegawai'])
+            ->assertForbidden();
+        $this->actingAs($superAdmin)
+            ->patch(route('admin.users.toggle-active', $superAdmin->id))
+            ->assertForbidden();
+
+        // Super Admin boleh mengubah role & status akun lain
+        $this->actingAs($superAdmin)
+            ->patch(route('admin.users.role', $dosenUser->id), ['role' => 'pegawai'])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+    }
+
+    public function test_throttle_lupa_sandi_dan_reset_sandi(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->post(route('password.forgot.post'), ['nip_nidn' => '199208152020122001'])
+                ->assertStatus(302);
+        }
+
+        $this->post(route('password.forgot.post'), ['nip_nidn' => '199208152020122001'])
+            ->assertStatus(429);
     }
 
     public function test_pencarian_global_autocomplete(): void

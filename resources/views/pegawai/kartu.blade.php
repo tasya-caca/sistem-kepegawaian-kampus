@@ -33,7 +33,7 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Kolom Kiri: Struktur Jabatan, Atasan, Masa Kontrak -->
+        {{-- Kolom Kiri: Struktur Jabatan, Atasan, dan Informasi Kepegawaian --}}
         <div class="space-y-5 lg:col-span-1">
             <x-card title="Posisi & Struktur Organisasi">
                 <div class="space-y-3 text-sm">
@@ -91,19 +91,23 @@
                             <div class="text-gray-500">Tanggal Masuk</div>
                             <div class="font-semibold">{{ $pegawai->tanggal_masuk?->translatedFormat('d M Y') }}</div>
                         </div>
-                        <div>
-                            <div class="text-gray-500">Masa Kontrak</div>
-                            @if($pegawai->kontrakAktif)
-                                <div class="font-semibold">s.d. {{ $pegawai->kontrakAktif->tanggal_selesai->translatedFormat('d M Y') }}</div>
-                            @else
-                                <div class="font-semibold capitalize">{{ $pegawai->status_kepegawaian === 'tetap' ? 'Pegawai Tetap' : '-' }}</div>
-                            @endif
-                        </div>
+                        @if($bolehLihatKontrak ?? true)
+                            <div>
+                                <div class="text-gray-500">Masa Kontrak</div>
+                                @if($pegawai->kontrakAktif)
+                                    <div class="font-semibold">s.d. {{ $pegawai->kontrakAktif->tanggal_selesai->translatedFormat('d M Y') }}</div>
+                                @else
+                                    <div class="font-semibold capitalize">{{ $pegawai->status_kepegawaian === 'tetap' ? 'Pegawai Tetap' : '-' }}</div>
+                                @endif
+                            </div>
+                        @endif
                     </div>
 
                     <div class="pt-2 border-t border-gray-100 text-xs space-y-1">
                         <div><span class="text-gray-500">Email:</span> <span class="font-medium">{{ $pegawai->email_institusi ?? '-' }}</span></div>
-                        <div><span class="text-gray-500">No. HP:</span> <span class="font-medium">{{ $pegawai->no_hp ?? '-' }}</span></div>
+                        @if($bolehLihatKontrak ?? true)
+                            <div><span class="text-gray-500">No. HP:</span> <span class="font-medium">{{ $pegawai->no_hp ?? '-' }}</span></div>
+                        @endif
                     </div>
                 </div>
             </x-card>
@@ -133,7 +137,7 @@
 
         <!-- Kolom Kanan: Presensi & Rincian Pendapatan (Sesuai Policy) -->
         <div class="space-y-5 lg:col-span-2">
-            <x-card title="Presensi Hari Ini & Rekap Bulan Berjalan">
+            <x-card :title="($bolehLihatPresensiHarian ?? true) ? 'Presensi Hari Ini & Rekap Bulan Berjalan' : 'Rekap Presensi Bulan Berjalan'">
                 <x-slot:actions>
                     <form method="GET" class="flex items-center gap-2 text-xs">
                         <select name="bulan" onchange="this.form.submit()" class="rounded-lg border border-gray-300 px-2 py-1">
@@ -149,20 +153,22 @@
                     </form>
                 </x-slot:actions>
 
-                <div class="mb-4 rounded-xl bg-[#F5F6F8] p-3.5 flex flex-wrap items-center justify-between gap-2">
-                    <div class="text-xs">
-                        <span class="text-gray-500">Status Presensi Hari Ini ({{ now()->translatedFormat('d M Y') }}):</span>
-                    </div>
-                    @if($presensiHariIni)
-                        <div class="flex items-center gap-2 text-xs">
-                            <x-badge :type="$presensiHariIni->status">{{ strtoupper($presensiHariIni->status) }}</x-badge>
-                            <span>Masuk: <strong>{{ $presensiHariIni->jam_masuk?->format('H:i') ?? '-' }}</strong></span>
-                            <span>Keluar: <strong>{{ $presensiHariIni->jam_keluar?->format('H:i') ?? '-' }}</strong></span>
+                @if($bolehLihatPresensiHarian ?? true)
+                    <div class="mb-4 rounded-xl bg-[#F5F6F8] p-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs">
+                            <span class="text-gray-500">Status Presensi Hari Ini ({{ now()->translatedFormat('d M Y') }}):</span>
                         </div>
-                    @else
-                        <x-badge type="neutral">Belum Absen Hari Ini</x-badge>
-                    @endif
-                </div>
+                        @if($presensiHariIni)
+                            <div class="flex items-center gap-2 text-xs">
+                                <x-badge :type="$presensiHariIni->status">{{ strtoupper($presensiHariIni->status) }}</x-badge>
+                                <span>Masuk: <strong>{{ $presensiHariIni->jam_masuk?->format('H:i') ?? '-' }}</strong></span>
+                                <span>Keluar: <strong>{{ $presensiHariIni->jam_keluar?->format('H:i') ?? '-' }}</strong></span>
+                            </div>
+                        @else
+                            <x-badge type="neutral">Belum Absen Hari Ini</x-badge>
+                        @endif
+                    </div>
+                @endif
 
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                     <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center">
@@ -189,12 +195,31 @@
             </x-card>
 
             @if($bolehLihatGaji && $rincianGaji)
+                @php
+                    $statusGaji = $rincianGaji['status_penggajian'] ?? 'estimasi';
+                    $badgeType = match ($statusGaji) {
+                        'released' => 'disetujui',
+                        'locked' => 'warning',
+                        'draft' => 'warning',
+                        default => 'neutral',
+                    };
+                    $badgeLabel = match ($statusGaji) {
+                        'released' => 'Dirilis (Slip Resmi)',
+                        'locked' => 'Terkunci (Locked)',
+                        'draft' => 'Draft',
+                        default => 'Simulasi / Estimasi',
+                    };
+                @endphp
                 <x-card title="Rincian Pendapatan & Tunjangan" subtitle="Periode {{ \Carbon\Carbon::create()->month($bulan)->translatedFormat('F') }} {{ $tahun }}">
                     <x-slot:actions>
-                        <x-badge :type="$rincianGaji['is_snapshot'] ? 'disetujui' : 'warning'">
-                            {{ $rincianGaji['is_snapshot'] ? 'Slip Resmi Terkunci' : 'Simulasi / Estimasi' }}
-                        </x-badge>
+                        <x-badge :type="$badgeType">{{ $badgeLabel }}</x-badge>
                     </x-slot:actions>
+
+                    @if($rincianGaji['potongan_melebihi_pendapatan'] ?? false)
+                        <div class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+                            <strong>Perhatian:</strong> Total potongan melebihi total pendapatan pada periode ini (selisih Rp {{ number_format($rincianGaji['selisih_defisit'] ?? ($rincianGaji['rincian']['selisih_defisit'] ?? 0), 0, ',', '.') }}), sehingga total diterima dibulatkan menjadi Rp 0.
+                        </div>
+                    @endif
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div class="rounded-xl border border-gray-200 p-4">
@@ -234,6 +259,19 @@
                         </div>
                     </div>
                 </x-card>
+            @elseif($bolehLihatGaji && ($gajiBelumRilis ?? false))
+                <x-card title="Rincian Pendapatan & Tunjangan" subtitle="Periode {{ \Carbon\Carbon::create()->month($bulan)->translatedFormat('F') }} {{ $tahun }}">
+                    <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900 flex items-center gap-3">
+                        <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Rincian gaji periode ini belum dirilis oleh Admin Payroll (BAK). Rincian gaji pribadi hanya dapat dilihat setelah status periode berstatus <strong>Dirilis (Released)</strong>.</span>
+                    </div>
+                </x-card>
+            @elseif($bolehLihatGaji && !empty($gajiError))
+                <x-card title="Rincian Pendapatan & Tunjangan" subtitle="Periode {{ \Carbon\Carbon::create()->month($bulan)->translatedFormat('F') }} {{ $tahun }}">
+                    <div class="rounded-xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-800">
+                        <strong>Komponen gaji belum lengkap:</strong> {{ $gajiError }}
+                    </div>
+                </x-card>
             @else
                 <x-card title="Informasi Finansial">
                     <div class="rounded-xl bg-[#F5F6F8] border border-gray-200 p-4 text-xs text-gray-600 flex items-center gap-3">
@@ -243,7 +281,7 @@
                 </x-card>
             @endif
 
-            @if($pegawai->riwayatJabatan->isNotEmpty())
+            @if(($bolehLihatKontrak ?? true) && $pegawai->riwayatJabatan->isNotEmpty())
                 <x-card title="Riwayat Jabatan & Mutasi">
                     <div class="space-y-2 text-xs">
                         @foreach($pegawai->riwayatJabatan as $rw)

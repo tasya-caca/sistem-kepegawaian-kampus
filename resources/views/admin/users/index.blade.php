@@ -44,16 +44,27 @@
                             </td>
                             <td class="py-3 px-4 text-xs text-gray-600">{{ $u->pegawai?->unitKerja?->nama ?? '-' }}</td>
                             <td class="py-3 px-4">
-                                <form action="{{ route('admin.users.role', $u->id) }}" method="POST" class="flex items-center gap-1.5">
-                                    @csrf
-                                    @method('PATCH')
-                                    <select name="role" class="rounded-lg border border-gray-300 px-2 py-1 text-xs">
-                                        @foreach($roles as $r)
-                                            <option value="{{ $r->name }}" @selected($u->hasRole($r->name))>{{ $r->name }}</option>
-                                        @endforeach
-                                    </select>
-                                    <button type="submit" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-[#FFD500] text-xs font-semibold cursor-pointer">Simpan</button>
-                                </form>
+                                @php
+                                    $isActorSuperAdmin = auth()->user()->hasRole('super_admin');
+                                    $isTargetPrivileged = $u->hasAnyRole(\App\Http\Controllers\Admin\UserAccountController::PRIVILEGED_ROLES);
+                                    $isTargetAdminSdm = $u->hasRole('admin_sdm');
+                                    $canManageRole = $u->id !== auth()->id() && ($isActorSuperAdmin || (! $isTargetPrivileged && ! $isTargetAdminSdm));
+                                    $canManageSecurity = $u->id !== auth()->id() && ($isActorSuperAdmin || ! $isTargetPrivileged);
+                                @endphp
+                                @if($canManageRole)
+                                    <form action="{{ route('admin.users.role', $u->id) }}" method="POST" class="flex items-center gap-1.5">
+                                        @csrf
+                                        @method('PATCH')
+                                        <select name="role" class="rounded-lg border border-gray-300 px-2 py-1 text-xs">
+                                            @foreach($assignableRoles as $r)
+                                                <option value="{{ $r->name }}" @selected($u->hasRole($r->name))>{{ $r->name }}</option>
+                                            @endforeach
+                                        </select>
+                                        <button type="submit" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-[#FFD500] text-xs font-semibold cursor-pointer">Simpan</button>
+                                    </form>
+                                @else
+                                    <x-badge type="unika">{{ $u->getRoleNames()->first() ?? 'pegawai' }}</x-badge>
+                                @endif
                             </td>
                             <td class="py-3 px-4">
                                 <x-badge :type="$u->is_active ? 'aktif' : 'nonaktif'">{{ $u->is_active ? 'Aktif' : 'Diblokir' }}</x-badge>
@@ -62,18 +73,22 @@
                                 @endif
                             </td>
                             <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-                                @if(auth()->user()->hasRole('super_admin') && $u->pegawai?->foto_path)
+                                @if($isActorSuperAdmin && $u->pegawai?->foto_path)
                                     <form action="{{ route('admin.users.reset-foto', $u->id) }}" method="POST" class="inline" onsubmit="return confirm('Reset foto profil {{ $u->name }} kembali ke avatar inisial?')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Reset Foto</button>
                                     </form>
                                 @endif
-                                <form action="{{ route('admin.users.reset-password', $u->id) }}" method="POST" class="inline" onsubmit="return confirm('Reset kata sandi {{ $u->name }} ke Password123!?')">
-                                    @csrf
-                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-800 cursor-pointer">Reset Sandi</button>
-                                </form>
-                                @if($u->id !== auth()->id())
+                                @if($canManageSecurity || $u->id === auth()->id())
+                                    @if($isActorSuperAdmin || ! $isTargetPrivileged)
+                                        <form action="{{ route('admin.users.reset-password', $u->id) }}" method="POST" class="inline" onsubmit="return confirm('Reset kata sandi {{ $u->name }} ke Password123!?')">
+                                            @csrf
+                                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-800 cursor-pointer">Reset Sandi</button>
+                                        </form>
+                                    @endif
+                                @endif
+                                @if($canManageSecurity)
                                     <form action="{{ route('admin.users.toggle-active', $u->id) }}" method="POST" class="inline">
                                         @csrf
                                         @method('PATCH')

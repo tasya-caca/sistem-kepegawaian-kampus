@@ -74,6 +74,17 @@ class Pegawai extends Model
     {
         return $this->belongsToMany(Jabatan::class, 'pegawai_jabatan')
             ->withPivot(['id', 'unit_kerja_id', 'is_utama', 'tanggal_mulai', 'tanggal_selesai', 'nomor_sk'])
+            ->where(function ($q) {
+                $q->whereNull('pegawai_jabatan.tanggal_selesai')
+                    ->orWhere('pegawai_jabatan.tanggal_selesai', '>=', now()->toDateString());
+            })
+            ->withTimestamps();
+    }
+
+    public function semuaJabatans(): BelongsToMany
+    {
+        return $this->belongsToMany(Jabatan::class, 'pegawai_jabatan')
+            ->withPivot(['id', 'unit_kerja_id', 'is_utama', 'tanggal_mulai', 'tanggal_selesai', 'nomor_sk'])
             ->withTimestamps();
     }
 
@@ -94,7 +105,10 @@ class Pegawai extends Model
 
     public function kontrakAktif(): HasOne
     {
-        return $this->hasOne(Kontrak::class, 'pegawai_id')->where('status', 'aktif')->latest('tanggal_selesai');
+        return $this->hasOne(Kontrak::class, 'pegawai_id')
+            ->where('status', 'aktif')
+            ->whereDate('tanggal_selesai', '>=', now()->toDateString())
+            ->latest('tanggal_selesai');
     }
 
     public function presensi(): HasMany

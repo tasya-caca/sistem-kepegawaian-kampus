@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AuditLog;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class AuditLoggerService
 {
@@ -28,7 +29,7 @@ class AuditLoggerService
                 'created_at' => now(),
             ]);
         } catch (\Throwable $e) {
-            // Jangan menghentikan proses utama jika pencatatan log gagal
+            Log::error('Gagal mencatat audit log: ' . $e->getMessage(), ['aksi' => $aksi]);
         }
     }
 }

@@ -29,6 +29,7 @@ Route::middleware(['auth', 'active.user'])->group(function () {
         Route::get('/proses', [PayrollProcessController::class, 'index'])->name('proses.index');
         Route::post('/proses/generate', [PayrollProcessController::class, 'generate'])->name('proses.generate');
         Route::post('/proses/{penggajian}/lock', [PayrollProcessController::class, 'lock'])->name('proses.lock');
+        Route::post('/proses/{penggajian}/unlock', [PayrollProcessController::class, 'unlock'])->name('proses.unlock');
         Route::post('/proses/{penggajian}/release', [PayrollProcessController::class, 'release'])->name('proses.release');
         Route::get('/proses/{penggajian}/export', [PayrollProcessController::class, 'exportExcelCsv'])->name('proses.export');
         Route::get('/slip/{slip}/pdf', [PayrollProcessController::class, 'downloadPdf'])->name('slip.pdf');
@@ -42,5 +43,11 @@ Route::middleware(['auth', 'active.user'])->group(function () {
         Route::get('/', [LaporanController::class, 'index'])->name('index');
         Route::get('/pdf', [LaporanController::class, 'exportPdf'])->name('pdf');
         Route::get('/excel', [LaporanController::class, 'exportExcelCsv'])->name('excel');
+        Route::get('/gaji', [LaporanController::class, 'salaryIndex'])
+            ->middleware('role:pimpinan|admin_payroll')
+            ->name('gaji');
+        Route::get('/gaji/excel', [LaporanController::class, 'exportSalaryCsv'])
+            ->middleware('role:pimpinan|admin_payroll')
+            ->name('gaji.excel');
     });
 });
