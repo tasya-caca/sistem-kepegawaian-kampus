@@ -26,7 +26,7 @@ class StorePegawaiRequest extends FormRequest
             'alamat' => ['nullable', 'string'],
             'no_hp' => ['nullable', 'string', 'max:30'],
             'email_institusi' => ['required', 'email', 'max:150', 'unique:users,email'],
-            'foto' => ['nullable', 'image', 'max:2048'],
+            'foto' => UpdateFotoProfilRequest::fotoRules(false),
             'tipe_pegawai' => ['required', Rule::in(['dosen', 'tendik'])],
             'status_kepegawaian' => ['required', Rule::in(['tetap', 'tidak_tetap', 'kontrak'])],
             'unit_kerja_id' => ['required', 'exists:unit_kerja,id'],
@@ -46,7 +46,7 @@ class StorePegawaiRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
+        return array_merge(UpdateFotoProfilRequest::fotoMessages(), [
             'nip.required' => 'NIP wajib diisi.',
             'nip.unique' => 'NIP sudah terdaftar.',
             'nidn.unique' => 'NIDN sudah terdaftar.',
@@ -56,6 +56,6 @@ class StorePegawaiRequest extends FormRequest
             'unit_kerja_id.required' => 'Unit kerja wajib dipilih.',
             'tanggal_masuk.required' => 'Tanggal masuk wajib diisi.',
             'jabatan_ids.required' => 'Minimal pilih satu jabatan.',
-        ];
+        ]);
     }
 }

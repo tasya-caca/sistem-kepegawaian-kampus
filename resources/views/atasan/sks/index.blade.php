@@ -33,8 +33,13 @@
                         @foreach($daftarSks as $b)
                             <tr class="hover:bg-gray-50">
                                 <td class="py-3 px-4">
-                                    <div class="font-semibold">{{ $b->pegawai->nama_bergelar }}</div>
-                                    <div class="text-xs text-gray-500">{{ $b->pegawai->unitKerja?->nama }}</div>
+                                    <div class="flex items-center gap-3">
+                                        <x-avatar :pegawai="$b->pegawai" size="sm" />
+                                        <div>
+                                            <div class="font-semibold">{{ $b->pegawai->nama_bergelar }}</div>
+                                            <div class="text-xs text-gray-500">{{ $b->pegawai->unitKerja?->nama }}</div>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td class="py-3 px-4">
                                     <div class="font-semibold">{{ $b->nama_mk }}</div>

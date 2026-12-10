@@ -12,7 +12,19 @@ class PegawaiPolicy
         return true;
     }
 
-    public function view(User $user, Pegawai $pegawai): bool
+    /**
+     * Semua pengguna terautentikasi dapat melihat Profil Publik pegawai aktif di Direktori.
+     */
+    public function viewPublic(User $user, Pegawai $pegawai): bool
+    {
+        return (bool) $pegawai->is_aktif || $this->viewFull($user, $pegawai);
+    }
+
+    /**
+     * Profil lengkap (presensi, kontrak, NIP/NIDN, riwayat) hanya untuk pemilik,
+     * Atasan (bawahan langsungnya), Admin SDM, Admin Payroll, Pimpinan, dan Super Admin.
+     */
+    public function viewFull(User $user, Pegawai $pegawai): bool
     {
         if ($user->hasAnyRole(['super_admin', 'admin_sdm', 'admin_payroll', 'pimpinan'])) {
             return true;
@@ -23,12 +35,15 @@ class PegawaiPolicy
         }
 
         if ($user->hasRole('atasan') && $user->pegawai) {
-            // Atasan dapat melihat bawahan langsung atau pegawai di unitnya
-            return $pegawai->atasan_id === $user->pegawai->id
-                || $pegawai->unit_kerja_id === $user->pegawai->unit_kerja_id;
+            return $pegawai->atasan_id === $user->pegawai->id;
         }
 
-        return true; // Pencarian pegawai terpusat sesuai role tetap dapat membuka profil non-finansial
+        return false;
+    }
+
+    public function view(User $user, Pegawai $pegawai): bool
+    {
+        return $this->viewPublic($user, $pegawai);
     }
 
     public function create(User $user): bool
@@ -46,12 +61,35 @@ class PegawaiPolicy
         return $user->hasRole('admin_sdm');
     }
 
+    public function updateFoto(User $user, Pegawai $pegawai): bool
+    {
+        if ($user->hasRole('admin_sdm')) {
+            return true;
+        }
+
+        return $user->pegawai && $user->pegawai->id === $pegawai->id;
+    }
+
+    public function deleteFoto(User $user, Pegawai $pegawai): bool
+    {
+        if ($user->hasAnyRole(['super_admin', 'admin_sdm'])) {
+            return true;
+        }
+
+        return $user->pegawai && $user->pegawai->id === $pegawai->id;
+    }
+
     /**
      * Rincian gaji HANYA tampil untuk Pimpinan, Admin Payroll, dan pemilik data.
      * Atasan, Admin SDM, dan Super Admin DILARANG melihat rincian gaji orang lain.
      */
-    public function viewGaji(User $user, Pegawai $pegawai): bool
+    public function viewSalary(User $user, Pegawai $pegawai): bool
     {
         return $user->canViewGaji($pegawai);
+    }
+
+    public function viewGaji(User $user, Pegawai $pegawai): bool
+    {
+        return $this->viewSalary($user, $pegawai);
     }
 }

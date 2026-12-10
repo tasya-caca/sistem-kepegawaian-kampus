@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ChangePasswordRequest;
+use App\Http\Requests\UpdateFotoProfilRequest;
 use App\Models\User;
 use App\Services\AuditLoggerService;
+use App\Services\PegawaiFotoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
@@ -19,27 +22,40 @@ class ProfileController extends Controller
         return view('profile.show', compact('user'));
     }
 
-    public function updateProfile(Request $request): RedirectResponse
+    public function updateProfile(UpdateFotoProfilRequest $request, PegawaiFotoService $fotoService): RedirectResponse
     {
         $user = $request->user();
         $pegawai = $user->pegawai;
-
-        $validated = $request->validate([
-            'no_hp' => ['nullable', 'string', 'max:30'],
-            'alamat' => ['nullable', 'string'],
-            'foto' => ['nullable', 'image', 'max:2048'],
-        ]);
+        $data = $request->validated();
 
         if ($pegawai) {
+            Gate::authorize('updateFoto', $pegawai);
+
+            $pegawai->update([
+                'no_hp' => $data['no_hp'] ?? $pegawai->no_hp,
+                'alamat' => $data['alamat'] ?? $pegawai->alamat,
+            ]);
+
             if ($request->hasFile('foto')) {
-                $path = $request->file('foto')->store('foto-pegawai', 'public');
-                $validated['foto_path'] = $path;
+                $fotoService->upload($request->file('foto'), $pegawai, $user->id);
             }
-            unset($validated['foto']);
-            $pegawai->update($validated);
         }
 
         return back()->with('success', 'Profil Anda berhasil diperbarui.');
+    }
+
+    public function destroyFoto(Request $request, PegawaiFotoService $fotoService): RedirectResponse
+    {
+        $pegawai = $request->user()->pegawai;
+        abort_if(! $pegawai, 403, 'Profil pegawai tidak ditemukan.');
+
+        Gate::authorize('deleteFoto', $pegawai);
+
+        if (! $fotoService->delete($pegawai, 'HAPUS_FOTO_PEGAWAI', $request->user()->id)) {
+            return back()->with('warning', 'Tidak ada foto profil yang perlu dihapus.');
+        }
+
+        return back()->with('success', 'Foto profil berhasil dihapus dan dikembalikan ke avatar inisial.');
     }
 
     public function updatePassword(ChangePasswordRequest $request): RedirectResponse

@@ -21,21 +21,24 @@
             <div class="space-y-4">
                 @foreach($daftarCuti as $c)
                     <div class="rounded-xl border border-gray-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                        <div class="space-y-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-bold text-sm text-[#1A1A1A]">{{ $c->pegawai->nama_bergelar }}</span>
-                                <x-badge :type="$c->status">{{ ucfirst($c->status) }}</x-badge>
-                                <x-badge type="neutral">{{ $c->jenisCuti->nama }}</x-badge>
+                        <div class="flex items-start gap-3">
+                            <x-avatar :pegawai="$c->pegawai" size="md" class="mt-0.5" />
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-sm text-[#1A1A1A]">{{ $c->pegawai->nama_bergelar }}</span>
+                                    <x-badge :type="$c->status">{{ ucfirst($c->status) }}</x-badge>
+                                    <x-badge type="neutral">{{ $c->jenisCuti->nama }}</x-badge>
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    {{ $c->pegawai->unitKerja?->nama }} &middot;
+                                    {{ $c->tanggal_mulai->translatedFormat('d M Y') }} s.d. {{ $c->tanggal_selesai->translatedFormat('d M Y') }}
+                                    (<strong>{{ $c->jumlah_hari }} hari kerja</strong>)
+                                </div>
+                                <p class="text-xs text-gray-700 mt-1">Alasan: {{ $c->alasan }}</p>
+                                @if($c->lampiran_path)
+                                    <a href="{{ asset('storage/' . $c->lampiran_path) }}" target="_blank" class="inline-block text-xs text-sky-700 underline mt-1">Lihat Dokumen Lampiran</a>
+                                @endif
                             </div>
-                            <div class="text-xs text-gray-500">
-                                {{ $c->pegawai->unitKerja?->nama }} &middot;
-                                {{ $c->tanggal_mulai->translatedFormat('d M Y') }} s.d. {{ $c->tanggal_selesai->translatedFormat('d M Y') }}
-                                (<strong>{{ $c->jumlah_hari }} hari kerja</strong>)
-                            </div>
-                            <p class="text-xs text-gray-700 mt-1">Alasan: {{ $c->alasan }}</p>
-                            @if($c->lampiran_path)
-                                <a href="{{ asset('storage/' . $c->lampiran_path) }}" target="_blank" class="inline-block text-xs text-sky-700 underline mt-1">Lihat Dokumen Lampiran</a>
-                            @endif
                         </div>
 
                         @if($c->status === 'menunggu')

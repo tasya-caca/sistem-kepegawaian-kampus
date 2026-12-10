@@ -34,8 +34,13 @@
                     @foreach($users as $u)
                         <tr class="hover:bg-gray-50">
                             <td class="py-3 px-4">
-                                <div class="font-semibold text-[#1A1A1A]">{{ $u->name }}</div>
-                                <div class="font-mono text-xs text-gray-500">{{ $u->nip_nidn }} &middot; {{ $u->email }}</div>
+                                <div class="flex items-center gap-3">
+                                    <x-avatar :pegawai="$u->pegawai" :name="$u->name" size="sm" />
+                                    <div>
+                                        <div class="font-semibold text-[#1A1A1A]">{{ $u->name }}</div>
+                                        <div class="font-mono text-xs text-gray-500">{{ $u->nip_nidn }} &middot; {{ $u->email }}</div>
+                                    </div>
+                                </div>
                             </td>
                             <td class="py-3 px-4 text-xs text-gray-600">{{ $u->pegawai?->unitKerja?->nama ?? '-' }}</td>
                             <td class="py-3 px-4">
@@ -57,6 +62,13 @@
                                 @endif
                             </td>
                             <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                                @if(auth()->user()->hasRole('super_admin') && $u->pegawai?->foto_path)
+                                    <form action="{{ route('admin.users.reset-foto', $u->id) }}" method="POST" class="inline" onsubmit="return confirm('Reset foto profil {{ $u->name }} kembali ke avatar inisial?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Reset Foto</button>
+                                    </form>
+                                @endif
                                 <form action="{{ route('admin.users.reset-password', $u->id) }}" method="POST" class="inline" onsubmit="return confirm('Reset kata sandi {{ $u->name }} ke Password123!?')">
                                     @csrf
                                     <button type="submit" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-800 cursor-pointer">Reset Sandi</button>

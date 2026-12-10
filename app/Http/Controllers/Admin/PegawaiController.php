@@ -11,9 +11,11 @@ use App\Models\RiwayatJabatan;
 use App\Models\UnitKerja;
 use App\Models\User;
 use App\Services\AuditLoggerService;
+use App\Services\PegawaiFotoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
@@ -68,11 +70,11 @@ class PegawaiController extends Controller
         return view('admin.pegawai.create', compact('units', 'jabatans', 'atasans', 'roles'));
     }
 
-    public function store(StorePegawaiRequest $request): RedirectResponse
+    public function store(StorePegawaiRequest $request, PegawaiFotoService $fotoService): RedirectResponse
     {
         $data = $request->validated();
 
-        DB::transaction(function () use ($request, $data) {
+        DB::transaction(function () use ($request, $data, $fotoService) {
             $userId = null;
             if ($request->boolean('buat_akun', true)) {
                 $user = User::create([
@@ -87,10 +89,6 @@ class PegawaiController extends Controller
                 $userId = $user->id;
             }
 
-            $fotoPath = $request->hasFile('foto')
-                ? $request->file('foto')->store('foto-pegawai', 'public')
-                : null;
-
             $pegawai = Pegawai::create([
                 'user_id' => $userId,
                 'nip' => $data['nip'],
@@ -104,7 +102,7 @@ class PegawaiController extends Controller
                 'alamat' => $data['alamat'] ?? null,
                 'no_hp' => $data['no_hp'] ?? null,
                 'email_institusi' => $data['email_institusi'],
-                'foto_path' => $fotoPath,
+                'foto_path' => null,
                 'tipe_pegawai' => $data['tipe_pegawai'],
                 'status_kepegawaian' => $data['status_kepegawaian'],
                 'unit_kerja_id' => $data['unit_kerja_id'],
@@ -141,6 +139,10 @@ class PegawaiController extends Controller
             }
             $pegawai->jabatans()->sync($syncData);
 
+            if ($request->hasFile('foto')) {
+                $fotoService->upload($request->file('foto'), $pegawai, $request->user()->id);
+            }
+
             AuditLoggerService::log('TAMBAH_PEGAWAI', Pegawai::class, $pegawai->id, null, $pegawai->toArray());
         });
 
@@ -158,12 +160,14 @@ class PegawaiController extends Controller
         return view('admin.pegawai.edit', compact('pegawai', 'units', 'jabatans', 'atasans'));
     }
 
-    public function update(UpdatePegawaiRequest $request, Pegawai $pegawai): RedirectResponse
+    public function update(UpdatePegawaiRequest $request, Pegawai $pegawai, PegawaiFotoService $fotoService): RedirectResponse
     {
+        Gate::authorize('updateFoto', $pegawai);
+
         $data = $request->validated();
         $oldSnapshot = $pegawai->load('jabatans')->toArray();
 
-        DB::transaction(function () use ($request, $data, $pegawai, $oldSnapshot) {
+        DB::transaction(function () use ($request, $data, $pegawai, $oldSnapshot, $fotoService) {
             $updatePayload = [
                 'nip' => $data['nip'],
                 'nidn' => $data['nidn'] ?? null,
@@ -188,12 +192,12 @@ class PegawaiController extends Controller
                 'is_aktif' => $request->boolean('is_aktif', true),
             ];
 
-            if ($request->hasFile('foto')) {
-                $updatePayload['foto_path'] = $request->file('foto')->store('foto-pegawai', 'public');
-            }
-
             $oldUnitId = $pegawai->unit_kerja_id;
             $pegawai->update($updatePayload);
+
+            if ($request->hasFile('foto')) {
+                $fotoService->upload($request->file('foto'), $pegawai, $request->user()->id);
+            }
 
             if ($pegawai->user) {
                 $pegawai->user->update([
@@ -252,5 +256,16 @@ class PegawaiController extends Controller
 
         return redirect()->route('admin.pegawai.index')
             ->with('success', 'Pegawai telah dinonaktifkan (diarsipkan).');
+    }
+
+    public function destroyFoto(Request $request, Pegawai $pegawai, PegawaiFotoService $fotoService): RedirectResponse
+    {
+        Gate::authorize('deleteFoto', $pegawai);
+
+        if (! $fotoService->delete($pegawai, 'HAPUS_FOTO_PEGAWAI', $request->user()->id)) {
+            return back()->with('warning', 'Pegawai tersebut belum memiliki foto yang diunggah.');
+        }
+
+        return back()->with('success', "Foto profil {$pegawai->nama_lengkap} berhasil dihapus.");
     }
 }

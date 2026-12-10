@@ -35,6 +35,7 @@ Route::middleware(['auth', 'active.user'])->group(function () {
 
     Route::get('/profil', [ProfileController::class, 'show'])->name('profil.show');
     Route::put('/profil', [ProfileController::class, 'updateProfile'])->name('profil.update');
+    Route::delete('/profil/foto', [ProfileController::class, 'destroyFoto'])->name('profil.foto.destroy');
     Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
 
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
@@ -58,6 +59,7 @@ Route::middleware(['auth', 'active.user'])->group(function () {
         Route::get('/pegawai/template', [PegawaiExcelController::class, 'template'])->name('pegawai.template');
         Route::post('/pegawai/import', [PegawaiExcelController::class, 'import'])->name('pegawai.import');
         Route::resource('pegawai', PegawaiController::class)->except(['show']);
+        Route::delete('/pegawai/{pegawai}/foto', [PegawaiController::class, 'destroyFoto'])->name('pegawai.foto.destroy');
         Route::post('/pegawai/{pegawai}/kontrak', [KontrakController::class, 'store'])->name('pegawai.kontrak.store');
         Route::put('/kontrak/{kontrak}', [KontrakController::class, 'update'])->name('kontrak.update');
         Route::resource('unit-kerja', UnitKerjaController::class)->only(['index', 'store', 'update', 'destroy']);
@@ -75,6 +77,9 @@ Route::middleware(['auth', 'active.user'])->group(function () {
         Route::patch('/{user}/role', [UserAccountController::class, 'updateRole'])->name('role');
         Route::patch('/{user}/toggle-active', [UserAccountController::class, 'toggleActive'])->name('toggle-active');
         Route::post('/{user}/reset-password', [UserAccountController::class, 'resetPassword'])->name('reset-password');
+        Route::delete('/{user}/reset-foto', [UserAccountController::class, 'resetFoto'])
+            ->middleware('role:super_admin')
+            ->name('reset-foto');
     });
 
     Route::prefix('superadmin')->name('superadmin.')->middleware('role:super_admin')->group(function () {

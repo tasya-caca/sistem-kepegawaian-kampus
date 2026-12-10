@@ -225,4 +225,87 @@ class CrossModuleIntegrationTest extends TestCase
                 ->exists()
         );
     }
+
+    public function test_direktori_pegawai_profil_publik_vs_profil_lengkap_dan_gaji(): void
+    {
+        $dosenUser = User::where('nip_nidn', '199208152020122001')->first(); // Dr. Aulia Rahmawati (pegawai)
+        $rekanSatuUnit = Pegawai::where('nip', '198506182012031026')->first(); // Bambang Wicaksono (bukan bawahan atasan SI)
+        $bawahanSi = $dosenUser->pegawai; // Dr. Aulia (bawahan langsung Kaprodi SI)
+        $atasan = User::where('nip_nidn', '198405102012081001')->first(); // Kaprodi SI
+        $pimpinan = User::where('nip_nidn', '197206152000031001')->first(); // Rektor
+
+        $this->assertNotNull($rekanSatuUnit);
+
+        // 1. Pegawai biasa bisa mencari semua pegawai di Direktori & Autocomplete tanpa membocorkan NIP rekan
+        $this->actingAs($dosenUser)
+            ->get(route('pencarian.index', ['q' => 'Bambang']))
+            ->assertOk()
+            ->assertSee('Direktori Pegawai')
+            ->assertSee($rekanSatuUnit->nama_lengkap)
+            ->assertSee(route('pegawai.publik', $rekanSatuUnit->id))
+            ->assertDontSee($rekanSatuUnit->nip)
+            ->assertDontSee(route('pegawai.kartu', $rekanSatuUnit->id));
+
+        $autoRes = $this->actingAs($dosenUser)
+            ->getJson('/api/pencarian-pegawai?q=' . urlencode($rekanSatuUnit->nama_lengkap))
+            ->assertOk();
+        $autoRes->assertJsonFragment([
+            'id' => $rekanSatuUnit->id,
+            'nip' => null,
+            'can_view_full' => false,
+            'url' => route('pegawai.publik', $rekanSatuUnit->id),
+        ]);
+
+        // 2. Pegawai biasa bisa membuka Profil Publik rekan tanpa data sensitif (presensi/gaji/NIP/kontrak)
+        $this->actingAs($dosenUser)
+            ->get(route('pegawai.publik', $rekanSatuUnit->id))
+            ->assertOk()
+            ->assertSee($rekanSatuUnit->nama_bergelar)
+            ->assertSee('Profil Publik Direktori')
+            ->assertDontSee($rekanSatuUnit->nip)
+            ->assertDontSee('Total Gaji Bersih Diterima')
+            ->assertDontSee('Status Presensi Hari Ini');
+
+        // 3. Pegawai biasa DITOLAK (403) saat mencoba mengakses URL Kartu Profil Lengkap rekan
+        $this->actingAs($dosenUser)
+            ->get(route('pegawai.kartu', $rekanSatuUnit->id))
+            ->assertForbidden();
+
+        // Di halaman Struktur Saya, rekan satu unit mengarah ke Profil Publik, bukan Kartu Profil lengkap
+        $this->actingAs($dosenUser)
+            ->get(route('struktur.saya'))
+            ->assertOk()
+            ->assertSee($rekanSatuUnit->nama_lengkap)
+            ->assertSee(route('pegawai.publik', $rekanSatuUnit->id))
+            ->assertDontSee(route('pegawai.kartu', $rekanSatuUnit->id));
+
+        // 4. Pegawai biasa tetap bisa melihat Profil Lengkap & gaji miliknya sendiri
+        $this->actingAs($dosenUser)
+            ->get(route('pegawai.kartu', $bawahanSi->id))
+            ->assertOk()
+            ->assertSee('Total Gaji Bersih Diterima');
+
+        // 5. Atasan bisa melihat Profil Lengkap bawahan langsung (termasuk NIP & presensi), tapi BUKAN gaji
+        $this->actingAs($atasan)
+            ->get(route('pegawai.kartu', $bawahanSi->id))
+            ->assertOk()
+            ->assertSee($bawahanSi->nip)
+            ->assertSee('Status Presensi Hari Ini')
+            ->assertSee('Rincian gaji bersifat rahasia')
+            ->assertDontSee('Total Gaji Bersih Diterima');
+
+        // Atasan tidak boleh membuka Kartu Profil Lengkap pegawai di luar bawahannya (403)
+        $nonBawahan = Pegawai::where('nip', '199301282019081011')->first(); // Staf BMSI
+        $this->actingAs($atasan)
+            ->get(route('pegawai.kartu', $nonBawahan->id))
+            ->assertForbidden();
+
+        // 6. Pimpinan dapat melihat Profil Lengkap beserta rincian gaji siapa pun
+        $this->actingAs($pimpinan)
+            ->get(route('pegawai.kartu', $bawahanSi->id))
+            ->assertOk()
+            ->assertSee($bawahanSi->nip)
+            ->assertSee('Status Presensi Hari Ini')
+            ->assertSee('Total Gaji Bersih Diterima');
+    }
 }

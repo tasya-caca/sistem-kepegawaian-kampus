@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'active.user'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/pegawai/{pegawai}/kartu', [PegawaiProfileCardController::class, 'show'])->name('pegawai.kartu');
+    Route::get('/pegawai/{pegawai}/profil-publik', [PegawaiProfileCardController::class, 'showPublic'])->name('pegawai.publik');
 
     Route::get('/slip-gaji', [SlipGajiController::class, 'index'])->name('slip-gaji.index');
     Route::get('/slip-gaji/{slip}', [SlipGajiController::class, 'show'])->name('slip-gaji.show');

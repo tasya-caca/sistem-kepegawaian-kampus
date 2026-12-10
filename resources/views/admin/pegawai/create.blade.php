@@ -57,9 +57,17 @@
                     <input type="text" name="no_hp" value="{{ old('no_hp') }}" placeholder="0812..."
                            class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1">Foto Profil</label>
-                    <input type="file" name="foto" accept="image/*" class="w-full text-xs text-gray-600">
+                <div x-data="{ previewUrl: null }">
+                    <label class="block text-xs font-semibold mb-1">Foto Profil (JPG/PNG/WEBP, maks. 2 MB)</label>
+                    <div class="flex items-center gap-3">
+                        <template x-if="previewUrl">
+                            <img :src="previewUrl" alt="Pratinjau foto" class="w-12 h-12 rounded-full object-cover ring-2 ring-[#FFD500] shrink-0">
+                        </template>
+                        <input type="file" name="foto" accept="image/jpeg,image/png,image/webp"
+                               @change="previewUrl = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
+                               class="w-full text-xs text-gray-600">
+                    </div>
+                    @error('foto') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
             </div>
         </x-card>

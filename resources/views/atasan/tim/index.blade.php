@@ -47,8 +47,13 @@
                         @foreach($rekap as $row)
                             <tr class="hover:bg-gray-50">
                                 <td class="py-3 px-4">
-                                    <div class="font-semibold text-[#1A1A1A]">{{ $row['pegawai']->nama_bergelar }}</div>
-                                    <div class="text-xs text-gray-500">{{ $row['pegawai']->unitKerja?->nama }} &middot; {{ $row['pegawai']->ringkasan_jabatan }}</div>
+                                    <div class="flex items-center gap-3">
+                                        <x-avatar :pegawai="$row['pegawai']" size="sm" />
+                                        <div>
+                                            <div class="font-semibold text-[#1A1A1A]">{{ $row['pegawai']->nama_bergelar }}</div>
+                                            <div class="text-xs text-gray-500">{{ $row['pegawai']->unitKerja?->nama }} &middot; {{ $row['pegawai']->ringkasan_jabatan }}</div>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td class="py-3 px-4 text-center font-bold text-emerald-700">{{ $row['hadir'] }}</td>
                                 <td class="py-3 px-4 text-center font-bold text-amber-700">{{ $row['terlambat'] }}</td>

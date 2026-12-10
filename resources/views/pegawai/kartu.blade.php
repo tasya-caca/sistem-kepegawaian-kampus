@@ -1,18 +1,11 @@
 <x-layouts.app title="Kartu Profil Pegawai — {{ $pegawai->nama_lengkap }}"
-    :breadcrumbs="[['label' => 'Pencarian Pegawai', 'url' => route('pencarian.index')], ['label' => 'Kartu Profil']]">
+    :breadcrumbs="[['label' => 'Direktori Pegawai', 'url' => route('pencarian.index')], ['label' => 'Kartu Profil']]">
 
     <!-- Header Kartu Profil -->
     <div class="bg-[#1A1A1A] text-white rounded-2xl p-6 mb-5 border-b-4 border-[#FFD500] shadow-sm">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="flex items-center gap-4">
-                @if($pegawai->foto_path)
-                    <img src="{{ asset('storage/' . $pegawai->foto_path) }}" alt="{{ $pegawai->nama_lengkap }}"
-                         class="w-20 h-20 rounded-2xl object-cover border-2 border-[#FFD500]">
-                @else
-                    <div class="w-20 h-20 rounded-2xl bg-[#FFD500] text-[#1A1A1A] font-bold text-2xl flex items-center justify-center shrink-0">
-                        {{ strtoupper(substr($pegawai->nama_lengkap, 0, 2)) }}
-                    </div>
-                @endif
+                <x-avatar :pegawai="$pegawai" size="xl" :border="true" />
                 <div>
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                         <x-badge type="unika">{{ strtoupper($pegawai->tipe_pegawai) }}</x-badge>
@@ -78,7 +71,12 @@
                     <div>
                         <div class="text-xs text-gray-500">Atasan Langsung</div>
                         @if($pegawai->atasan)
-                            <a href="{{ route('pegawai.kartu', $pegawai->atasan->id) }}"
+                            @php
+                                $atasanCardUrl = auth()->user()->can('viewFull', $pegawai->atasan)
+                                    ? route('pegawai.kartu', $pegawai->atasan->id)
+                                    : route('pegawai.publik', $pegawai->atasan->id);
+                            @endphp
+                            <a href="{{ $atasanCardUrl }}"
                                class="mt-1 block rounded-xl border border-gray-200 px-3 py-2 hover:bg-amber-50">
                                 <div class="text-xs font-semibold text-[#1A1A1A]">{{ $pegawai->atasan->nama_bergelar }}</div>
                                 <div class="text-[11px] text-gray-500">{{ $pegawai->atasan->ringkasan_jabatan }}</div>
@@ -114,9 +112,18 @@
                 <x-card title="Bawahan Langsung ({{ $pegawai->bawahan->count() }})">
                     <div class="space-y-2 max-h-60 overflow-y-auto">
                         @foreach($pegawai->bawahan as $b)
-                            <a href="{{ route('pegawai.kartu', $b->id) }}" class="block px-3 py-2 rounded-xl bg-[#F5F6F8] hover:bg-amber-50 text-xs">
+                            @php
+                                $bawahanCardUrl = auth()->user()->can('viewFull', $b)
+                                    ? route('pegawai.kartu', $b->id)
+                                    : route('pegawai.publik', $b->id);
+                            @endphp
+                            <a href="{{ $bawahanCardUrl }}" class="block px-3 py-2 rounded-xl bg-[#F5F6F8] hover:bg-amber-50 text-xs">
                                 <div class="font-semibold text-[#1A1A1A]">{{ $b->nama_bergelar }}</div>
-                                <div class="text-gray-500">{{ $b->nip }}</div>
+                                @if(auth()->user()->can('viewFull', $b))
+                                    <div class="text-gray-500">{{ $b->nip }}</div>
+                                @else
+                                    <div class="text-gray-500">{{ $b->ringkasan_jabatan }}</div>
+                                @endif
                             </a>
                         @endforeach
                     </div>

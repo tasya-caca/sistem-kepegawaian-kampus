@@ -20,9 +20,43 @@
       x-data="{
           sidebarOpen: window.innerWidth >= 1024,
           mobileMenu: false,
-          toast: { show: {{ session('success') || session('error') || session('warning') ? 'true' : 'false' }}, message: @js(session('success') ?? session('error') ?? session('warning') ?? ''), type: @js(session('error') ? 'error' : (session('warning') ? 'warning' : 'success')) }
+          toast: { show: {{ session('success') || session('error') || session('warning') ? 'true' : 'false' }}, message: @js(session('success') ?? session('error') ?? session('warning') ?? ''), type: @js(session('error') ? 'error' : (session('warning') ? 'warning' : 'success')) },
+          lightbox: { open: false, src: null, initials: '', bg: '#1A1A1A', text: '#FFD500', name: '', sub: '' }
       }"
-      x-init="if(toast.show){ setTimeout(() => toast.show = false, 4500) }">
+      x-init="if(toast.show){ setTimeout(() => toast.show = false, 4500) }"
+      @open-avatar-lightbox.window="lightbox = { open: true, ...$event.detail }"
+      @keydown.escape.window="lightbox.open = false">
+
+    <!-- Modal Lightbox Foto Profil -->
+    <div x-show="lightbox.open" x-cloak x-transition
+         @click="lightbox.open = false"
+         class="fixed inset-0 z-[60] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div @click.stop class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-gray-200 relative text-center">
+            <button type="button" @click="lightbox.open = false"
+                    aria-label="Tutup pratinjau foto"
+                    class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#F5F6F8] hover:bg-[#FFD500] text-[#1A1A1A] font-bold flex items-center justify-center cursor-pointer">
+                &times;
+            </button>
+            <div class="flex flex-col items-center pt-2">
+                <template x-if="lightbox.src">
+                    <img :src="lightbox.src" :alt="lightbox.name"
+                         class="w-64 h-64 sm:w-72 sm:h-72 rounded-2xl object-cover border-2 border-[#FFD500] shadow-md">
+                </template>
+                <template x-if="!lightbox.src">
+                    <div class="w-48 h-48 rounded-full flex items-center justify-center font-bold text-5xl border-4 border-[#FFD500] shadow-md select-none"
+                         :style="`background-color: ${lightbox.bg}; color: ${lightbox.text};`"
+                         x-text="lightbox.initials">
+                    </div>
+                </template>
+                <h3 class="mt-4 text-base font-bold text-[#1A1A1A]" x-text="lightbox.name"></h3>
+                <p class="text-xs text-gray-500 mt-1" x-show="lightbox.sub" x-text="lightbox.sub"></p>
+                <button type="button" @click="lightbox.open = false"
+                        class="mt-4 rounded-xl bg-[#1A1A1A] hover:bg-black text-[#FFD500] font-semibold px-5 py-2 text-xs cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Toast Notification -->
     <div x-show="toast.show" x-cloak
@@ -83,9 +117,9 @@
                 </a>
 
                 <a href="{{ route('pencarian.index') }}"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('pencarian.*') || request()->routeIs('pegawai.kartu') ? 'bg-[#FFD500] text-[#1A1A1A] font-semibold' : 'text-gray-300 hover:bg-white/10 hover:text-white' }}">
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('pencarian.*') || request()->routeIs('pegawai.kartu') || request()->routeIs('pegawai.publik') ? 'bg-[#FFD500] text-[#1A1A1A] font-semibold' : 'text-gray-300 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    <span x-show="sidebarOpen" class="truncate">Pencarian Pegawai</span>
+                    <span x-show="sidebarOpen" class="truncate">Direktori Pegawai</span>
                 </a>
 
                 @if($pegawaiUser)
@@ -335,7 +369,7 @@
                          @click.outside="open = false">
                         <form action="{{ route('pencarian.index') }}" method="GET" class="relative">
                             <input type="text" name="q" x-model="q" @input.debounce.250ms="search()"
-                                   placeholder="Cari NIP / Nama / Unit Kerja / Jabatan..."
+                                   placeholder="Cari Direktori: Nama / NIP / Unit / Jabatan..."
                                    class="w-full rounded-xl border border-gray-200 bg-[#F5F6F8] pl-9 pr-4 py-2 text-sm focus:bg-white focus:border-[#FFD500] focus:outline-none">
                             <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                         </form>
@@ -350,13 +384,29 @@
                                 <div class="p-3 text-xs text-gray-500">Tidak ada pegawai yang cocok.</div>
                             </template>
                             <template x-for="item in results" :key="item.id">
-                                <a :href="item.url" class="block px-4 py-2.5 hover:bg-amber-50 border-b border-gray-100 last:border-0">
-                                    <div class="flex items-center justify-between">
-                                        <span class="font-semibold text-sm text-[#1A1A1A]" x-text="item.nama"></span>
-                                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-medium" x-text="item.tipe"></span>
-                                    </div>
-                                    <div class="text-xs text-gray-500 mt-0.5">
-                                        <span x-text="item.nip"></span> &middot; <span x-text="item.unit"></span> &middot; <span x-text="item.jabatan"></span>
+                                <a :href="item.url" class="flex items-center gap-3 px-4 py-2.5 hover:bg-amber-50 border-b border-gray-100 last:border-0">
+                                    <template x-if="item.foto_url">
+                                        <img :src="item.foto_url" :alt="item.nama"
+                                             @click.stop.prevent="$dispatch('open-avatar-lightbox', { src: item.foto_url, initials: item.initials, bg: item.avatar_bg, text: item.avatar_text, name: item.nama, sub: (item.nip ? item.nip + ' · ' : '') + item.unit })"
+                                             class="w-8 h-8 rounded-full object-cover shrink-0 border border-black/10 hover:ring-2 hover:ring-[#FFD500]">
+                                    </template>
+                                    <template x-if="!item.foto_url">
+                                        <span @click.stop.prevent="$dispatch('open-avatar-lightbox', { src: null, initials: item.initials, bg: item.avatar_bg, text: item.avatar_text, name: item.nama, sub: (item.nip ? item.nip + ' · ' : '') + item.unit })"
+                                              :style="`background-color: ${item.avatar_bg}; color: ${item.avatar_text};`"
+                                              class="w-8 h-8 rounded-full font-bold text-[11px] inline-flex items-center justify-center shrink-0 hover:ring-2 hover:ring-[#FFD500]"
+                                              x-text="item.initials"></span>
+                                    </template>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-semibold text-sm text-[#1A1A1A] truncate" x-text="item.nama"></span>
+                                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-medium shrink-0" x-text="item.tipe"></span>
+                                        </div>
+                                        <div class="text-xs text-gray-500 mt-0.5 truncate">
+                                            <template x-if="item.nip">
+                                                <span><span x-text="item.nip"></span> &middot; </span>
+                                            </template>
+                                            <span x-text="item.unit"></span> &middot; <span x-text="item.jabatan"></span>
+                                        </div>
                                     </div>
                                 </a>
                             </template>
@@ -378,19 +428,20 @@
                     </a>
 
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false">
-                        <button @click="open = !open" class="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 hover:bg-gray-100">
-                            <div class="w-8 h-8 rounded-full bg-[#1A1A1A] text-[#FFD500] font-bold text-xs flex items-center justify-center">
-                                {{ strtoupper(substr($user->name, 0, 2)) }}
-                            </div>
+                        <button @click="open = !open" class="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 hover:bg-gray-100 cursor-pointer">
+                            <x-avatar :pegawai="$pegawaiUser" :name="$user->name" size="sm" :lightbox="false" />
                             <div class="hidden sm:block text-left leading-tight">
                                 <div class="text-xs font-semibold text-[#1A1A1A] max-w-[140px] truncate">{{ $user->name }}</div>
                                 <div class="text-[11px] text-gray-500">{{ $user->nip_nidn }}</div>
                             </div>
                         </button>
-                        <div x-show="open" x-cloak class="absolute right-0 mt-2 w-56 bg-white rounded-xl border border-gray-200 shadow-lg py-1.5 z-50">
-                            <div class="px-4 py-2 border-b border-gray-100">
-                                <div class="text-xs font-semibold truncate">{{ $user->name }}</div>
-                                <div class="text-[11px] text-gray-500">{{ $user->roleLabel() }}</div>
+                        <div x-show="open" x-cloak class="absolute right-0 mt-2 w-60 bg-white rounded-xl border border-gray-200 shadow-lg py-1.5 z-50">
+                            <div class="px-4 py-2.5 border-b border-gray-100 flex items-center gap-2.5">
+                                <x-avatar :pegawai="$pegawaiUser" :name="$user->name" size="sm" />
+                                <div class="min-w-0">
+                                    <div class="text-xs font-semibold truncate">{{ $user->name }}</div>
+                                    <div class="text-[11px] text-gray-500">{{ $user->roleLabel() }}</div>
+                                </div>
                             </div>
                             <a href="{{ route('profil.show') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Profil & Ganti Sandi</a>
                             @if($pegawaiUser)

@@ -1,12 +1,26 @@
 <x-layouts.app title="Ubah Data Pegawai"
     :breadcrumbs="[['label' => 'Master Pegawai', 'url' => route('admin.pegawai.index')], ['label' => 'Ubah Pegawai']]">
 
-    <div class="mb-5 flex items-center justify-between">
-        <div>
-            <h1 class="text-xl font-bold text-[#1A1A1A]">Ubah Data: {{ $pegawai->nama_bergelar }}</h1>
-            <p class="text-xs text-gray-500 mt-1">Perubahan unit kerja atau jabatan akan otomatis tercatat di Riwayat Kepegawaian & Audit Log.</p>
+    <div class="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-4">
+            <x-avatar :pegawai="$pegawai" size="xl" :border="true" />
+            <div>
+                <h1 class="text-xl font-bold text-[#1A1A1A]">Ubah Data: {{ $pegawai->nama_bergelar }}</h1>
+                <p class="text-xs text-gray-500 mt-1">Perubahan unit kerja atau jabatan akan otomatis tercatat di Riwayat Kepegawaian & Audit Log.</p>
+            </div>
         </div>
-        <a href="{{ route('pegawai.kartu', $pegawai->id) }}" class="rounded-xl border border-gray-300 bg-white px-4 py-2 text-xs font-semibold">Lihat Kartu Profil</a>
+        <div class="flex items-center gap-2">
+            @if($pegawai->foto_path)
+                <form action="{{ route('admin.pegawai.foto.destroy', $pegawai->id) }}" method="POST" onsubmit="return confirm('Hapus foto profil pegawai ini?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 px-3.5 py-2 text-xs font-semibold cursor-pointer">
+                        Hapus Foto
+                    </button>
+                </form>
+            @endif
+            <a href="{{ route('pegawai.kartu', $pegawai->id) }}" class="rounded-xl border border-gray-300 bg-white px-4 py-2 text-xs font-semibold">Lihat Kartu Profil</a>
+        </div>
     </div>
 
     <form action="{{ route('admin.pegawai.update', $pegawai->id) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
@@ -51,9 +65,17 @@
                     <label class="block text-xs font-semibold mb-1">No. HP</label>
                     <input type="text" name="no_hp" value="{{ old('no_hp', $pegawai->no_hp) }}" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1">Ganti Foto Profil</label>
-                    <input type="file" name="foto" accept="image/*" class="w-full text-xs text-gray-600">
+                <div x-data="{ previewUrl: null }">
+                    <label class="block text-xs font-semibold mb-1">Ganti Foto Profil (JPG/PNG/WEBP, maks. 2 MB)</label>
+                    <div class="flex items-center gap-3">
+                        <template x-if="previewUrl">
+                            <img :src="previewUrl" alt="Pratinjau foto baru" class="w-12 h-12 rounded-full object-cover ring-2 ring-[#FFD500] shrink-0">
+                        </template>
+                        <input type="file" name="foto" accept="image/jpeg,image/png,image/webp"
+                               @change="previewUrl = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
+                               class="w-full text-xs text-gray-600">
+                    </div>
+                    @error('foto') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
             </div>
         </x-card>

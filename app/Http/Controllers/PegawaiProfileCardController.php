@@ -13,7 +13,7 @@ class PegawaiProfileCardController extends Controller
 {
     public function show(Request $request, Pegawai $pegawai, SalaryCalculatorService $calculator): View
     {
-        Gate::authorize('view', $pegawai);
+        Gate::authorize('viewFull', $pegawai);
 
         $pegawai->load([
             'unitKerja.parent',
@@ -46,18 +46,12 @@ class PegawaiProfileCardController extends Controller
         ];
 
         // Rincian gaji HANYA dihitung/ditampilkan untuk Pimpinan, Admin Payroll, dan pemilik data
-        $bolehLihatGaji = Gate::allows('viewGaji', $pegawai);
+        $bolehLihatGaji = Gate::allows('viewSalary', $pegawai);
         $rincianGaji = $bolehLihatGaji
             ? $calculator->calculateForPegawai($pegawai, $bulan, $tahun)
             : null;
 
-        // Bangun rantai hierarki unit kerja ke atas
-        $jalurUnit = [];
-        $cursor = $pegawai->unitKerja;
-        while ($cursor) {
-            array_unshift($jalurUnit, $cursor);
-            $cursor = $cursor->parent;
-        }
+        $jalurUnit = $this->buildJalurUnit($pegawai);
 
         return view('pegawai.kartu', compact(
             'pegawai',
@@ -69,5 +63,41 @@ class PegawaiProfileCardController extends Controller
             'bulan',
             'tahun'
         ));
+    }
+
+    /**
+     * Tampilkan Profil Publik Direktori (hanya informasi publik kampus, tanpa presensi/gaji/data pribadi).
+     */
+    public function showPublic(Pegawai $pegawai): View
+    {
+        Gate::authorize('viewPublic', $pegawai);
+
+        $pegawai->load([
+            'unitKerja.parent',
+            'jabatans',
+            'atasan.jabatans',
+        ]);
+
+        $jalurUnit = $this->buildJalurUnit($pegawai);
+        $bolehLihatLengkap = Gate::allows('viewFull', $pegawai);
+
+        return view('pegawai.publik', compact('pegawai', 'jalurUnit', 'bolehLihatLengkap'));
+    }
+
+    /**
+     * Bangun rantai hierarki unit kerja dari atas ke unit pegawai.
+     *
+     * @return array<int, \App\Models\UnitKerja>
+     */
+    protected function buildJalurUnit(Pegawai $pegawai): array
+    {
+        $jalurUnit = [];
+        $cursor = $pegawai->unitKerja;
+        while ($cursor) {
+            array_unshift($jalurUnit, $cursor);
+            $cursor = $cursor->parent;
+        }
+
+        return $jalurUnit;
     }
 }

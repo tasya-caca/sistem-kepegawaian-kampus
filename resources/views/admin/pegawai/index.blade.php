@@ -91,8 +91,13 @@
                         @foreach($pegawais as $p)
                             <tr class="hover:bg-gray-50">
                                 <td class="py-3 px-4">
-                                    <div class="font-semibold text-[#1A1A1A]">{{ $p->nama_bergelar }}</div>
-                                    <div class="text-xs font-mono text-gray-500">{{ $p->nip }} {{ $p->nidn ? '· NIDN ' . $p->nidn : '' }}</div>
+                                    <div class="flex items-center gap-3">
+                                        <x-avatar :pegawai="$p" size="sm" />
+                                        <div>
+                                            <div class="font-semibold text-[#1A1A1A]">{{ $p->nama_bergelar }}</div>
+                                            <div class="text-xs font-mono text-gray-500">{{ $p->nip }} {{ $p->nidn ? '· NIDN ' . $p->nidn : '' }}</div>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td class="py-3 px-4 text-xs text-gray-700">{{ $p->unitKerja?->nama ?? '-' }}</td>
                                 <td class="py-3 px-4 text-xs text-gray-700">{{ $p->ringkasan_jabatan }}</td>

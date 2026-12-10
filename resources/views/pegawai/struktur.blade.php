@@ -33,9 +33,19 @@
             <div class="mb-5">
                 <div class="text-xs font-semibold text-gray-500 mb-2">Atasan Langsung</div>
                 @if($pegawai->atasan)
-                    <a href="{{ route('pegawai.kartu', $pegawai->atasan->id) }}" class="block rounded-xl border border-gray-200 p-3.5 hover:bg-amber-50">
-                        <div class="font-bold text-sm text-[#1A1A1A]">{{ $pegawai->atasan->nama_bergelar }}</div>
-                        <div class="text-xs text-gray-500 mt-0.5">{{ $pegawai->atasan->ringkasan_jabatan }}</div>
+                    @php
+                        $atasanUrl = auth()->user()->can('viewFull', $pegawai->atasan)
+                            ? route('pegawai.kartu', $pegawai->atasan->id)
+                            : route('pegawai.publik', $pegawai->atasan->id);
+                    @endphp
+                    <a href="{{ $atasanUrl }}" class="block rounded-xl border border-gray-200 p-3.5 hover:bg-amber-50">
+                        <div class="flex items-center gap-3">
+                            <x-avatar :pegawai="$pegawai->atasan" size="sm" :sub="$pegawai->atasan->ringkasan_jabatan" />
+                            <div class="min-w-0">
+                                <div class="font-bold text-sm text-[#1A1A1A] truncate">{{ $pegawai->atasan->nama_bergelar }}</div>
+                                <div class="text-xs text-gray-500 mt-0.5 truncate">{{ $pegawai->atasan->ringkasan_jabatan }}</div>
+                            </div>
+                        </div>
                     </a>
                 @else
                     <div class="text-xs text-gray-500 rounded-xl bg-[#F5F6F8] p-3">Langsung di bawah Pimpinan / Yayasan Sandjojo</div>
@@ -45,9 +55,19 @@
             <div>
                 <div class="text-xs font-semibold text-gray-500 mb-2">Bawahan Langsung ({{ $pegawai->bawahan->count() }})</div>
                 @forelse($pegawai->bawahan as $b)
-                    <a href="{{ route('pegawai.kartu', $b->id) }}" class="block rounded-xl bg-[#F5F6F8] hover:bg-amber-50 p-3 mb-2 text-xs">
-                        <div class="font-semibold text-[#1A1A1A]">{{ $b->nama_bergelar }}</div>
-                        <div class="text-gray-500">{{ $b->ringkasan_jabatan }}</div>
+                    @php
+                        $bawahanUrl = auth()->user()->can('viewFull', $b)
+                            ? route('pegawai.kartu', $b->id)
+                            : route('pegawai.publik', $b->id);
+                    @endphp
+                    <a href="{{ $bawahanUrl }}" class="block rounded-xl bg-[#F5F6F8] hover:bg-amber-50 p-3 mb-2 text-xs">
+                        <div class="flex items-center gap-2.5">
+                            <x-avatar :pegawai="$b" size="sm" :sub="$b->ringkasan_jabatan" />
+                            <div class="min-w-0">
+                                <div class="font-semibold text-[#1A1A1A] truncate">{{ $b->nama_bergelar }}</div>
+                                <div class="text-gray-500 truncate">{{ $b->ringkasan_jabatan }}</div>
+                            </div>
+                        </div>
                     </a>
                 @empty
                     <p class="text-xs text-gray-400">Tidak memiliki bawahan langsung.</p>
@@ -61,9 +81,19 @@
             @else
                 <div class="space-y-2 max-h-80 overflow-y-auto">
                     @foreach($rekanUnit as $r)
-                        <a href="{{ route('pegawai.kartu', $r->id) }}" class="block rounded-xl bg-[#F5F6F8] hover:bg-amber-50 p-3 text-xs">
-                            <div class="font-semibold text-[#1A1A1A]">{{ $r->nama_bergelar }}</div>
-                            <div class="text-gray-500">{{ $r->ringkasan_jabatan }}</div>
+                        @php
+                            $rekanUrl = auth()->user()->can('viewFull', $r)
+                                ? route('pegawai.kartu', $r->id)
+                                : route('pegawai.publik', $r->id);
+                        @endphp
+                        <a href="{{ $rekanUrl }}" class="block rounded-xl bg-[#F5F6F8] hover:bg-amber-50 p-3 text-xs">
+                            <div class="flex items-center gap-2.5">
+                                <x-avatar :pegawai="$r" size="sm" :sub="$r->ringkasan_jabatan" />
+                                <div class="min-w-0">
+                                    <div class="font-semibold text-[#1A1A1A] truncate">{{ $r->nama_bergelar }}</div>
+                                    <div class="text-gray-500 truncate">{{ $r->ringkasan_jabatan }}</div>
+                                </div>
+                            </div>
                         </a>
                     @endforeach
                 </div>

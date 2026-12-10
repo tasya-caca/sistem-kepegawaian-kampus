@@ -1,15 +1,18 @@
 <x-layouts.app title="Dashboard" :breadcrumbs="[['label' => 'Dashboard']]">
     <!-- Sambutan -->
     <div class="bg-[#1A1A1A] text-white rounded-2xl p-6 mb-6 border-b-4 border-[#FFD500] flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#FFD500] text-[#1A1A1A] text-[11px] font-bold mb-2">
-                {{ $user->roleLabel() }}
+        <div class="flex items-center gap-4">
+            <x-avatar :pegawai="$pegawai" :name="$user->name" size="xl" :border="true" />
+            <div>
+                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#FFD500] text-[#1A1A1A] text-[11px] font-bold mb-2">
+                    {{ $user->roleLabel() }}
+                </div>
+                <h1 class="text-xl sm:text-2xl font-bold">Selamat Datang, {{ $pegawai?->nama_bergelar ?? $user->name }}</h1>
+                <p class="text-xs text-gray-300 mt-1">
+                    NIP: {{ $user->nip_nidn }} &middot;
+                    {{ $pegawai?->unitKerja?->nama ?? 'Universitas Katolik Soegijapranata' }}
+                </p>
             </div>
-            <h1 class="text-xl sm:text-2xl font-bold">Selamat Datang, {{ $pegawai?->nama_bergelar ?? $user->name }}</h1>
-            <p class="text-xs text-gray-300 mt-1">
-                NIP: {{ $user->nip_nidn }} &middot;
-                {{ $pegawai?->unitKerja?->nama ?? 'Universitas Katolik Soegijapranata' }}
-            </p>
         </div>
         <div class="text-left md:text-right text-xs text-gray-300">
             <div class="font-semibold text-white">{{ now()->translatedFormat('l, d F Y') }}</div>
@@ -77,10 +80,13 @@
                 @foreach(['30' => 'kontrak_30', '60' => 'kontrak_60', '90' => 'kontrak_90'] as $kKey => $kField)
                     <div x-show="tab === '{{ $kKey }}'" class="space-y-2 max-h-60 overflow-y-auto">
                         @forelse($dataRole[$kField] as $ktr)
-                            <a href="{{ route('pegawai.kartu', $ktr->pegawai_id) }}" class="flex items-center justify-between rounded-xl bg-[#F5F6F8] hover:bg-amber-50 px-3 py-2 text-xs">
-                                <div>
-                                    <div class="font-semibold text-[#1A1A1A]">{{ $ktr->pegawai->nama_bergelar }}</div>
-                                    <div class="text-gray-500">{{ $ktr->pegawai->unitKerja?->nama }}</div>
+                            <a href="{{ route('pegawai.kartu', $ktr->pegawai_id) }}" class="flex items-center justify-between gap-3 rounded-xl bg-[#F5F6F8] hover:bg-amber-50 px-3 py-2 text-xs">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <x-avatar :pegawai="$ktr->pegawai" size="sm" />
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-[#1A1A1A] truncate">{{ $ktr->pegawai->nama_bergelar }}</div>
+                                        <div class="text-gray-500 truncate">{{ $ktr->pegawai->unitKerja?->nama }}</div>
+                                    </div>
                                 </div>
                                 <x-badge :type="$kKey === '30' ? 'danger' : 'warning'">
                                     {{ $ktr->tanggal_selesai->translatedFormat('d M Y') }}

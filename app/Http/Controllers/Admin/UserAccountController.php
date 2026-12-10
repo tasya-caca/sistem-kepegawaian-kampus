@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuditLoggerService;
+use App\Services\PegawaiFotoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
@@ -82,5 +84,17 @@ class UserAccountController extends Controller
         AuditLoggerService::log('RESET_PASSWORD_ADMIN', User::class, $user->id, null, ['must_change_password' => true]);
 
         return back()->with('success', "Kata sandi akun {$user->name} direset ke 'Password123!' (wajib ganti saat login berikutnya).");
+    }
+
+    public function resetFoto(Request $request, User $user, PegawaiFotoService $fotoService): RedirectResponse
+    {
+        abort_if(! $user->pegawai, 404, 'Profil pegawai untuk akun ini tidak ditemukan.');
+        Gate::authorize('deleteFoto', $user->pegawai);
+
+        if (! $fotoService->delete($user->pegawai, 'RESET_FOTO_ADMIN', $request->user()->id)) {
+            return back()->with('warning', "Akun {$user->name} saat ini sudah menggunakan avatar inisial default.");
+        }
+
+        return back()->with('success', "Foto profil {$user->name} berhasil direset ke avatar inisial default.");
     }
 }

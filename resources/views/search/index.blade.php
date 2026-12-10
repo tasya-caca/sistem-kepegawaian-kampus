@@ -1,14 +1,14 @@
-<x-layouts.app title="Pencarian Pegawai Terpusat" :breadcrumbs="[['label' => 'Pencarian Pegawai']]">
+<x-layouts.app title="Direktori Pegawai" :breadcrumbs="[['label' => 'Direktori Pegawai']]">
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-[#1A1A1A]">Pencarian Pegawai Terpusat</h1>
-        <p class="text-xs text-gray-500 mt-1">Cari pegawai berdasarkan NIP, NIDN, Nama, Unit Kerja, atau Jabatan untuk melihat Kartu Profil Pegawai.</p>
+        <h1 class="text-xl font-bold text-[#1A1A1A]">Direktori Pegawai</h1>
+        <p class="text-xs text-gray-500 mt-1">Cari pegawai aktif berdasarkan NIP, NIDN, Nama, Unit Kerja, atau Jabatan. Detail informasi yang ditampilkan menyesuaikan hak akses peran Anda.</p>
     </div>
 
     <x-card class="mb-5">
         <form method="GET" action="{{ route('pencarian.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div class="md:col-span-2">
                 <label class="block text-xs font-semibold mb-1">Kata Kunci</label>
-                <input type="text" name="q" value="{{ $keyword }}" placeholder="NIP / NIDN / Nama / Jabatan..."
+                <input type="text" name="q" value="{{ $keyword }}" placeholder="NIP / NIDN / Nama / Unit Kerja / Jabatan..."
                        class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm focus:border-[#FFD500] focus:outline-none">
             </div>
             <div>
@@ -36,7 +36,7 @@
         </form>
     </x-card>
 
-    <x-card title="Hasil Pencarian ({{ $pegawais->total() }} Pegawai)">
+    <x-card title="Daftar Pegawai ({{ $pegawais->total() }} Pegawai)">
         @if($pegawais->isEmpty())
             <x-empty-state title="Pegawai Tidak Ditemukan" description="Coba ubah kata kunci pencarian atau filter unit kerja." />
         @else
@@ -45,7 +45,6 @@
                     <thead>
                         <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#F5F6F8]">
                             <th class="py-3 px-4">Pegawai</th>
-                            <th class="py-3 px-4">NIP / NIDN</th>
                             <th class="py-3 px-4">Unit Kerja</th>
                             <th class="py-3 px-4">Jabatan</th>
                             <th class="py-3 px-4">Tipe</th>
@@ -54,11 +53,20 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @foreach($pegawais as $p)
+                            @php($bolehLihatLengkap = auth()->user()->can('viewFull', $p))
                             <tr class="hover:bg-gray-50">
-                                <td class="py-3 px-4 font-semibold text-[#1A1A1A]">{{ $p->nama_bergelar }}</td>
-                                <td class="py-3 px-4 font-mono text-xs text-gray-600">
-                                    <div>{{ $p->nip }}</div>
-                                    @if($p->nidn) <div class="text-gray-400">NIDN: {{ $p->nidn }}</div> @endif
+                                <td class="py-3 px-4">
+                                    <div class="flex items-center gap-3">
+                                        <x-avatar :pegawai="$p" size="sm" :sub="$p->unitKerja?->nama ?? ''" />
+                                        <div>
+                                            <div class="font-semibold text-[#1A1A1A]">{{ $p->nama_bergelar }}</div>
+                                            @if($bolehLihatLengkap)
+                                                <div class="font-mono text-[11px] text-gray-500">
+                                                    {{ $p->nip }} {{ $p->nidn ? '· NIDN: ' . $p->nidn : '' }}
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
                                 </td>
                                 <td class="py-3 px-4 text-xs text-gray-700">{{ $p->unitKerja?->nama ?? '-' }}</td>
                                 <td class="py-3 px-4 text-xs text-gray-700">{{ $p->ringkasan_jabatan }}</td>
@@ -67,11 +75,18 @@
                                         {{ strtoupper($p->tipe_pegawai) }}
                                     </x-badge>
                                 </td>
-                                <td class="py-3 px-4 text-right">
-                                    <a href="{{ route('pegawai.kartu', $p->id) }}"
-                                       class="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] text-xs font-bold">
-                                        Kartu Profil
-                                    </a>
+                                <td class="py-3 px-4 text-right whitespace-nowrap">
+                                    @if($bolehLihatLengkap)
+                                        <a href="{{ route('pegawai.kartu', $p->id) }}"
+                                           class="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] text-xs font-bold">
+                                            Kartu Profil
+                                        </a>
+                                    @else
+                                        <a href="{{ route('pegawai.publik', $p->id) }}"
+                                           class="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#F5F6F8] hover:bg-amber-50 border border-gray-200 text-[#1A1A1A] text-xs font-semibold">
+                                            Profil Publik
+                                        </a>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
