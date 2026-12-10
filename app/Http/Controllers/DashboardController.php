@@ -91,7 +91,7 @@ class DashboardController extends Controller
                 ->with('childrenRecursive')
                 ->get()
                 ->map(function (UnitKerja $u) {
-                    $ids = $u->descendantIds();
+                    $ids = $u->tipe === 'rektorat' ? [$u->id] : $u->descendantIds();
                     return [
                         'nama' => $u->kode,
                         'nama_lengkap' => $u->nama,
