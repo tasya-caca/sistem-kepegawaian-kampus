@@ -1,10 +1,10 @@
 <x-layouts.app title="Dashboard" :breadcrumbs="[['label' => 'Dashboard']]">
     <!-- Sambutan -->
-    <div class="bg-[#1A1A1A] text-white rounded-2xl p-6 mb-6 border-b-4 border-[#FFD500] flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="bg-[#29093C] text-white rounded-2xl p-6 mb-6 border-b-4 border-[#FFCD00] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-center gap-4">
             <x-avatar :pegawai="$pegawai" :name="$user->name" size="xl" :border="true" />
             <div>
-                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#FFD500] text-[#1A1A1A] text-[11px] font-bold mb-2">
+                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#FFCD00] text-[#29093C] text-[11px] font-bold mb-2">
                     {{ $user->roleLabel() }}
                 </div>
                 <h1 class="text-xl sm:text-2xl font-bold">Selamat Datang, {{ $pegawai?->nama_bergelar ?? $user->name }}</h1>
@@ -66,13 +66,13 @@
 
             <x-card title="Monitoring Kontrak Hampir Habis" x-data="{ tab: '30' }">
                 <div class="flex gap-2 mb-3 text-xs">
-                    <button type="button" @click="tab = '30'" :class="tab === '30' ? 'bg-[#FFD500] text-[#1A1A1A]' : 'bg-[#F5F6F8] text-gray-600'" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer">
+                    <button type="button" @click="tab = '30'" :class="tab === '30' ? 'bg-[#43125F] text-white' : 'bg-[#FAF7FC] text-gray-600'" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer">
                         &le; 30 Hari ({{ $dataRole['kontrak_30']->count() }})
                     </button>
-                    <button type="button" @click="tab = '60'" :class="tab === '60' ? 'bg-[#FFD500] text-[#1A1A1A]' : 'bg-[#F5F6F8] text-gray-600'" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer">
+                    <button type="button" @click="tab = '60'" :class="tab === '60' ? 'bg-[#43125F] text-white' : 'bg-[#FAF7FC] text-gray-600'" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer">
                         31-60 Hari ({{ $dataRole['kontrak_60']->count() }})
                     </button>
-                    <button type="button" @click="tab = '90'" :class="tab === '90' ? 'bg-[#FFD500] text-[#1A1A1A]' : 'bg-[#F5F6F8] text-gray-600'" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer">
+                    <button type="button" @click="tab = '90'" :class="tab === '90' ? 'bg-[#43125F] text-white' : 'bg-[#FAF7FC] text-gray-600'" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer">
                         61-90 Hari ({{ $dataRole['kontrak_90']->count() }})
                     </button>
                 </div>
@@ -80,11 +80,11 @@
                 @foreach(['30' => 'kontrak_30', '60' => 'kontrak_60', '90' => 'kontrak_90'] as $kKey => $kField)
                     <div x-show="tab === '{{ $kKey }}'" class="space-y-2 max-h-60 overflow-y-auto">
                         @forelse($dataRole[$kField] as $ktr)
-                            <a href="{{ route('pegawai.kartu', $ktr->pegawai_id) }}" class="flex items-center justify-between gap-3 rounded-xl bg-[#F5F6F8] hover:bg-amber-50 px-3 py-2 text-xs">
+                            <a href="{{ route('pegawai.kartu', $ktr->pegawai_id) }}" class="flex items-center justify-between gap-3 rounded-xl bg-[#FAF7FC] hover:bg-purple-50 px-3 py-2 text-xs">
                                 <div class="flex items-center gap-2.5 min-w-0">
                                     <x-avatar :pegawai="$ktr->pegawai" size="sm" />
                                     <div class="min-w-0">
-                                        <div class="font-semibold text-[#1A1A1A] truncate">{{ $ktr->pegawai->nama_bergelar }}</div>
+                                        <div class="font-semibold text-[#1F082E] truncate">{{ $ktr->pegawai->nama_bergelar }}</div>
                                         <div class="text-gray-500 truncate">{{ $ktr->pegawai->unitKerja?->nama }}</div>
                                     </div>
                                 </div>
@@ -112,8 +112,8 @@
                             datasets: [{
                                 label: 'Jumlah Pegawai',
                                 data: units.map(u => u.pegawai_count),
-                                backgroundColor: '#FFD500',
-                                borderColor: '#1A1A1A',
+                                backgroundColor: '#43125F',
+                                borderColor: '#29093C',
                                 borderWidth: 1,
                                 borderRadius: 6
                             }]
@@ -165,7 +165,7 @@
                     type: 'bar',
                     data: {
                         labels: unitData.map(i => i.nama),
-                        datasets: [{ label: 'Pegawai', data: unitData.map(i => i.jumlah), backgroundColor: '#1A1A1A', borderRadius: 6 }]
+                        datasets: [{ label: 'Pegawai', data: unitData.map(i => i.jumlah), backgroundColor: '#43125F', borderRadius: 6 }]
                     },
                     options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
                 });
@@ -174,7 +174,7 @@
                     type: 'doughnut',
                     data: {
                         labels: ['Dosen', 'Tendik'],
-                        datasets: [{ data: [{{ $dataRole['total_dosen'] ?? 0 }}, {{ $dataRole['total_tendik'] ?? 0 }}], backgroundColor: ['#FFD500', '#1A1A1A'] }]
+                        datasets: [{ data: [{{ $dataRole['total_dosen'] ?? 0 }}, {{ $dataRole['total_tendik'] ?? 0 }}], backgroundColor: ['#43125F', '#FFCD00'] }]
                     }
                 });
 
@@ -182,7 +182,7 @@
                     type: 'line',
                     data: {
                         labels: hadirData.map(i => i.label),
-                        datasets: [{ label: 'Kehadiran (%)', data: hadirData.map(i => i.persen), borderColor: '#1A1A1A', backgroundColor: '#FFD500', tension: 0.3, fill: false }]
+                        datasets: [{ label: 'Kehadiran (%)', data: hadirData.map(i => i.persen), borderColor: '#43125F', backgroundColor: '#FFCD00', tension: 0.3, fill: false }]
                     },
                     options: { scales: { y: { min: 0, max: 100 } } }
                 });
@@ -191,7 +191,7 @@
                     type: 'bar',
                     data: {
                         labels: gajiData.map(i => i.label),
-                        datasets: [{ label: 'Anggaran Gaji', data: gajiData.map(i => i.anggaran), backgroundColor: '#FFD500', borderColor: '#1A1A1A', borderWidth: 1, borderRadius: 6 }]
+                        datasets: [{ label: 'Anggaran Gaji', data: gajiData.map(i => i.anggaran), backgroundColor: '#5E1D84', borderColor: '#29093C', borderWidth: 1, borderRadius: 6 }]
                     },
                     options: { scales: { y: { beginAtZero: true } } }
                 });
@@ -230,14 +230,14 @@
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @foreach($pengumuman as $info)
-                    <div class="rounded-xl border border-gray-200 bg-[#F5F6F8] p-4">
+                    <div class="rounded-xl border border-gray-200 bg-[#FAF7FC] p-4">
                         <div class="flex items-center justify-between gap-2 mb-1.5">
                             <x-badge :type="$info->prioritas === 'mendesak' ? 'danger' : ($info->prioritas === 'penting' ? 'warning' : 'info')">
                                 {{ strtoupper($info->prioritas) }} &middot; {{ strtoupper($info->kategori) }}
                             </x-badge>
                             <span class="text-[11px] text-gray-500">{{ $info->tanggal_terbit->translatedFormat('d M Y') }}</span>
                         </div>
-                        <h3 class="text-sm font-bold text-[#1A1A1A] mb-1">{{ $info->judul }}</h3>
+                        <h3 class="text-sm font-bold text-[#1F082E] mb-1">{{ $info->judul }}</h3>
                         <p class="text-xs text-gray-600 leading-relaxed">{{ $info->isi }}</p>
                     </div>
                 @endforeach

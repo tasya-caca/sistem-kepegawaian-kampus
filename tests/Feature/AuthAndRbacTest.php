@@ -107,14 +107,17 @@ class AuthAndRbacTest extends TestCase
             ->assertDontSee('Masa Kontrak')
             ->assertDontSee('Status Presensi Hari Ini');
 
-        // Super Admin tidak membuka kartu detail pegawai lain (403); hanya Profil Publik
+        // Super Admin tidak mengakses kartu profil, profil publik, maupun direktori pegawai lain (403)
         $superAdmin = User::where('nip_nidn', '198801012015011001')->first();
         $this->actingAs($superAdmin)
             ->get(route('pegawai.kartu', $targetPegawai->id))
             ->assertForbidden();
         $this->actingAs($superAdmin)
             ->get(route('pegawai.publik', $targetPegawai->id))
-            ->assertOk();
+            ->assertForbidden();
+        $this->actingAs($superAdmin)
+            ->get(route('pencarian.index'))
+            ->assertForbidden();
 
         $owner = User::where('nip_nidn', '199208152020122001')->first();
         // Periode bulan berjalan belum dirilis -> pemilik tidak boleh melihat rincian estimasi/draft

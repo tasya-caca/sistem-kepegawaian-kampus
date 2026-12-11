@@ -2,7 +2,7 @@
     :breadcrumbs="[['label' => 'Direktori Pegawai', 'url' => route('pencarian.index')], ['label' => 'Kartu Profil']]">
 
     <!-- Header Kartu Profil -->
-    <div class="bg-[#1A1A1A] text-white rounded-2xl p-6 mb-5 border-b-4 border-[#FFD500] shadow-sm">
+    <div class="bg-[#29093C] text-white rounded-2xl p-6 mb-5 border-b-4 border-[#FFCD00] shadow-sm">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="flex items-center gap-4">
                 <x-avatar :pegawai="$pegawai" size="xl" :border="true" />
@@ -25,7 +25,7 @@
 
             @if(auth()->user()->hasRole('admin_sdm'))
                 <a href="{{ route('admin.pegawai.edit', $pegawai->id) }}"
-                   class="inline-flex items-center justify-center rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-4 py-2 text-xs shrink-0">
+                   class="inline-flex items-center justify-center rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold px-4 py-2 text-xs shrink-0">
                     Ubah Data Pegawai
                 </a>
             @endif
@@ -42,7 +42,7 @@
                         <div class="flex flex-wrap items-center gap-1 text-xs">
                             @foreach($jalurUnit as $idx => $u)
                                 @if($idx > 0) <span class="text-gray-400">&rsaquo;</span> @endif
-                                <span class="px-2 py-0.5 rounded bg-[#F5F6F8] font-medium text-[#1A1A1A]">{{ $u->nama }}</span>
+                                <span class="px-2 py-0.5 rounded bg-[#FAF7FC] font-medium text-[#1F082E]">{{ $u->nama }}</span>
                             @endforeach
                         </div>
                     </div>
@@ -51,9 +51,9 @@
                         <div class="text-xs text-gray-500 mb-1">Jabatan Aktif ({{ $pegawai->jabatans->count() }})</div>
                         <div class="space-y-1.5">
                             @forelse($pegawai->jabatans as $jab)
-                                <div class="flex items-center justify-between rounded-xl bg-[#F5F6F8] px-3 py-2">
+                                <div class="flex items-center justify-between rounded-xl bg-[#FAF7FC] px-3 py-2">
                                     <div>
-                                        <div class="font-semibold text-xs text-[#1A1A1A]">{{ $jab->nama }}</div>
+                                        <div class="font-semibold text-xs text-[#1F082E]">{{ $jab->nama }}</div>
                                         <div class="text-[11px] text-gray-500 capitalize">{{ $jab->jenis }}</div>
                                     </div>
                                     @if($jab->pivot->is_utama)
@@ -77,8 +77,8 @@
                                     : route('pegawai.publik', $pegawai->atasan->id);
                             @endphp
                             <a href="{{ $atasanCardUrl }}"
-                               class="mt-1 block rounded-xl border border-gray-200 px-3 py-2 hover:bg-amber-50">
-                                <div class="text-xs font-semibold text-[#1A1A1A]">{{ $pegawai->atasan->nama_bergelar }}</div>
+                               class="mt-1 block rounded-xl border border-gray-200 px-3 py-2 hover:bg-purple-50">
+                                <div class="text-xs font-semibold text-[#1F082E]">{{ $pegawai->atasan->nama_bergelar }}</div>
                                 <div class="text-[11px] text-gray-500">{{ $pegawai->atasan->ringkasan_jabatan }}</div>
                             </a>
                         @else
@@ -121,8 +121,8 @@
                                     ? route('pegawai.kartu', $b->id)
                                     : route('pegawai.publik', $b->id);
                             @endphp
-                            <a href="{{ $bawahanCardUrl }}" class="block px-3 py-2 rounded-xl bg-[#F5F6F8] hover:bg-amber-50 text-xs">
-                                <div class="font-semibold text-[#1A1A1A]">{{ $b->nama_bergelar }}</div>
+                            <a href="{{ $bawahanCardUrl }}" class="block px-3 py-2 rounded-xl bg-[#FAF7FC] hover:bg-purple-50 text-xs">
+                                <div class="font-semibold text-[#1F082E]">{{ $b->nama_bergelar }}</div>
                                 @if(auth()->user()->can('viewFull', $b))
                                     <div class="text-gray-500">{{ $b->nip }}</div>
                                 @else
@@ -154,13 +154,18 @@
                 </x-slot:actions>
 
                 @if($bolehLihatPresensiHarian ?? true)
-                    <div class="mb-4 rounded-xl bg-[#F5F6F8] p-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="mb-4 rounded-xl bg-[#FAF7FC] p-3.5 flex flex-wrap items-center justify-between gap-2">
                         <div class="text-xs">
                             <span class="text-gray-500">Status Presensi Hari Ini ({{ now()->translatedFormat('d M Y') }}):</span>
                         </div>
                         @if($presensiHariIni)
-                            <div class="flex items-center gap-2 text-xs">
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
                                 <x-badge :type="$presensiHariIni->status">{{ strtoupper($presensiHariIni->status) }}</x-badge>
+                                @if($presensiHariIni->status_pulang === 'pulang_cepat')
+                                    <x-badge type="pulang_cepat">PULANG CEPAT (-{{ $presensiHariIni->menit_pulang_cepat }} mnt)</x-badge>
+                                @elseif($presensiHariIni->status_pulang === 'lembur')
+                                    <x-badge type="lembur">LEMBUR (+{{ $presensiHariIni->menit_lembur }} mnt)</x-badge>
+                                @endif
                                 <span>Masuk: <strong>{{ $presensiHariIni->jam_masuk?->format('H:i') ?? '-' }}</strong></span>
                                 <span>Keluar: <strong>{{ $presensiHariIni->jam_keluar?->format('H:i') ?? '-' }}</strong></span>
                             </div>
@@ -228,7 +233,7 @@
                                 @foreach($rincianGaji['rincian']['pendapatan'] ?? [] as $item)
                                     <div class="flex justify-between gap-2">
                                         <span class="text-gray-600">{{ $item['nama'] }}</span>
-                                        <span class="font-semibold text-[#1A1A1A]">Rp {{ number_format($item['nominal'], 0, ',', '.') }}</span>
+                                        <span class="font-semibold text-[#1F082E]">Rp {{ number_format($item['nominal'], 0, ',', '.') }}</span>
                                     </div>
                                 @endforeach
                             </div>
@@ -249,12 +254,12 @@
                         </div>
                     </div>
 
-                    <div class="rounded-xl bg-[#1A1A1A] text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="rounded-xl bg-[#29093C] text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <div class="text-xs text-gray-300">Total Gaji Bersih Diterima</div>
                             <div class="text-xs text-gray-400">Bank {{ $pegawai->nama_bank ?? '-' }} &middot; Rek: {{ $pegawai->no_rekening ?? '-' }}</div>
                         </div>
-                        <div class="text-2xl font-bold text-[#FFD500]">
+                        <div class="text-2xl font-bold text-[#FDE047]">
                             Rp {{ number_format($rincianGaji['total_diterima'], 0, ',', '.') }}
                         </div>
                     </div>
@@ -274,7 +279,7 @@
                 </x-card>
             @else
                 <x-card title="Informasi Finansial">
-                    <div class="rounded-xl bg-[#F5F6F8] border border-gray-200 p-4 text-xs text-gray-600 flex items-center gap-3">
+                    <div class="rounded-xl bg-[#FAF7FC] border border-gray-200 p-4 text-xs text-gray-600 flex items-center gap-3">
                         <svg class="w-5 h-5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                         <span>Rincian gaji bersifat rahasia dan hanya dapat diakses oleh <strong>Pimpinan Universitas</strong>, <strong>Admin Payroll (BAK)</strong>, serta pemilik data.</span>
                     </div>
@@ -287,7 +292,7 @@
                         @foreach($pegawai->riwayatJabatan as $rw)
                             <div class="flex items-start justify-between border-b border-gray-100 pb-2 last:border-0">
                                 <div>
-                                    <div class="font-semibold text-[#1A1A1A]">{{ $rw->jabatan_nama }} &middot; <span class="text-gray-600">{{ $rw->unit_nama }}</span></div>
+                                    <div class="font-semibold text-[#1F082E]">{{ $rw->jabatan_nama }} &middot; <span class="text-gray-600">{{ $rw->unit_nama }}</span></div>
                                     <div class="text-gray-500 capitalize">{{ $rw->jenis_perubahan }} {{ $rw->nomor_sk ? "({$rw->nomor_sk})" : '' }}</div>
                                 </div>
                                 <span class="text-gray-500 shrink-0">{{ $rw->tanggal_efektif->translatedFormat('d M Y') }}</span>

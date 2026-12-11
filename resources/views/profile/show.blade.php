@@ -11,13 +11,13 @@
             <div class="flex items-center gap-4 pb-4 mb-4 border-b border-gray-100">
                 <template x-if="previewUrl">
                     <img :src="previewUrl" alt="Pratinjau foto baru"
-                         class="w-20 h-20 rounded-full object-cover ring-2 ring-[#FFD500] shrink-0">
+                         class="w-20 h-20 rounded-full object-cover ring-2 ring-[#43125F] shrink-0">
                 </template>
                 <div x-show="!previewUrl">
                     <x-avatar :pegawai="$user->pegawai" :name="$user->name" size="xl" :border="true" />
                 </div>
                 <div class="space-y-1.5">
-                    <div class="text-sm font-bold text-[#1A1A1A]">{{ $user->pegawai?->nama_bergelar ?? $user->name }}</div>
+                    <div class="text-sm font-bold text-[#1F082E]">{{ $user->pegawai?->nama_bergelar ?? $user->name }}</div>
                     <div class="text-xs text-gray-500">Format JPG/PNG/WEBP, maks. 2 MB (otomatis dipotong persegi 400&times;400 px).</div>
                     @if($user->pegawai?->foto_path)
                         <form action="{{ route('profil.foto.destroy') }}" method="POST" onsubmit="return confirm('Hapus foto profil Anda dan kembali ke avatar inisial?')">
@@ -36,7 +36,7 @@
                 @method('PUT')
                 <div>
                     <label class="block text-xs font-semibold mb-1">Nama Lengkap</label>
-                    <input type="text" value="{{ $user->pegawai?->nama_bergelar ?? $user->name }}" disabled class="w-full rounded-xl border border-gray-200 bg-[#F5F6F8] px-3 py-2 text-sm">
+                    <input type="text" value="{{ $user->pegawai?->nama_bergelar ?? $user->name }}" disabled class="w-full rounded-xl border border-gray-200 bg-[#FAF7FC] px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Nomor HP</label>
@@ -52,7 +52,7 @@
                     <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" @change="handleFile($event)" class="text-xs text-gray-600">
                     @error('foto') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
-                <button type="submit" class="rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-5 py-2 text-sm cursor-pointer">
+                <button type="submit" class="rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold px-5 py-2 text-sm cursor-pointer">
                     Simpan Profil
                 </button>
             </form>
@@ -76,7 +76,7 @@
                     <label class="block text-xs font-semibold mb-1">Konfirmasi Kata Sandi Baru</label>
                     <input type="password" name="password_confirmation" required minlength="8" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
                 </div>
-                <button type="submit" class="rounded-xl bg-[#1A1A1A] text-white font-bold px-5 py-2 text-sm cursor-pointer">
+                <button type="submit" class="rounded-xl bg-[#29093C] text-white font-bold px-5 py-2 text-sm cursor-pointer">
                     Ubah Kata Sandi
                 </button>
             </form>

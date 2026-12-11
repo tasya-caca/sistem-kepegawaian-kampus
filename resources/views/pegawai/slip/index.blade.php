@@ -1,6 +1,6 @@
 <x-layouts.app title="Slip Gaji" :breadcrumbs="[['label' => 'Slip Gaji']]">
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-[#1A1A1A]">Daftar Slip Gaji</h1>
+        <h1 class="text-xl font-bold text-[#1F082E]">Daftar Slip Gaji</h1>
         <p class="text-xs text-gray-500 mt-1">Slip gaji resmi yang telah dirilis oleh Biro Administrasi Keuangan (BAK) Unika Soegijapranata.</p>
     </div>
 
@@ -11,7 +11,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#F5F6F8]">
+                        <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#FAF7FC]">
                             <th class="py-3 px-4">Periode</th>
                             <th class="py-3 px-4">Jabatan / Unit</th>
                             <th class="py-3 px-4">Kehadiran / SKS</th>
@@ -22,7 +22,7 @@
                     <tbody class="divide-y divide-gray-100">
                         @foreach($slips as $s)
                             <tr class="hover:bg-gray-50">
-                                <td class="py-3 px-4 font-bold text-[#1A1A1A]">{{ $s->penggajian->periode_label }}</td>
+                                <td class="py-3 px-4 font-bold text-[#1F082E]">{{ $s->penggajian->periode_label }}</td>
                                 <td class="py-3 px-4 text-xs text-gray-600">
                                     <div>{{ $s->jabatan_snapshot }}</div>
                                     <div>{{ $s->unit_snapshot }}</div>
@@ -33,8 +33,8 @@
                                 </td>
                                 <td class="py-3 px-4 font-bold text-emerald-700">Rp {{ number_format($s->total_diterima, 0, ',', '.') }}</td>
                                 <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
-                                    <a href="{{ route('slip-gaji.show', $s->id) }}" class="px-3 py-1.5 rounded-lg bg-[#F5F6F8] hover:bg-gray-200 text-xs font-semibold">Rincian</a>
-                                    <a href="{{ route('slip-gaji.pdf', $s->id) }}" class="px-3 py-1.5 rounded-lg bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] text-xs font-bold">Unduh PDF</a>
+                                    <a href="{{ route('slip-gaji.show', $s->id) }}" class="px-3 py-1.5 rounded-lg bg-[#FAF7FC] hover:bg-gray-200 text-xs font-semibold">Rincian</a>
+                                    <a href="{{ route('slip-gaji.pdf', $s->id) }}" class="px-3 py-1.5 rounded-lg bg-[#43125F] hover:bg-[#340D4B] text-white text-xs font-bold">Unduh PDF</a>
                                 </td>
                             </tr>
                         @endforeach

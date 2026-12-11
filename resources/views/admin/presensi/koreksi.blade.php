@@ -15,7 +15,7 @@
         }
     }">
         <div class="mb-5">
-            <h1 class="text-xl font-bold text-[#1A1A1A]">Koreksi & Input Manual Presensi (LPSDM)</h1>
+            <h1 class="text-xl font-bold text-[#1F082E]">Koreksi & Input Manual Presensi (LPSDM)</h1>
             <p class="text-xs text-gray-500 mt-1">Gunakan halaman ini untuk melengkapi absen keluar yang terlewat atau mengoreksi status kehadiran pegawai. Setiap perubahan tercatat di Audit Log.</p>
         </div>
 
@@ -72,7 +72,7 @@
                         @error('keterangan') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
-                    <button type="submit" class="w-full rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold py-2.5 text-sm cursor-pointer">
+                    <button type="submit" class="w-full rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold py-2.5 text-sm cursor-pointer">
                         Simpan Koreksi Presensi
                     </button>
                 </form>
@@ -93,7 +93,7 @@
                             <option value="alpa" @selected($statusFilter === 'alpa')>Alpa</option>
                         </select>
                         <input type="text" name="q" value="{{ $search }}" placeholder="Cari NIP / Nama..." class="rounded-xl border border-gray-300 px-3 py-2 text-xs">
-                        <button type="submit" class="rounded-xl bg-[#1A1A1A] text-white font-bold px-4 py-2 text-xs cursor-pointer">Saring Data</button>
+                        <button type="submit" class="rounded-xl bg-[#29093C] text-white font-bold px-4 py-2 text-xs cursor-pointer">Saring Data</button>
                     </form>
                 </x-card>
 
@@ -104,7 +104,7 @@
                         <div class="overflow-x-auto">
                             <table class="w-full text-xs text-left border-collapse">
                                 <thead>
-                                    <tr class="border-b border-gray-200 uppercase text-gray-500 bg-[#F5F6F8]">
+                                    <tr class="border-b border-gray-200 uppercase text-gray-500 bg-[#FAF7FC]">
                                         <th class="py-2.5 px-3">Pegawai</th>
                                         <th class="py-2.5 px-3">Tanggal</th>
                                         <th class="py-2.5 px-3">Masuk / Keluar</th>
@@ -116,7 +116,7 @@
                                     @foreach($logs as $log)
                                         <tr class="hover:bg-gray-50">
                                             <td class="py-2.5 px-3">
-                                                <div class="font-semibold text-[#1A1A1A]">{{ $log->pegawai->nama_bergelar }}</div>
+                                                <div class="font-semibold text-[#1F082E]">{{ $log->pegawai->nama_bergelar }}</div>
                                                 <div class="text-gray-500">{{ $log->pegawai->unitKerja?->nama }}</div>
                                             </td>
                                             <td class="py-2.5 px-3 whitespace-nowrap">{{ $log->tanggal->format('d/m/Y') }}</td>
@@ -124,7 +124,17 @@
                                                 {{ $log->jam_masuk?->format('H:i') ?? '-' }} / {{ $log->jam_keluar?->format('H:i') ?? '-' }}
                                             </td>
                                             <td class="py-2.5 px-3">
-                                                <x-badge :type="$log->status">{{ strtoupper($log->status) }}</x-badge>
+                                                <div class="flex flex-wrap items-center gap-1">
+                                                    <x-badge :type="$log->status">{{ strtoupper($log->status) }}</x-badge>
+                                                    @if($log->status_pulang === 'pulang_cepat')
+                                                        <x-badge type="pulang_cepat">PC (-{{ $log->menit_pulang_cepat }}m)</x-badge>
+                                                    @elseif($log->status_pulang === 'lembur')
+                                                        <x-badge type="lembur">LBR (+{{ $log->menit_lembur }}m)</x-badge>
+                                                    @endif
+                                                </div>
+                                                @if($log->catatan_pulang)
+                                                    <p class="text-[11px] text-gray-500 mt-0.5">{{ $log->catatan_pulang }}</p>
+                                                @endif
                                             </td>
                                             <td class="py-2.5 px-3 text-right">
                                                 <button type="button"
@@ -137,7 +147,7 @@
                                                             'menit_terlambat' => $log->menit_terlambat,
                                                             'keterangan' => '',
                                                         ]) }})"
-                                                        class="px-2.5 py-1 rounded-lg bg-[#F5F6F8] hover:bg-[#FFD500] text-[#1A1A1A] font-semibold cursor-pointer">
+                                                        class="px-2.5 py-1 rounded-lg bg-[#FAF7FC] hover:bg-[#43125F] hover:text-white text-[#1F082E] font-semibold cursor-pointer">
                                                     Koreksi
                                                 </button>
                                             </td>

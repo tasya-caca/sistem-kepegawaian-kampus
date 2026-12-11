@@ -1,20 +1,20 @@
 <x-layouts.app title="Master Data Pegawai" :breadcrumbs="[['label' => 'Admin SDM'], ['label' => 'Master Pegawai']]">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5" x-data>
         <div>
-            <h1 class="text-xl font-bold text-[#1A1A1A]">Master Data Pegawai</h1>
+            <h1 class="text-xl font-bold text-[#1F082E]">Master Data Pegawai</h1>
             <p class="text-xs text-gray-500 mt-1">Kelola data dosen, tenaga kependidikan, jabatan rangkap, dan unit penempatan.</p>
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('admin.pegawai.export') }}"
-               class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-[#1A1A1A] font-semibold px-3.5 py-2.5 text-xs">
+               class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-[#1F082E] font-semibold px-3.5 py-2.5 text-xs">
                 Ekspor CSV/Excel
             </a>
             <button type="button" @click="$refs.modalImport.showModal()"
-                    class="inline-flex items-center justify-center rounded-xl bg-[#1A1A1A] text-white font-semibold px-3.5 py-2.5 text-xs cursor-pointer">
+                    class="inline-flex items-center justify-center rounded-xl bg-[#29093C] text-white font-semibold px-3.5 py-2.5 text-xs cursor-pointer">
                 Impor Massal
             </button>
             <a href="{{ route('admin.pegawai.create') }}"
-               class="inline-flex items-center justify-center rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-4 py-2.5 text-sm shadow-xs">
+               class="inline-flex items-center justify-center rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold px-4 py-2.5 text-sm shadow-xs">
                 + Tambah Pegawai
             </a>
         </div>
@@ -37,7 +37,7 @@
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="$refs.modalImport.close()" class="rounded-xl border border-gray-300 px-4 py-2 text-xs font-semibold">Batal</button>
-                    <button type="submit" class="rounded-xl bg-[#FFD500] text-[#1A1A1A] font-bold px-5 py-2 text-xs cursor-pointer">Proses Impor</button>
+                    <button type="submit" class="rounded-xl bg-[#43125F] text-white font-bold px-5 py-2 text-xs cursor-pointer">Proses Impor</button>
                 </div>
             </form>
         </dialog>
@@ -47,27 +47,27 @@
         <form method="GET" action="{{ route('admin.pegawai.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div class="lg:col-span-2">
                 <input type="text" name="q" value="{{ $search }}" placeholder="Cari NIP / NIDN / Nama..."
-                       class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm focus:border-[#FFD500] focus:outline-none">
+                       class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm focus:border-[#43125F] focus:outline-none">
             </div>
-            <select name="unit_id" class="rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#FFD500] focus:outline-none">
+            <select name="unit_id" class="rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#43125F] focus:outline-none">
                 <option value="">Semua Unit Kerja</option>
                 @foreach($units as $u)
                     <option value="{{ $u->id }}" @selected($unitId == $u->id)>{{ $u->nama }}</option>
                 @endforeach
             </select>
-            <select name="tipe" class="rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#FFD500] focus:outline-none">
+            <select name="tipe" class="rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#43125F] focus:outline-none">
                 <option value="">Semua Tipe</option>
                 <option value="dosen" @selected($tipe === 'dosen')>Dosen</option>
                 <option value="tendik" @selected($tipe === 'tendik')>Tendik</option>
             </select>
             <div class="flex gap-2">
-                <select name="status" class="flex-1 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#FFD500] focus:outline-none">
+                <select name="status" class="flex-1 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#43125F] focus:outline-none">
                     <option value="">Semua Status</option>
                     <option value="tetap" @selected($status === 'tetap')>Tetap</option>
                     <option value="tidak_tetap" @selected($status === 'tidak_tetap')>Tidak Tetap</option>
                     <option value="kontrak" @selected($status === 'kontrak')>Kontrak</option>
                 </select>
-                <button type="submit" class="rounded-xl bg-[#1A1A1A] text-white px-4 py-2 text-sm font-semibold cursor-pointer">Filter</button>
+                <button type="submit" class="rounded-xl bg-[#29093C] text-white px-4 py-2 text-sm font-semibold cursor-pointer">Filter</button>
             </div>
         </form>
     </x-card>
@@ -79,7 +79,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#F5F6F8]">
+                        <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#FAF7FC]">
                             <th class="py-3 px-4">Nama & NIP</th>
                             <th class="py-3 px-4">Unit Kerja</th>
                             <th class="py-3 px-4">Jabatan</th>
@@ -94,7 +94,7 @@
                                     <div class="flex items-center gap-3">
                                         <x-avatar :pegawai="$p" size="sm" />
                                         <div>
-                                            <div class="font-semibold text-[#1A1A1A]">{{ $p->nama_bergelar }}</div>
+                                            <div class="font-semibold text-[#1F082E]">{{ $p->nama_bergelar }}</div>
                                             <div class="text-xs font-mono text-gray-500">{{ $p->nip }} {{ $p->nidn ? '· NIDN ' . $p->nidn : '' }}</div>
                                         </div>
                                     </div>
@@ -107,7 +107,7 @@
                                     </x-badge>
                                 </td>
                                 <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-                                    <a href="{{ route('pegawai.kartu', $p->id) }}" class="px-2.5 py-1 rounded-lg bg-[#F5F6F8] hover:bg-[#FFD500] text-xs font-semibold text-[#1A1A1A]">Lihat</a>
+                                    <a href="{{ route('pegawai.kartu', $p->id) }}" class="px-2.5 py-1 rounded-lg bg-[#FAF7FC] hover:bg-[#43125F] hover:text-white text-xs font-semibold text-[#1F082E]">Lihat</a>
                                     <a href="{{ route('admin.pegawai.edit', $p->id) }}" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700">Ubah</a>
                                     @if($p->is_aktif)
                                         <form action="{{ route('admin.pegawai.destroy', $p->id) }}" method="POST" class="inline" onsubmit="return confirm('Nonaktifkan pegawai {{ $p->nama_lengkap }}?')">

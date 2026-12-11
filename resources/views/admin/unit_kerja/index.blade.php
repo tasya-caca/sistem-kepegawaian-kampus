@@ -19,11 +19,11 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
-                <h1 class="text-xl font-bold text-[#1A1A1A]">Hierarki Unit Kerja Universitas</h1>
+                <h1 class="text-xl font-bold text-[#1F082E]">Hierarki Unit Kerja Universitas</h1>
                 <p class="text-xs text-gray-500 mt-1">Struktur dinamis Rektorat, Biro, Lembaga, UPT, Fakultas, Program Studi, dan Tata Usaha.</p>
             </div>
             <button type="button" @click="openCreate()"
-                    class="inline-flex items-center justify-center rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-4 py-2.5 text-sm cursor-pointer">
+                    class="inline-flex items-center justify-center rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold px-4 py-2.5 text-sm cursor-pointer">
                 + Tambah Unit Kerja
             </button>
         </div>
@@ -42,7 +42,7 @@
                     <input type="hidden" name="_method" value="PUT">
                 </template>
                 <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                    <h3 class="text-base font-bold text-[#1A1A1A]" x-text="editMode ? 'Ubah Unit Kerja' : 'Tambah Unit Kerja Baru'"></h3>
+                    <h3 class="text-base font-bold text-[#1F082E]" x-text="editMode ? 'Ubah Unit Kerja' : 'Tambah Unit Kerja Baru'"></h3>
                     <button type="button" @click="$refs.modalUnit.close()" class="text-gray-400 hover:text-black text-xl">&times;</button>
                 </div>
 
@@ -98,7 +98,7 @@
 
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="$refs.modalUnit.close()" class="rounded-xl border border-gray-300 px-4 py-2 text-xs font-semibold">Batal</button>
-                    <button type="submit" class="rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-5 py-2 text-xs cursor-pointer">Simpan</button>
+                    <button type="submit" class="rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold px-5 py-2 text-xs cursor-pointer">Simpan</button>
                 </div>
             </form>
         </dialog>

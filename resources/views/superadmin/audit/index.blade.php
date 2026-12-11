@@ -1,6 +1,6 @@
 <x-layouts.app title="Audit Log Sistem" :breadcrumbs="[['label' => 'Super Admin (BMSI)'], ['label' => 'Audit Log']]">
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-[#1A1A1A]">Audit Log & Jejak Perubahan Data</h1>
+        <h1 class="text-xl font-bold text-[#1F082E]">Audit Log & Jejak Perubahan Data</h1>
         <p class="text-xs text-gray-500 mt-1">Rekam jejak seluruh perubahan data pegawai, penggajian, hak akses, dan aktivitas keamanan.</p>
     </div>
 
@@ -14,7 +14,7 @@
             </select>
             <input type="text" name="aksi" value="{{ $aksi }}" placeholder="Cari aksi (mis. PEGAWAI, GAJI)..." class="rounded-xl border border-gray-300 px-3 py-2 text-sm">
             <input type="date" name="tanggal" value="{{ $tanggal }}" class="rounded-xl border border-gray-300 px-3 py-2 text-sm">
-            <button type="submit" class="rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-4 py-2 text-sm cursor-pointer">Saring Log</button>
+            <button type="submit" class="rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold px-4 py-2 text-sm cursor-pointer">Saring Log</button>
         </form>
     </x-card>
 
@@ -22,7 +22,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-xs text-left border-collapse">
                 <thead>
-                    <tr class="border-b border-gray-200 uppercase text-gray-500 bg-[#F5F6F8]">
+                    <tr class="border-b border-gray-200 uppercase text-gray-500 bg-[#FAF7FC]">
                         <th class="py-3 px-4">Waktu</th>
                         <th class="py-3 px-4">Pelaku</th>
                         <th class="py-3 px-4">Aksi & Target</th>
@@ -45,7 +45,7 @@
                                 @if($log->data_lama || $log->data_baru)
                                     <details class="cursor-pointer">
                                         <summary class="text-sky-700 font-semibold">Lihat Detail JSON</summary>
-                                        <div class="mt-1 space-y-1 font-mono text-[10px] bg-[#F5F6F8] p-2 rounded">
+                                        <div class="mt-1 space-y-1 font-mono text-[10px] bg-[#FAF7FC] p-2 rounded">
                                             @if($log->data_lama) <div><strong>Lama:</strong> {{ json_encode($log->data_lama) }}</div> @endif
                                             @if($log->data_baru) <div><strong>Baru:</strong> {{ json_encode($log->data_baru) }}</div> @endif
                                         </div>

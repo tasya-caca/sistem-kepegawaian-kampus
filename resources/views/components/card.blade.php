@@ -5,7 +5,7 @@
         <div class="px-5 py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
                 @if($title)
-                    <h2 class="text-base font-bold text-[#1A1A1A]">{{ $title }}</h2>
+                    <h2 class="text-base font-bold text-[#1F082E]">{{ $title }}</h2>
                 @endif
                 @if($subtitle)
                     <p class="text-xs text-gray-500 mt-0.5">{{ $subtitle }}</p>

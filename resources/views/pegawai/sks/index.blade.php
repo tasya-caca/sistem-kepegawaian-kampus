@@ -1,6 +1,6 @@
 <x-layouts.app title="Beban Mengajar Dosen (SKS)" :breadcrumbs="[['label' => 'Beban Mengajar SKS']]">
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-[#1A1A1A]">Beban Mengajar Dosen (SKS)</h1>
+        <h1 class="text-xl font-bold text-[#1F082E]">Beban Mengajar Dosen (SKS)</h1>
         <p class="text-xs text-gray-500 mt-1">Input mata kuliah yang diampu sebagai dasar perhitungan honor mengajar SKS setelah diverifikasi atasan.</p>
     </div>
 
@@ -54,7 +54,7 @@
                                    class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
                         </div>
                     </div>
-                    <button type="submit" class="w-full rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold py-2.5 text-sm cursor-pointer">
+                    <button type="submit" class="w-full rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold py-2.5 text-sm cursor-pointer">
                         Simpan Beban Mengajar
                     </button>
                 </form>
@@ -85,7 +85,7 @@
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm text-left border-collapse">
                             <thead>
-                                <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#F5F6F8]">
+                                <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#FAF7FC]">
                                     <th class="py-3 px-4">Mata Kuliah</th>
                                     <th class="py-3 px-4">Periode</th>
                                     <th class="py-3 px-4">SKS / Kelas</th>
@@ -97,7 +97,7 @@
                                 @foreach($bebans as $b)
                                     <tr class="hover:bg-gray-50">
                                         <td class="py-3 px-4">
-                                            <div class="font-semibold text-[#1A1A1A]">{{ $b->nama_mk }}</div>
+                                            <div class="font-semibold text-[#1F082E]">{{ $b->nama_mk }}</div>
                                             <div class="font-mono text-xs text-gray-500">{{ $b->kode_mk }}</div>
                                         </td>
                                         <td class="py-3 px-4 text-xs capitalize">{{ $b->semester }} {{ $b->tahun_akademik }}</td>

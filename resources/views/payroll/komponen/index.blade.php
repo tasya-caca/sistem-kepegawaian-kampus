@@ -2,11 +2,11 @@
     <div x-data="{ openAdd: false }">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
-                <h1 class="text-xl font-bold text-[#1A1A1A]">Master Komponen Gaji & Tunjangan</h1>
+                <h1 class="text-xl font-bold text-[#1F082E]">Master Komponen Gaji & Tunjangan</h1>
                 <p class="text-xs text-gray-500 mt-1">Atur tarif gaji pokok per golongan, tunjangan kehadiran harian, honor SKS dosen, dan potongan (tidak di-hardcode).</p>
             </div>
             <button type="button" @click="$refs.modalAdd.showModal()"
-                    class="rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-4 py-2.5 text-sm cursor-pointer">
+                    class="rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold px-4 py-2.5 text-sm cursor-pointer">
                 + Tambah Komponen
             </button>
         </div>
@@ -15,7 +15,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#F5F6F8]">
+                        <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#FAF7FC]">
                             <th class="py-3 px-4">Kode & Nama Komponen</th>
                             <th class="py-3 px-4">Jenis / Kategori</th>
                             <th class="py-3 px-4">Kriteria (Gol/Status)</th>
@@ -58,7 +58,7 @@
                                     <form id="{{ $formId }}" action="{{ route('payroll.komponen.update', $k->id) }}" method="POST" class="inline">
                                         @csrf
                                         @method('PUT')
-                                        <button type="submit" class="rounded-lg bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-3 py-1.5 text-xs cursor-pointer">
+                                        <button type="submit" class="rounded-lg bg-[#43125F] hover:bg-[#340D4B] text-white font-bold px-3 py-1.5 text-xs cursor-pointer">
                                             Perbarui
                                         </button>
                                     </form>
@@ -129,7 +129,7 @@
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="$refs.modalAdd.close()" class="rounded-xl border border-gray-300 px-4 py-2 text-xs font-semibold">Batal</button>
-                    <button type="submit" class="rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-5 py-2 text-xs cursor-pointer">Simpan</button>
+                    <button type="submit" class="rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold px-5 py-2 text-xs cursor-pointer">Simpan</button>
                 </div>
             </form>
         </dialog>

@@ -3,7 +3,7 @@
         <x-slot:actions>
             <form action="{{ route('notifikasi.read-all') }}" method="POST">
                 @csrf
-                <button type="submit" class="rounded-xl bg-[#F5F6F8] hover:bg-[#FFD500] px-3 py-1.5 text-xs font-semibold cursor-pointer">
+                <button type="submit" class="rounded-xl bg-[#FAF7FC] hover:bg-[#43125F] hover:text-white px-3 py-1.5 text-xs font-semibold cursor-pointer">
                     Tandai Semua Dibaca
                 </button>
             </form>
@@ -18,9 +18,9 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <x-badge :type="$n->tipe">{{ strtoupper($n->tipe) }}</x-badge>
-                                <span class="font-semibold text-sm text-[#1A1A1A]">{{ $n->judul }}</span>
+                                <span class="font-semibold text-sm text-[#1F082E]">{{ $n->judul }}</span>
                                 @if(!$n->dibaca_pada)
-                                    <span class="w-2 h-2 rounded-full bg-[#FFD500]"></span>
+                                    <span class="w-2 h-2 rounded-full bg-[#43125F]"></span>
                                 @endif
                             </div>
                             <p class="text-xs text-gray-600 mt-1">{{ $n->pesan }}</p>
@@ -28,7 +28,7 @@
                         </div>
                         <form action="{{ route('notifikasi.read', $n->id) }}" method="POST">
                             @csrf
-                            <button type="submit" class="rounded-lg bg-white border border-gray-200 hover:bg-[#FFD500] px-3 py-1.5 text-xs font-semibold cursor-pointer">
+                            <button type="submit" class="rounded-lg bg-white border border-gray-200 hover:bg-[#43125F] hover:text-white px-3 py-1.5 text-xs font-semibold cursor-pointer">
                                 {{ $n->url ? 'Buka' : 'Tandai Dibaca' }}
                             </button>
                         </form>

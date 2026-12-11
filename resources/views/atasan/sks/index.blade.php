@@ -1,13 +1,13 @@
 <x-layouts.app title="Verifikasi SKS Dosen" :breadcrumbs="[['label' => 'Atasan'], ['label' => 'Verifikasi SKS Tim']]">
     <div class="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-            <h1 class="text-xl font-bold text-[#1A1A1A]">Verifikasi Beban Mengajar (SKS) Dosen</h1>
+            <h1 class="text-xl font-bold text-[#1F082E]">Verifikasi Beban Mengajar (SKS) Dosen</h1>
             <p class="text-xs text-gray-500 mt-1">Hanya SKS yang telah disetujui yang akan dihitung dalam penggajian dosen.</p>
         </div>
         <div class="flex gap-1.5 text-xs">
             @foreach(['menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'semua' => 'Semua'] as $val => $lbl)
                 <a href="?status={{ $val }}"
-                   class="px-3 py-1.5 rounded-xl font-semibold border {{ $statusFilter === $val ? 'bg-[#FFD500] border-[#E6C000] text-[#1A1A1A]' : 'bg-white border-gray-200 text-gray-600' }}">
+                   class="px-3 py-1.5 rounded-xl font-semibold border {{ $statusFilter === $val ? 'bg-[#43125F] border-[#340D4B] text-white' : 'bg-white border-gray-200 text-gray-600' }}">
                     {{ $lbl }}
                 </a>
             @endforeach
@@ -21,7 +21,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#F5F6F8]">
+                        <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#FAF7FC]">
                             <th class="py-3 px-4">Dosen</th>
                             <th class="py-3 px-4">Mata Kuliah</th>
                             <th class="py-3 px-4">SKS / Kelas</th>

@@ -289,6 +289,10 @@ class PegawaiSeeder extends Seeder
             'LPSDM' => $adminSdm->id,
             'BAK' => $adminPayroll->id,
             'FIKOM-SI' => $kaprodiSi->id,
+            'FIKOM-SIEGA' => $dekanFikom->id,
+            'FIKOM-EC' => $dekanFikom->id,
+            'FIKOM-GT' => $dekanFikom->id,
+            'FIKOM-SIAK' => $dekanFikom->id,
             'FIKOM-TI' => $dekanFikom->id,
             'FIKOM-TU' => $dekanFikom->id,
         ];
@@ -326,10 +330,13 @@ class PegawaiSeeder extends Seeder
             ['199006212018012024', null, 'Anastasia Melani Putri', 'dr.', 'MARS', 'P', 'UPT-POLI', 'tendik', 'tetap', 'III/d', ['STR-KAUPT', 'TND-MED'], 'atasan'],
             ['199508142022072025', null, 'Monica Dwi Astuti', null, 'A.Md.Kep.', 'P', 'UPT-POLI', 'tendik', 'kontrak', 'III/a', ['TND-MED'], 'pegawai', 28],
 
-            // Fakultas Ilmu Komputer (FIKOM)
+            // Fakultas Ilmu Komputer (FIKOM — Contoh Fakultas Multi-Prodi: TI & SIEGA [SI, E-Commerce, Game Tech, SI+Akuntansi])
             ['198506182012031026', '0618068501', 'Bambang Wicaksono', null, 'S.T., M.T.', 'L', 'FIKOM-SI', 'dosen', 'tetap', 'III/d', ['FUNG-LK'], 'pegawai'],
             ['198909202015042027', '0620098901', 'Nadia Kusuma Wardani', null, 'S.Kom., M.Cs.', 'P', 'FIKOM-SI', 'dosen', 'tetap', 'III/c', ['FUNG-LEK'], 'pegawai'],
             ['199312052021021028', '0605129301', 'Reza Mahendra Putra', null, 'S.Kom., M.Kom.', 'L', 'FIKOM-SI', 'dosen', 'tetap', 'III/b', ['FUNG-AA'], 'pegawai'],
+            ['199008112017022066', '0611089001', 'Theresia Vania Wijaya', null, 'S.Kom., M.M.', 'P', 'FIKOM-EC', 'dosen', 'tetap', 'III/c', ['STR-KAPRODI', 'FUNG-LEK'], 'atasan'],
+            ['199404192021081067', '0619049401', 'Kornelius Evan Prasetyo', null, 'S.Kom., M.Cs.', 'L', 'FIKOM-GT', 'dosen', 'tetap', 'III/b', ['STR-KAPRODI', 'FUNG-AA'], 'atasan'],
+            ['198810032016042068', '0603108801', 'Helena Clarissa Tanuwijaya', null, 'S.Kom., M.Akt.', 'P', 'FIKOM-SIAK', 'dosen', 'tetap', 'III/c', ['STR-KAPRODI', 'FUNG-LEK'], 'atasan'],
             ['198307142010081029', '0614078301', 'Samuel Adi Nugroho', 'Dr.', 'S.Kom., M.Eng.', 'L', 'FIKOM-TI', 'dosen', 'tetap', 'IV/a', ['STR-KAPRODI', 'FUNG-LK'], 'atasan'],
             ['199004232018031030', '0623049001', 'Andre Kurniawan', null, 'S.Kom., M.T.', 'L', 'FIKOM-TI', 'dosen', 'tetap', 'III/c', ['FUNG-LEK'], 'pegawai'],
             ['199601172023082031', '0617019601', 'Felicia Kartika', null, 'S.Kom., M.Cs.', 'P', 'FIKOM-TI', 'dosen', 'tidak_tetap', 'III/a', ['FUNG-DTT'], 'pegawai', 60],
@@ -349,10 +356,10 @@ class PegawaiSeeder extends Seeder
             ['198704152014081041', '0615048701', 'Antonius Dharmawan', null, 'S.Pd., M.A.', 'L', 'FBS-SING', 'dosen', 'tetap', 'III/c', ['STR-KAPRODI', 'FUNG-LEK'], 'atasan'],
             ['199305292020032042', null, 'Beatrix Ayu Puspita', null, 'S.S.', 'P', 'FBS-TU', 'tendik', 'tetap', 'III/a', ['TND-ADM'], 'pegawai'],
 
-            // Fakultas Psikologi (FPSI)
+            // Fakultas Psikologi (FPSI — Contoh Fakultas dengan 1 Prodi Tunggal: S1 Psikologi)
             ['197805042003022043', '0604057801', 'Kristiana Indah Sari', 'Dr.', 'M.Si., Psikolog', 'P', 'FPSI', 'dosen', 'tetap', 'IV/b', ['STR-DEKAN', 'FUNG-LK'], 'atasan'],
             ['198611162013092044', '0616118601', 'Lucia Widya Paramita', null, 'S.Psi., M.Si., Psikolog', 'P', 'FPSI-PSI', 'dosen', 'tetap', 'III/d', ['STR-KAPRODI', 'FUNG-LEK'], 'atasan'],
-            ['198301252010052045', '0625018301', 'Bernadeta Nirmala Putri', 'Dr.', 'M.S., Psikolog', 'P', 'FPSI-MPSI', 'dosen', 'tetap', 'IV/b', ['STR-KAPRODI', 'FUNG-LK'], 'atasan'],
+            ['198301252010052045', '0625018301', 'Bernadeta Nirmala Putri', 'Dr.', 'M.S., Psikolog', 'P', 'FPSI-PSI', 'dosen', 'tetap', 'IV/b', ['FUNG-LK'], 'pegawai'],
             ['199402102021041046', null, 'Bagas Adhi Pratama', null, 'S.Psi.', 'L', 'FPSI-TU', 'tendik', 'kontrak', 'III/a', ['TND-LAB'], 'pegawai', 55],
 
             // Fakultas Teknologi Pertanian (FTP)
@@ -385,27 +392,54 @@ class PegawaiSeeder extends Seeder
             ['199406182021092065', null, 'Theresa Novianti', null, 'S.KM.', 'P', 'FK-TU', 'tendik', 'kontrak', 'III/a', ['TND-ADM'], 'pegawai', 25],
         ];
 
+        $unitMetaMap = UnitKerja::with('parent')->get()->keyBy('kode');
+
         foreach ($rosterTambahan as $r) {
             $emailSlug = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '.', $r[2]));
             $email = trim($emailSlug, '.') . '@unika.ac.id';
+            $unitCode = $r[6];
+            $jabCodes = $r[10];
 
-            $createPegawai([
+            // Tentukan atasan langsung secara hierarkis (Dosen -> Kaprodi -> Dekan -> WR1)
+            $atasanId = $unitAtasanMap[$unitCode] ?? null;
+            if (! $atasanId && isset($unitMetaMap[$unitCode])) {
+                $parentKode = $unitMetaMap[$unitCode]->parent?->kode;
+                if ($parentKode && isset($unitAtasanMap[$parentKode])) {
+                    $atasanId = $unitAtasanMap[$parentKode];
+                }
+            }
+
+            $created = $createPegawai([
                 'nip' => $r[0],
                 'nidn' => $r[1],
                 'nama_lengkap' => $r[2],
                 'gelar_depan' => $r[3],
                 'gelar_belakang' => $r[4],
                 'jk' => $r[5],
-                'unit' => $r[6],
+                'unit' => $unitCode,
                 'tipe' => $r[7],
                 'status' => $r[8],
                 'golongan' => $r[9],
-                'jabatans' => $r[10],
+                'jabatans' => $jabCodes,
                 'role' => $r[11],
                 'kontrak_sisa_hari' => $r[12] ?? 180,
                 'email' => $email,
-                'atasan_id' => $unitAtasanMap[$r[6]] ?? $wr1->id,
+                'atasan_id' => $atasanId ?? $wr1->id,
             ]);
+
+            // Daftarkan pimpinan unit (Dekan, Kaprodi, Kabiro, KaUPT, Kabag TU) agar staf/bawahan di unitnya otomatis merujuk ke dirinya
+            $isHeadOfUnit = collect($jabCodes)->intersect(['STR-DEKAN', 'STR-KAPRODI', 'STR-KABIRO', 'STR-KAUPT', 'STR-KABAG'])->isNotEmpty();
+            if ($isHeadOfUnit) {
+                $unitAtasanMap[$unitCode] = $created->id;
+                if (in_array('STR-DEKAN', $jabCodes, true)) {
+                    // Default atasan untuk prodi dan TU di bawah fakultas sebelum Kaprodi masing-masing didaftarkan
+                    foreach ($unitMetaMap as $kodeAnak => $uAnak) {
+                        if ($uAnak->parent?->kode === $unitCode && ! isset($unitAtasanMap[$kodeAnak])) {
+                            $unitAtasanMap[$kodeAnak] = $created->id;
+                        }
+                    }
+                }
+            }
         }
     }
 }

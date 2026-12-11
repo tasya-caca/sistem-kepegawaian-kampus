@@ -1,13 +1,13 @@
 <x-layouts.app title="Inbox Persetujuan Cuti" :breadcrumbs="[['label' => 'Atasan'], ['label' => 'Inbox Cuti Tim']]">
     <div class="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-            <h1 class="text-xl font-bold text-[#1A1A1A]">Inbox Persetujuan Cuti & Izin</h1>
+            <h1 class="text-xl font-bold text-[#1F082E]">Inbox Persetujuan Cuti & Izin</h1>
             <p class="text-xs text-gray-500 mt-1">Tinjau permohonan cuti bawahan langsung Anda. Persetujuan otomatis memperbarui status presensi.</p>
         </div>
         <div class="flex gap-1.5 text-xs">
             @foreach(['menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'semua' => 'Semua'] as $val => $lbl)
                 <a href="?status={{ $val }}"
-                   class="px-3 py-1.5 rounded-xl font-semibold border {{ $statusFilter === $val ? 'bg-[#FFD500] border-[#E6C000] text-[#1A1A1A]' : 'bg-white border-gray-200 text-gray-600' }}">
+                   class="px-3 py-1.5 rounded-xl font-semibold border {{ $statusFilter === $val ? 'bg-[#43125F] border-[#340D4B] text-white' : 'bg-white border-gray-200 text-gray-600' }}">
                     {{ $lbl }}
                 </a>
             @endforeach
@@ -25,7 +25,7 @@
                             <x-avatar :pegawai="$c->pegawai" size="md" class="mt-0.5" />
                             <div class="space-y-1">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="font-bold text-sm text-[#1A1A1A]">{{ $c->pegawai->nama_bergelar }}</span>
+                                    <span class="font-bold text-sm text-[#1F082E]">{{ $c->pegawai->nama_bergelar }}</span>
                                     <x-badge :type="$c->status">{{ ucfirst($c->status) }}</x-badge>
                                     <x-badge type="neutral">{{ $c->jenisCuti->nama }}</x-badge>
                                 </div>

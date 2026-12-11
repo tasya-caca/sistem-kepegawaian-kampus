@@ -1,5 +1,5 @@
 <div class="pl-4 border-l-2 border-gray-200 my-2" x-data="{ open: {{ $level < 2 ? 'true' : 'false' }} }">
-    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F5F6F8] px-3 py-2 hover:bg-amber-50/60">
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAF7FC] px-3 py-2 hover:bg-purple-50/60">
         <div class="flex items-center gap-2">
             @if($unit->childrenRecursive->isNotEmpty())
                 <button type="button" @click="open = !open" class="w-5 h-5 rounded bg-white border border-gray-300 text-[10px] font-bold flex items-center justify-center cursor-pointer">
@@ -9,7 +9,7 @@
                 <span class="w-5 h-5 inline-flex items-center justify-center text-gray-400 text-xs">&bull;</span>
             @endif
             <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-700">{{ $unit->kode }}</span>
-            <span class="font-semibold text-sm text-[#1A1A1A]">{{ $unit->nama }}</span>
+            <span class="font-semibold text-sm text-[#1F082E]">{{ $unit->nama }}</span>
             <x-badge type="neutral">{{ $unit->tipe_label }}</x-badge>
             @if($unit->jenjang)
                 <x-badge type="unika">{{ $unit->jenjang }}</x-badge>

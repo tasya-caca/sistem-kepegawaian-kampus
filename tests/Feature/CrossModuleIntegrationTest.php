@@ -39,11 +39,18 @@ class CrossModuleIntegrationTest extends TestCase
             $this->actingAs($u)->get(route('dashboard'))->assertOk();
             $this->actingAs($u)->get(route('profil.show'))->assertOk();
             $this->actingAs($u)->get(route('notifikasi.index'))->assertOk();
-            $this->actingAs($u)->get(route('pencarian.index'))->assertOk();
             $this->actingAs($u)->get(route('presensi.index'))->assertOk();
             $this->actingAs($u)->get(route('cuti.index'))->assertOk();
             $this->actingAs($u)->get(route('slip-gaji.index'))->assertOk();
             $this->actingAs($u)->get(route('struktur.saya'))->assertOk();
+        }
+
+        // Direktori Pegawai hanya untuk pihak berwenang (Admin SDM, Payroll, Pimpinan, Atasan); Super Admin & Pegawai ditolak
+        foreach ([$adminSdm, $adminPayroll, $atasan, $pimpinan] as $u) {
+            $this->actingAs($u)->get(route('pencarian.index'))->assertOk();
+        }
+        foreach ([$superAdmin, $dosen] as $u) {
+            $this->actingAs($u)->get(route('pencarian.index'))->assertForbidden();
         }
 
         // Khusus Dosen
@@ -241,46 +248,35 @@ class CrossModuleIntegrationTest extends TestCase
 
         $this->assertNotNull($rekanSatuUnit);
 
-        // 1. Pegawai biasa bisa mencari semua pegawai di Direktori & Autocomplete tanpa membocorkan NIP rekan
+        // 1. Kotak pencarian di topbar dihapus; Pegawai biasa & Super Admin tidak memiliki menu/akses Direktori Pegawai
         $this->actingAs($dosenUser)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Direktori Pegawai')
+            ->assertDontSee('Cari Direktori:');
+
+        $this->actingAs($dosenUser)->get(route('pencarian.index'))->assertForbidden();
+        $this->actingAs($dosenUser)->getJson('/api/pencarian-pegawai?q=Bambang')->assertForbidden();
+
+        // 2. Pegawai biasa DITOLAK (403) saat mencoba membuka Profil Publik maupun Kartu Profil rekan lain
+        $this->actingAs($dosenUser)->get(route('pegawai.publik', $rekanSatuUnit->id))->assertForbidden();
+        $this->actingAs($dosenUser)->get(route('pegawai.kartu', $rekanSatuUnit->id))->assertForbidden();
+
+        // 3. Pimpinan & Admin SDM tetap bisa memakai menu Direktori Pegawai (tanpa kotak pencarian topbar)
+        $this->actingAs($pimpinan)
             ->get(route('pencarian.index', ['q' => 'Bambang']))
             ->assertOk()
-            ->assertSee('Direktori Pegawai')
-            ->assertSee($rekanSatuUnit->nama_lengkap)
-            ->assertSee(route('pegawai.publik', $rekanSatuUnit->id))
-            ->assertDontSee($rekanSatuUnit->nip)
-            ->assertDontSee(route('pegawai.kartu', $rekanSatuUnit->id));
+            ->assertDontSee('Cari Direktori:')
+            ->assertSee($rekanSatuUnit->nama_lengkap);
 
-        $autoRes = $this->actingAs($dosenUser)
-            ->getJson('/api/pencarian-pegawai?q=' . urlencode($rekanSatuUnit->nama_lengkap))
-            ->assertOk();
-        $autoRes->assertJsonFragment([
-            'id' => $rekanSatuUnit->id,
-            'nip' => null,
-            'can_view_full' => false,
-            'url' => route('pegawai.publik', $rekanSatuUnit->id),
-        ]);
-
-        // 1b. Pegawai biasa tidak dapat menebak NIP rekan lewat kotak pencarian Direktori
-        $this->actingAs($dosenUser)
-            ->getJson('/api/pencarian-pegawai?q=' . urlencode($rekanSatuUnit->nip))
+        // Atasan pada Direktori Pegawai hanya dapat mencari bawahan langsungnya (bukan unit lain)
+        $nonBawahan = Pegawai::where('nip', '199301282019081011')->first(); // Staf BMSI
+        $this->actingAs($atasan)
+            ->get(route('pencarian.index'))
             ->assertOk()
-            ->assertJsonMissing(['id' => $rekanSatuUnit->id]);
-
-        // 2. Pegawai biasa bisa membuka Profil Publik rekan tanpa data sensitif (presensi/gaji/NIP/kontrak)
-        $this->actingAs($dosenUser)
-            ->get(route('pegawai.publik', $rekanSatuUnit->id))
-            ->assertOk()
-            ->assertSee($rekanSatuUnit->nama_bergelar)
-            ->assertSee('Profil Publik Direktori')
-            ->assertDontSee($rekanSatuUnit->nip)
-            ->assertDontSee('Total Gaji Bersih Diterima')
-            ->assertDontSee('Status Presensi Hari Ini');
-
-        // 3. Pegawai biasa DITOLAK (403) saat mencoba mengakses URL Kartu Profil Lengkap rekan
-        $this->actingAs($dosenUser)
-            ->get(route('pegawai.kartu', $rekanSatuUnit->id))
-            ->assertForbidden();
+            ->assertDontSee('Cari Direktori:')
+            ->assertSee($bawahanSi->nama_lengkap)
+            ->assertDontSee($nonBawahan->nama_lengkap);
 
         // Di halaman Struktur Saya, daftar atasan/bawahan/rekan hanya informasional (tidak bisa diklik masuk ke profil/kartu oleh role mana pun)
         $this->actingAs($dosenUser)
@@ -339,5 +335,45 @@ class CrossModuleIntegrationTest extends TestCase
             ->assertSee($bawahanSi->nip)
             ->assertSee('Status Presensi Hari Ini')
             ->assertSee('Total Gaji Bersih Diterima');
+    }
+
+    public function test_struktur_fakultas_multi_prodi_fikom_dan_fakultas_tunggal_psikologi(): void
+    {
+        $fikom = UnitKerja::where('kode', 'FIKOM')->with('childrenRecursive')->firstOrFail();
+        $siega = UnitKerja::where('kode', 'FIKOM-SIEGA')->with('childrenRecursive')->firstOrFail();
+        $fpsi = UnitKerja::where('kode', 'FPSI')->with('childrenRecursive')->firstOrFail();
+
+        // FIKOM memiliki beberapa prodi: TI + rumpun SIEGA (SI, E-Commerce, Game Technology, SI + Akuntansi)
+        $this->assertTrue(UnitKerja::where('kode', 'FIKOM-TI')->where('parent_id', $fikom->id)->exists());
+        $this->assertSame(
+            ['FIKOM-EC', 'FIKOM-GT', 'FIKOM-SI', 'FIKOM-SIAK'],
+            $siega->children->pluck('kode')->sort()->values()->all()
+        );
+
+        // Fakultas Psikologi hanya memiliki 1 program studi (S1 Psikologi) + Tata Usaha
+        $prodiPsikologi = $fpsi->children->where('tipe', 'prodi');
+        $this->assertCount(1, $prodiPsikologi);
+        $this->assertSame('FPSI-PSI', $prodiPsikologi->first()->kode);
+
+        // Dekan FIKOM melihat seluruh prodi di bawah fakultasnya pada halaman Tim Unit
+        $dekanFikom = User::where('nip_nidn', '197808182005011001')->firstOrFail();
+        $this->actingAs($dekanFikom)
+            ->get(route('atasan.tim.index'))
+            ->assertOk()
+            ->assertSee('Samuel Adi Nugroho') // Kaprodi TI
+            ->assertSee('Yohanes Dwi Prasetyo') // Kaprodi SI (SIEGA)
+            ->assertSee('Theresia Vania Wijaya') // E-Commerce (SIEGA)
+            ->assertSee('Kornelius Evan Prasetyo') // Game Technology (SIEGA)
+            ->assertSee('Helena Clarissa Tanuwijaya') // SI+Akuntansi (SIEGA)
+            ->assertSee('Aulia Rahmawati'); // Dosen SI (bawahan langsung Kaprodi SI)
+
+        // Dekan Psikologi melihat 1 prodi S1 Psikologi & TU Psikologi
+        $dekanPsikologi = User::where('nip_nidn', '197805042003022043')->firstOrFail();
+        $this->actingAs($dekanPsikologi)
+            ->get(route('atasan.tim.index'))
+            ->assertOk()
+            ->assertSee('Lucia Widya Paramita') // Kaprodi S1 Psikologi
+            ->assertSee('Bernadeta Nirmala Putri') // Dosen S1 Psikologi
+            ->assertSee('Bagas Adhi Pratama'); // TU Psikologi
     }
 }

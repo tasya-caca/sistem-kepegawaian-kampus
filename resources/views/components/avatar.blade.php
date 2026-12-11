@@ -24,8 +24,8 @@
     $initials = \App\Support\AvatarHelper::initials($rawName);
     $colors = \App\Support\AvatarHelper::colors($pegawai, $rawName);
 
-    $borderClass = $border ? 'ring-2 ring-[#FFD500]' : 'border border-black/10';
-    $interactiveClass = $lightbox ? 'cursor-pointer hover:ring-2 hover:ring-[#FFD500] transition' : '';
+    $borderClass = $border ? 'ring-2 ring-[#43125F]' : 'border border-black/10';
+    $interactiveClass = $lightbox ? 'cursor-pointer hover:ring-2 hover:ring-[#43125F] transition' : '';
 
     $lightboxPayload = json_encode([
         'src' => $photoUrl,

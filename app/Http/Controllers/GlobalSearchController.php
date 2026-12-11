@@ -61,10 +61,17 @@ class GlobalSearchController extends Controller
     }
 
     /**
-     * Semua pegawai aktif dapat dicari di Direktori Pegawai oleh pengguna terautentikasi.
+     * Direktori pegawai hanya untuk Admin SDM, Admin Payroll, Pimpinan, dan Atasan (khusus bawahannya).
      */
     protected function buildFilteredQuery(Request $request): Builder
     {
+        $user = $request->user();
+        abort_unless(
+            $user && $user->hasAnyRole(['admin_sdm', 'admin_payroll', 'pimpinan', 'atasan']),
+            403,
+            'Anda tidak memiliki hak akses untuk mencari data pegawai lain.'
+        );
+
         $keyword = trim((string) $request->query('q', ''));
         $unitId = $request->query('unit_id');
         $tipe = $request->query('tipe');
@@ -72,18 +79,23 @@ class GlobalSearchController extends Controller
         $query = Pegawai::with(['unitKerja', 'jabatans'])
             ->where('is_aktif', true);
 
-        $bolehCariNip = $request->user()?->hasAnyRole(['super_admin', 'admin_sdm', 'admin_payroll', 'pimpinan', 'atasan']) ?? false;
+        // Atasan hanya boleh mencari bawahan langsungnya sendiri
+        if ($user->hasRole('atasan') && ! $user->hasAnyRole(['admin_sdm', 'admin_payroll', 'pimpinan'])) {
+            $atasanPegawai = $user->pegawai;
+            if ($atasanPegawai) {
+                $query->where('atasan_id', $atasanPegawai->id);
+            } else {
+                $query->whereRaw('1 = 0');
+            }
+        }
 
         if ($keyword !== '') {
-            $query->where(function ($q) use ($keyword, $bolehCariNip) {
+            $query->where(function ($q) use ($keyword) {
                 $q->where('nama_lengkap', 'like', "%{$keyword}%")
+                    ->orWhere('nip', 'like', "%{$keyword}%")
+                    ->orWhere('nidn', 'like', "%{$keyword}%")
                     ->orWhereHas('unitKerja', fn ($u) => $u->where('nama', 'like', "%{$keyword}%")->orWhere('kode', 'like', "%{$keyword}%"))
                     ->orWhereHas('jabatans', fn ($j) => $j->where('nama', 'like', "%{$keyword}%"));
-
-                if ($bolehCariNip) {
-                    $q->orWhere('nip', 'like', "%{$keyword}%")
-                        ->orWhere('nidn', 'like', "%{$keyword}%");
-                }
             });
         }
 

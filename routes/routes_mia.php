@@ -42,8 +42,10 @@ Route::middleware(['auth', 'active.user'])->group(function () {
     Route::post('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'markRead'])->name('notifikasi.read');
     Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'markAllRead'])->name('notifikasi.read-all');
 
-    Route::get('/api/pencarian-pegawai', [GlobalSearchController::class, 'autocomplete'])->name('api.pencarian');
-    Route::get('/pencarian', [GlobalSearchController::class, 'index'])->name('pencarian.index');
+    Route::middleware('role:admin_sdm|admin_payroll|pimpinan|atasan')->group(function () {
+        Route::get('/api/pencarian-pegawai', [GlobalSearchController::class, 'autocomplete'])->name('api.pencarian');
+        Route::get('/pencarian', [GlobalSearchController::class, 'index'])->name('pencarian.index');
+    });
 
     Route::prefix('atasan')->name('atasan.')->middleware('role:atasan|admin_sdm|pimpinan')->group(function () {
         Route::get('/cuti', [CutiApprovalController::class, 'index'])->name('cuti.index');

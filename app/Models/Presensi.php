@@ -19,6 +19,10 @@ class Presensi extends Model
         'jam_keluar',
         'status',
         'menit_terlambat',
+        'status_pulang',
+        'menit_pulang_cepat',
+        'menit_lembur',
+        'catatan_pulang',
         'keterangan',
         'ip_address',
     ];
@@ -29,6 +33,9 @@ class Presensi extends Model
             'tanggal' => 'date',
             'jam_masuk' => 'datetime',
             'jam_keluar' => 'datetime',
+            'menit_terlambat' => 'integer',
+            'menit_pulang_cepat' => 'integer',
+            'menit_lembur' => 'integer',
         ];
     }
 

@@ -1,6 +1,6 @@
 <x-layouts.app title="Pengumuman Internal" :breadcrumbs="[['label' => 'Admin SDM'], ['label' => 'Pengumuman']]">
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-[#1A1A1A]">Manajemen Pengumuman Internal Kampus</h1>
+        <h1 class="text-xl font-bold text-[#1F082E]">Manajemen Pengumuman Internal Kampus</h1>
         <p class="text-xs text-gray-500 mt-1">Pengumuman yang diterbitkan akan tampil di dashboard seluruh pegawai dan dikirimkan sebagai notifikasi.</p>
     </div>
 
@@ -39,7 +39,7 @@
                     <label class="block text-xs font-semibold mb-1">Isi Pengumuman *</label>
                     <textarea name="isi" rows="4" required class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm"></textarea>
                 </div>
-                <button type="submit" class="w-full rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold py-2.5 text-sm cursor-pointer">
+                <button type="submit" class="w-full rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold py-2.5 text-sm cursor-pointer">
                     Terbitkan & Kirim Notifikasi
                 </button>
             </form>
@@ -48,13 +48,13 @@
         <x-card title="Daftar Pengumuman ({{ $pengumumans->total() }})" class="lg:col-span-2">
             <div class="space-y-3">
                 @foreach($pengumumans as $p)
-                    <div class="rounded-xl border border-gray-200 p-4 flex justify-between gap-3 bg-[#F5F6F8]">
+                    <div class="rounded-xl border border-gray-200 p-4 flex justify-between gap-3 bg-[#FAF7FC]">
                         <div>
                             <div class="flex items-center gap-2 mb-1">
                                 <x-badge :type="$p->prioritas === 'mendesak' ? 'danger' : ($p->prioritas === 'penting' ? 'warning' : 'info')">{{ strtoupper($p->prioritas) }}</x-badge>
                                 <span class="text-xs text-gray-500">{{ $p->tanggal_terbit->translatedFormat('d M Y') }} &middot; {{ ucfirst($p->kategori) }}</span>
                             </div>
-                            <h3 class="font-bold text-sm text-[#1A1A1A]">{{ $p->judul }}</h3>
+                            <h3 class="font-bold text-sm text-[#1F082E]">{{ $p->judul }}</h3>
                             <p class="text-xs text-gray-600 mt-1">{{ $p->isi }}</p>
                         </div>
                         <form action="{{ route('pengumuman.destroy', $p->id) }}" method="POST" onsubmit="return confirm('Hapus pengumuman ini?')">

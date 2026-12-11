@@ -18,11 +18,11 @@
     }">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
-                <h1 class="text-xl font-bold text-[#1A1A1A]">Master Jabatan Struktural & Fungsional</h1>
+                <h1 class="text-xl font-bold text-[#1F082E]">Master Jabatan Struktural & Fungsional</h1>
                 <p class="text-xs text-gray-500 mt-1">Mengatur jabatan struktural (Rektor, Dekan, Kaprodi, Kabiro) dan fungsional (Asisten Ahli - Guru Besar, Tendik).</p>
             </div>
             <button type="button" @click="openCreate()"
-                    class="inline-flex items-center justify-center rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-4 py-2.5 text-sm cursor-pointer">
+                    class="inline-flex items-center justify-center rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold px-4 py-2.5 text-sm cursor-pointer">
                 + Tambah Jabatan
             </button>
         </div>
@@ -31,7 +31,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#F5F6F8]">
+                        <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#FAF7FC]">
                             <th class="py-3 px-4">Kode & Nama Jabatan</th>
                             <th class="py-3 px-4">Jenis</th>
                             <th class="py-3 px-4">Golongan</th>
@@ -44,7 +44,7 @@
                         @foreach($jabatans as $j)
                             <tr class="hover:bg-gray-50">
                                 <td class="py-3 px-4">
-                                    <div class="font-semibold text-[#1A1A1A]">{{ $j->nama }}</div>
+                                    <div class="font-semibold text-[#1F082E]">{{ $j->nama }}</div>
                                     <div class="font-mono text-xs text-gray-500">{{ $j->kode }}</div>
                                 </td>
                                 <td class="py-3 px-4">
@@ -115,7 +115,7 @@
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="$refs.modalJabatan.close()" class="rounded-xl border border-gray-300 px-4 py-2 text-xs font-semibold">Batal</button>
-                    <button type="submit" class="rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-5 py-2 text-xs cursor-pointer">Simpan</button>
+                    <button type="submit" class="rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold px-5 py-2 text-xs cursor-pointer">Simpan</button>
                 </div>
             </form>
         </dialog>

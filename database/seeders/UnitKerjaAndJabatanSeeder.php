@@ -96,14 +96,20 @@ class UnitKerjaAndJabatanSeeder extends Seeder
         }
 
         // 5. Fakultas + Program Studi + Tata Usaha
+        // Contoh pembanding: FIKOM (multi-prodi: TI + gabungan SIEGA) vs FPSI (1 prodi S1 Psikologi)
         $fakultasData = [
             [
                 'kode' => 'FIKOM',
                 'nama' => 'Fakultas Ilmu Komputer',
+                'deskripsi' => 'Fakultas dengan beberapa program studi: S1 Teknik Informatika dan SIEGA (Sistem Informasi, E-Commerce, Game Technology, SI + Akuntansi).',
                 'prodi' => [
-                    ['TI', 'S1 Teknik Informatika', 'S1'],
-                    ['SI', 'S1 Sistem Informasi', 'S1'],
+                    ['TI', 'S1 Teknik Informatika', 'S1', null],
+                    ['SI', 'S1 Sistem Informasi (SIEGA)', 'S1', 'FIKOM-SIEGA'],
+                    ['EC', 'S1 E-Commerce (SIEGA)', 'S1', 'FIKOM-SIEGA'],
+                    ['GT', 'S1 Game Technology (SIEGA)', 'S1', 'FIKOM-SIEGA'],
+                    ['SIAK', 'S1 Sistem Informasi + Akuntansi (SIEGA)', 'S1', 'FIKOM-SIEGA'],
                 ],
+                'has_siega_group' => true,
             ],
             [
                 'kode' => 'FEB',
@@ -124,9 +130,9 @@ class UnitKerjaAndJabatanSeeder extends Seeder
             [
                 'kode' => 'FPSI',
                 'nama' => 'Fakultas Psikologi',
+                'deskripsi' => 'Contoh fakultas dengan satu program studi tunggal (S1 Psikologi) langsung di bawah koordinasi fakultas.',
                 'prodi' => [
                     ['PSI', 'S1 Psikologi', 'S1'],
-                    ['MPSI', 'Profesi Psikolog / Magister Psikologi', 'Profesi'],
                 ],
             ],
             [
@@ -176,12 +182,29 @@ class UnitKerjaAndJabatanSeeder extends Seeder
                 'parent_id' => $rektorat->id,
                 'nama' => $fak['nama'],
                 'tipe' => 'fakultas',
+                'deskripsi' => $fak['deskripsi'] ?? null,
                 'urutan' => $urutanFak++,
             ]);
 
-            foreach ($fak['prodi'] as $idx => $pr) {
-                UnitKerja::updateOrCreate(['kode' => $fak['kode'] . '-' . $pr[0]], [
+            $siegaUnit = null;
+            if (! empty($fak['has_siega_group'])) {
+                $siegaUnit = UnitKerja::updateOrCreate(['kode' => 'FIKOM-SIEGA'], [
                     'parent_id' => $fakUnit->id,
+                    'nama' => 'Program Studi SIEGA (SI, E-Commerce, Game Tech, SI+Akuntansi)',
+                    'tipe' => 'prodi',
+                    'jenjang' => 'S1',
+                    'deskripsi' => 'Rumpun gabungan prodi SIEGA di bawah Fakultas Ilmu Komputer: Sistem Informasi, E-Commerce, Game Technology, dan Sistem Informasi + Akuntansi.',
+                    'urutan' => 2,
+                ]);
+            }
+
+            foreach ($fak['prodi'] as $idx => $pr) {
+                $parentId = (! empty($pr[3]) && $pr[3] === 'FIKOM-SIEGA' && $siegaUnit)
+                    ? $siegaUnit->id
+                    : $fakUnit->id;
+
+                UnitKerja::updateOrCreate(['kode' => $fak['kode'] . '-' . $pr[0]], [
+                    'parent_id' => $parentId,
                     'nama' => $pr[1],
                     'tipe' => 'prodi',
                     'jenjang' => $pr[2],
@@ -196,6 +219,15 @@ class UnitKerjaAndJabatanSeeder extends Seeder
                 'deskripsi' => 'Administrasi Akademik & TA, Umum & Keuangan, Kemahasiswaan, serta Laboran/Teknisi.',
                 'urutan' => 99,
             ]);
+        }
+
+        // Pastikan Fakultas Psikologi hanya memiliki 1 prodi (FPSI-PSI); pindahkan jika masih ada sisa FPSI-MPSI
+        $fpsiPsi = UnitKerja::where('kode', 'FPSI-PSI')->first();
+        $fpsiMpsi = UnitKerja::where('kode', 'FPSI-MPSI')->first();
+        if ($fpsiMpsi && $fpsiPsi) {
+            \App\Models\Pegawai::where('unit_kerja_id', $fpsiMpsi->id)->update(['unit_kerja_id' => $fpsiPsi->id]);
+            \App\Models\RiwayatJabatan::where('unit_kerja_id', $fpsiMpsi->id)->update(['unit_kerja_id' => $fpsiPsi->id, 'unit_nama' => $fpsiPsi->nama]);
+            $fpsiMpsi->delete();
         }
 
         // 6. Master Jabatan Struktural & Fungsional

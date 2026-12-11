@@ -2,7 +2,7 @@
     :breadcrumbs="[['label' => 'Master Pegawai', 'url' => route('admin.pegawai.index')], ['label' => 'Tambah Pegawai']]">
 
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-[#1A1A1A]">Tambah Pegawai Baru</h1>
+        <h1 class="text-xl font-bold text-[#1F082E]">Tambah Pegawai Baru</h1>
         <p class="text-xs text-gray-500 mt-1">Isi identitas pegawai, penempatan unit kerja, jabatan (mendukung rangkap jabatan), dan akun login.</p>
     </div>
 
@@ -14,19 +14,19 @@
                 <div>
                     <label class="block text-xs font-semibold mb-1">NIP *</label>
                     <input type="text" name="nip" value="{{ old('nip') }}" required placeholder="Contoh: 199505152024011001"
-                           class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#FFD500] focus:outline-none">
+                           class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#43125F] focus:outline-none">
                     @error('nip') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">NIDN (Khusus Dosen)</label>
                     <input type="text" name="nidn" value="{{ old('nidn') }}" placeholder="Contoh: 0615059501"
-                           class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#FFD500] focus:outline-none">
+                           class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#43125F] focus:outline-none">
                     @error('nidn') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Email Institusi *</label>
                     <input type="email" name="email_institusi" value="{{ old('email_institusi') }}" required placeholder="nama@unika.ac.id"
-                           class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#FFD500] focus:outline-none">
+                           class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#43125F] focus:outline-none">
                     @error('email_institusi') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
@@ -61,7 +61,7 @@
                     <label class="block text-xs font-semibold mb-1">Foto Profil (JPG/PNG/WEBP, maks. 2 MB)</label>
                     <div class="flex items-center gap-3">
                         <template x-if="previewUrl">
-                            <img :src="previewUrl" alt="Pratinjau foto" class="w-12 h-12 rounded-full object-cover ring-2 ring-[#FFD500] shrink-0">
+                            <img :src="previewUrl" alt="Pratinjau foto" class="w-12 h-12 rounded-full object-cover ring-2 ring-[#43125F] shrink-0">
                         </template>
                         <input type="file" name="foto" accept="image/jpeg,image/png,image/webp"
                                @change="previewUrl = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
@@ -129,7 +129,7 @@
             <div class="border-t border-gray-100 pt-4">
                 <label class="block text-xs font-semibold mb-2">Pilih Jabatan (Centang lebih dari satu jika rangkap jabatan) *</label>
                 @error('jabatan_ids') <p class="mb-2 text-xs text-rose-600">{{ $message }}</p> @enderror
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-56 overflow-y-auto p-3 rounded-xl bg-[#F5F6F8] border border-gray-200">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-56 overflow-y-auto p-3 rounded-xl bg-[#FAF7FC] border border-gray-200">
                     @foreach($jabatans as $j)
                         <label class="flex items-center gap-2 text-xs">
                             <input type="checkbox" name="jabatan_ids[]" value="{{ $j->id }}" @checked(in_array($j->id, old('jabatan_ids', [])))>
@@ -168,7 +168,7 @@
 
         <div class="flex justify-end gap-3">
             <a href="{{ route('admin.pegawai.index') }}" class="rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700">Batal</a>
-            <button type="submit" class="rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-6 py-2.5 text-sm cursor-pointer">
+            <button type="submit" class="rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold px-6 py-2.5 text-sm cursor-pointer">
                 Simpan Pegawai Baru
             </button>
         </div>

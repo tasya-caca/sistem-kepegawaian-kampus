@@ -58,6 +58,28 @@ class PresensiCutiSksTest extends TestCase
             ->whereDate('tanggal', now()->toDateString())
             ->first();
         $this->assertNotNull($presensi->jam_keluar);
+
+        // Filter Rekap Presensi: Per Bulan, Custom Tanggal, & Keseluruhan + Diagram Lingkaran
+        $this->actingAs($dosenUser)
+            ->get(route('presensi.index', ['mode' => 'bulan', 'bulan' => now()->month, 'tahun' => now()->year]))
+            ->assertOk()
+            ->assertSee('presensiDoughnutChart')
+            ->assertSee('Diagram Proporsi Kehadiran');
+
+        $this->actingAs($dosenUser)
+            ->get(route('presensi.index', [
+                'mode' => 'custom',
+                'tanggal_mulai' => now()->subDays(5)->toDateString(),
+                'tanggal_selesai' => now()->toDateString(),
+            ]))
+            ->assertOk()
+            ->assertSee('presensiDoughnutChart');
+
+        $this->actingAs($dosenUser)
+            ->get(route('presensi.index', ['mode' => 'semua']))
+            ->assertOk()
+            ->assertSee('Keseluruhan Riwayat Presensi')
+            ->assertSee('presensiDoughnutChart');
     }
 
     public function test_pengajuan_dan_persetujuan_cuti_atasan(): void
@@ -266,6 +288,94 @@ class PresensiCutiSksTest extends TestCase
                 ->post(route('atasan.cuti.decide', $cutiLockedPeriod->id), ['status' => 'disetujui'])
                 ->assertSessionHas('error');
             $this->assertSame('menunggu', $cutiLockedPeriod->fresh()->status);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_absen_keluar_tendik_pulang_cepat_wajib_alasan_dan_lembur_otomatis_sedangkan_dosen_fleksibel(): void
+    {
+        try {
+            // 1. Tendik pulang cepat (14:30 WIB, jam pulang 16:30 WIB -> 120 menit sebelum pulang)
+            Carbon::setTestNow(Carbon::create(2026, 12, 11, 8, 0, 0));
+            $tendikUser = User::where('nip_nidn', '199409112021031004')->firstOrFail();
+            $tendikPegawaiId = $tendikUser->pegawai->id;
+            Presensi::where('pegawai_id', $tendikPegawaiId)->whereDate('tanggal', '2026-12-11')->delete();
+
+            $this->actingAs($tendikUser)
+                ->post(route('presensi.masuk'))
+                ->assertSessionHas('success');
+
+            Carbon::setTestNow(Carbon::create(2026, 12, 11, 14, 30, 0));
+            // Tanpa alasan ditolak validasi
+            $this->actingAs($tendikUser)
+                ->post(route('presensi.keluar'), [])
+                ->assertSessionHasErrors('catatan_pulang');
+
+            $logMasihBelumKeluar = Presensi::where('pegawai_id', $tendikPegawaiId)->whereDate('tanggal', '2026-12-11')->firstOrFail();
+            $this->assertNull($logMasihBelumKeluar->jam_keluar);
+
+            // Dengan alasan minimal 5 karakter -> berhasil sebagai pulang_cepat
+            $this->actingAs($tendikUser)
+                ->post(route('presensi.keluar'), [
+                    'catatan_pulang' => 'Mengantar keluarga kontrol ke rumah sakit',
+                ])
+                ->assertSessionHas('success');
+
+            $logPulangCepat = $logMasihBelumKeluar->fresh();
+            $this->assertSame('pulang_cepat', $logPulangCepat->status_pulang);
+            $this->assertSame(120, $logPulangCepat->menit_pulang_cepat);
+            $this->assertSame(0, $logPulangCepat->menit_lembur);
+            $this->assertSame('Mengantar keluarga kontrol ke rumah sakit', $logPulangCepat->catatan_pulang);
+
+            // 2. Tendik lembur (18:00 WIB -> +90 menit melewati 16:30 + toleransi 30 mnt)
+            Carbon::setTestNow(Carbon::create(2026, 12, 12, 8, 5, 0));
+            Presensi::where('pegawai_id', $tendikPegawaiId)->whereDate('tanggal', '2026-12-12')->delete();
+            $this->actingAs($tendikUser)->post(route('presensi.masuk'))->assertSessionHas('success');
+
+            Carbon::setTestNow(Carbon::create(2026, 12, 12, 18, 0, 0));
+            $this->actingAs($tendikUser)
+                ->post(route('presensi.keluar'), [
+                    'catatan_pulang' => 'Menyelesaikan rekonsiliasi data SDM',
+                ])
+                ->assertSessionHas('success');
+
+            $logLembur = Presensi::where('pegawai_id', $tendikPegawaiId)->whereDate('tanggal', '2026-12-12')->firstOrFail();
+            $this->assertSame('lembur', $logLembur->status_pulang);
+            $this->assertSame(0, $logLembur->menit_pulang_cepat);
+            $this->assertSame(90, $logLembur->menit_lembur);
+
+            // 3. Dosen jadwal fleksibel: pulang pukul 14:30 tanpa alasan tetap dicatat normal
+            $dosenUser = User::where('nip_nidn', '199208152020122001')->firstOrFail();
+            $dosenPegawaiId = $dosenUser->pegawai->id;
+            Presensi::where('pegawai_id', $dosenPegawaiId)->whereDate('tanggal', '2026-12-11')->delete();
+
+            Carbon::setTestNow(Carbon::create(2026, 12, 11, 8, 10, 0));
+            $this->actingAs($dosenUser)->post(route('presensi.masuk'))->assertSessionHas('success');
+
+            Carbon::setTestNow(Carbon::create(2026, 12, 11, 14, 30, 0));
+            $this->actingAs($dosenUser)
+                ->post(route('presensi.keluar'), [])
+                ->assertSessionHas('success');
+
+            $logDosen = Presensi::where('pegawai_id', $dosenPegawaiId)->whereDate('tanggal', '2026-12-11')->firstOrFail();
+            $this->assertSame('normal', $logDosen->status_pulang);
+            $this->assertSame(0, $logDosen->menit_pulang_cepat);
+            $this->assertSame(0, $logDosen->menit_lembur);
+
+            // 4. Halaman presensi & tim atasan menampilkan informasi pulang cepat & lembur
+            $this->actingAs($tendikUser)
+                ->get(route('presensi.index'))
+                ->assertOk()
+                ->assertSee('PULANG CEPAT')
+                ->assertSee('LEMBUR');
+
+            $atasanUser = User::where('nip_nidn', '198405102012081001')->firstOrFail();
+            $this->actingAs($atasanUser)
+                ->get(route('atasan.tim.index'))
+                ->assertOk()
+                ->assertSee('Pulang Cepat')
+                ->assertSee('Lembur');
         } finally {
             Carbon::setTestNow();
         }

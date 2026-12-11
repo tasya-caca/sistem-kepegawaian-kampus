@@ -7,19 +7,19 @@ use App\Models\Pegawai;
 class AvatarHelper
 {
     /**
-     * Palet warna konsisten serasi tema Kuning-Hitam Unika Soegijapranata.
+     * Palet warna konsisten serasi Ungu Almamater Unika (Pantone 2627 C) & Emas SCU (Pantone 116 CS).
      *
      * @var array<int, array{bg: string, text: string}>
      */
     protected const PALETTE = [
-        ['bg' => '#1A1A1A', 'text' => '#FFD500'],
-        ['bg' => '#FFD500', 'text' => '#1A1A1A'],
-        ['bg' => '#27272A', 'text' => '#FDE047'],
-        ['bg' => '#422006', 'text' => '#FEF08A'],
-        ['bg' => '#D97706', 'text' => '#FFFFFF'],
-        ['bg' => '#334155', 'text' => '#FFD500'],
-        ['bg' => '#78350F', 'text' => '#FFFBEB'],
-        ['bg' => '#111827', 'text' => '#FACC15'],
+        ['bg' => '#43125F', 'text' => '#FFCD00'],
+        ['bg' => '#5B1C80', 'text' => '#FFFFFF'],
+        ['bg' => '#29093C', 'text' => '#FFE066'],
+        ['bg' => '#6E2594', 'text' => '#FFFFFF'],
+        ['bg' => '#340D4B', 'text' => '#F7F0FB'],
+        ['bg' => '#7E35A3', 'text' => '#FFFFFF'],
+        ['bg' => '#4E156D', 'text' => '#FFE066'],
+        ['bg' => '#1F082E', 'text' => '#E2CCF0'],
     ];
 
     /**

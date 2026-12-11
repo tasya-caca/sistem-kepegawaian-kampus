@@ -3,7 +3,7 @@
         <x-card title="Master Jenis Cuti & Kuota Tahunan">
             <div class="space-y-4">
                 @foreach($jenisCutis as $jc)
-                    <form action="{{ route('admin.cuti.jenis.update', $jc->id) }}" method="POST" class="rounded-xl border border-gray-200 p-4 space-y-3 bg-[#F5F6F8]">
+                    <form action="{{ route('admin.cuti.jenis.update', $jc->id) }}" method="POST" class="rounded-xl border border-gray-200 p-4 space-y-3 bg-[#FAF7FC]">
                         @csrf
                         @method('PUT')
                         <div class="grid grid-cols-3 gap-2">
@@ -21,7 +21,7 @@
                                 <label class="flex items-center gap-1.5"><input type="checkbox" name="potong_kuota" value="1" @checked($jc->potong_kuota)> Potong Kuota</label>
                                 <label class="flex items-center gap-1.5"><input type="checkbox" name="perlu_lampiran" value="1" @checked($jc->perlu_lampiran)> Wajib Lampiran</label>
                             </div>
-                            <button type="submit" class="px-3 py-1 rounded-lg bg-[#FFD500] text-[#1A1A1A] font-bold cursor-pointer">Simpan</button>
+                            <button type="submit" class="px-3 py-1 rounded-lg bg-[#43125F] text-white font-bold cursor-pointer">Simpan</button>
                         </div>
                     </form>
                 @endforeach
@@ -39,15 +39,15 @@
                         <option value="kampus">Kampus</option>
                         <option value="cuti_bersama">Cuti Bersama</option>
                     </select>
-                    <button type="submit" class="rounded-xl bg-[#FFD500] text-[#1A1A1A] font-bold px-3 py-2 text-xs cursor-pointer">+</button>
+                    <button type="submit" class="rounded-xl bg-[#43125F] text-white font-bold px-3 py-2 text-xs cursor-pointer">+</button>
                 </div>
             </form>
 
             <div class="space-y-2">
                 @foreach($liburs as $l)
-                    <div class="flex items-center justify-between rounded-xl bg-[#F5F6F8] px-3 py-2 text-xs">
+                    <div class="flex items-center justify-between rounded-xl bg-[#FAF7FC] px-3 py-2 text-xs">
                         <div>
-                            <div class="font-semibold text-[#1A1A1A]">{{ $l->nama }}</div>
+                            <div class="font-semibold text-[#1F082E]">{{ $l->nama }}</div>
                             <div class="text-gray-500">{{ $l->tanggal->translatedFormat('l, d M Y') }} &middot; {{ ucfirst(str_replace('_', ' ', $l->jenis)) }}</div>
                         </div>
                         <form action="{{ route('admin.cuti.libur.destroy', $l->id) }}" method="POST">

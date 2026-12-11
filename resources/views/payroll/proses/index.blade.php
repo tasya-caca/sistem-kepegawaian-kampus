@@ -1,6 +1,6 @@
 <x-layouts.app title="Proses Penggajian Bulanan" :breadcrumbs="[['label' => 'Admin Payroll (BAK)'], ['label' => 'Proses Penggajian']]">
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-[#1A1A1A]">Proses Penggajian Bulanan</h1>
+        <h1 class="text-xl font-bold text-[#1F082E]">Proses Penggajian Bulanan</h1>
         <p class="text-xs text-gray-500 mt-1">Pilih periode untuk menghitung gaji seluruh pegawai secara otomatis, tinjau rincian, kunci, lalu rilis slip gaji.</p>
     </div>
 
@@ -23,7 +23,7 @@
                         <input type="number" name="tahun" value="{{ now()->year }}" min="2020" max="{{ now()->year }}" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
                     </div>
                 </div>
-                <button type="submit" class="w-full rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold py-2.5 text-sm cursor-pointer">
+                <button type="submit" class="w-full rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold py-2.5 text-sm cursor-pointer">
                     Hitung Penggajian Periode Ini
                 </button>
             </form>
@@ -34,7 +34,7 @@
                 <div class="flex flex-wrap gap-2">
                     @forelse($periodes as $pr)
                         <a href="{{ route('payroll.proses.index', ['periode_id' => $pr->id]) }}"
-                           class="rounded-xl border px-3.5 py-2 text-xs font-semibold flex items-center gap-2 {{ $penggajianAktif?->id === $pr->id ? 'bg-[#1A1A1A] text-white border-[#1A1A1A]' : 'bg-[#F5F6F8] text-[#1A1A1A] border-gray-200 hover:bg-amber-50' }}">
+                           class="rounded-xl border px-3.5 py-2 text-xs font-semibold flex items-center gap-2 {{ $penggajianAktif?->id === $pr->id ? 'bg-[#29093C] text-white border-[#29093C]' : 'bg-[#FAF7FC] text-[#1F082E] border-gray-200 hover:bg-purple-50' }}">
                             <span>{{ $pr->periode_label }}</span>
                             <x-badge :type="$pr->status">{{ strtoupper($pr->status) }}</x-badge>
                         </a>
@@ -53,14 +53,14 @@
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="text-xs space-y-1">
                                 <div>
-                                    Periode Aktif: <strong class="text-sm text-[#1A1A1A]">{{ $penggajianAktif->periode_label }}</strong>
+                                    Periode Aktif: <strong class="text-sm text-[#1F082E]">{{ $penggajianAktif->periode_label }}</strong>
                                     @if($penggajianAktif->konfirmasi_parsial)
                                         <span class="ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">Parsial Terkonfirmasi</span>
                                     @endif
                                 </div>
                                 <div class="text-gray-600">
                                     Jumlah Penerima: <strong>{{ $penggajianAktif->total_pegawai }} pegawai</strong> &middot;
-                                    Total Anggaran: <strong class="text-[#1A1A1A]">Rp {{ number_format($penggajianAktif->total_anggaran, 0, ',', '.') }}</strong>
+                                    Total Anggaran: <strong class="text-[#1F082E]">Rp {{ number_format($penggajianAktif->total_anggaran, 0, ',', '.') }}</strong>
                                 </div>
                                 @if($penggajianAktif->alasan_buka_kunci && $penggajianAktif->status === 'draft')
                                     <div class="text-amber-700">
@@ -71,7 +71,7 @@
 
                             <div class="flex flex-wrap gap-2 items-center">
                                 <a href="{{ route('payroll.proses.export', $penggajianAktif->id) }}"
-                                   class="rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-[#1A1A1A] font-bold px-4 py-2 text-xs">
+                                   class="rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-[#1F082E] font-bold px-4 py-2 text-xs">
                                     Ekspor Rekap (Excel/CSV)
                                 </a>
 
@@ -117,7 +117,7 @@
                                 </form>
                             </div>
                         @elseif($penggajianAktif->status === 'locked')
-                            <div class="rounded-xl border border-gray-200 bg-[#F5F6F8] p-4" x-data="{ openUnlock: false }">
+                            <div class="rounded-xl border border-gray-200 bg-[#FAF7FC] p-4" x-data="{ openUnlock: false }">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <span class="text-xs text-gray-600">Periode dalam status <strong>Terkunci (Locked)</strong>. Perlu koreksi data sebelum rilis?</span>
                                     <button type="button" @click="openUnlock = !openUnlock"
@@ -128,12 +128,12 @@
 
                                 <form x-show="openUnlock" x-cloak action="{{ route('payroll.proses.unlock', $penggajianAktif->id) }}" method="POST" class="mt-3 pt-3 border-t border-gray-200 space-y-2">
                                     @csrf
-                                    <label class="block text-xs font-semibold text-[#1A1A1A]">Alasan Buka Kunci (Wajib dicatat ke Audit Log)</label>
+                                    <label class="block text-xs font-semibold text-[#1F082E]">Alasan Buka Kunci (Wajib dicatat ke Audit Log)</label>
                                     <div class="flex flex-col sm:flex-row gap-2">
                                         <input type="text" name="alasan" required minlength="5" maxlength="500"
                                                placeholder="Contoh: Koreksi presensi dan komponen tunjangan jabatan..."
-                                               class="flex-1 rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs focus:border-[#FFD500] focus:outline-none">
-                                        <button type="submit" class="rounded-xl bg-[#1A1A1A] hover:bg-black text-[#FFD500] font-bold px-4 py-2 text-xs cursor-pointer">
+                                               class="flex-1 rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs focus:border-[#43125F] focus:outline-none">
+                                        <button type="submit" class="rounded-xl bg-[#29093C] hover:bg-[#1F082E] text-[#FDE047] font-bold px-4 py-2 text-xs cursor-pointer">
                                             Konfirmasi Buka Kunci
                                         </button>
                                     </div>
@@ -170,7 +170,7 @@
                                 @foreach($penggajianAktif->skipped_pegawai_json as $sk)
                                     <tr>
                                         <td class="py-2 px-3">
-                                            <div class="font-semibold text-[#1A1A1A]">{{ $sk['nama'] ?? '-' }}</div>
+                                            <div class="font-semibold text-[#1F082E]">{{ $sk['nama'] ?? '-' }}</div>
                                             <div class="font-mono text-[11px] text-gray-500">{{ $sk['nip'] ?? '-' }}</div>
                                         </td>
                                         <td class="py-2 px-3 text-gray-600">{{ $sk['unit'] ?? '-' }}</td>
@@ -193,14 +193,14 @@
                 <form method="GET" class="flex gap-2">
                     <input type="hidden" name="periode_id" value="{{ $penggajianAktif->id }}">
                     <input type="text" name="q" value="{{ $search }}" placeholder="Cari NIP / Nama / Unit..." class="rounded-lg border border-gray-300 px-3 py-1.5 text-xs">
-                    <button type="submit" class="rounded-lg bg-[#1A1A1A] text-white px-3 py-1.5 text-xs font-semibold cursor-pointer">Cari</button>
+                    <button type="submit" class="rounded-lg bg-[#29093C] text-white px-3 py-1.5 text-xs font-semibold cursor-pointer">Cari</button>
                 </form>
             </x-slot:actions>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#F5F6F8]">
+                        <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#FAF7FC]">
                             <th class="py-3 px-4">Pegawai & Unit</th>
                             <th class="py-3 px-4">Hadir / SKS</th>
                             <th class="py-3 px-4">Pokok & Tunj.</th>
@@ -214,7 +214,7 @@
                         @forelse($slips as $s)
                             <tr class="hover:bg-gray-50 text-xs">
                                 <td class="py-3 px-4">
-                                    <div class="font-semibold text-[#1A1A1A]">{{ $s->nama_snapshot }}</div>
+                                    <div class="font-semibold text-[#1F082E]">{{ $s->nama_snapshot }}</div>
                                     <div class="text-gray-500">{{ $s->nip_snapshot }} &middot; {{ $s->unit_snapshot }}</div>
                                 </td>
                                 <td class="py-3 px-4">
@@ -233,9 +233,9 @@
                                         </div>
                                     @endif
                                 </td>
-                                <td class="py-3 px-4 font-bold text-[#1A1A1A]">Rp {{ number_format($s->total_diterima, 0, ',', '.') }}</td>
+                                <td class="py-3 px-4 font-bold text-[#1F082E]">Rp {{ number_format($s->total_diterima, 0, ',', '.') }}</td>
                                 <td class="py-3 px-4 text-right">
-                                    <a href="{{ route('payroll.slip.pdf', $s->id) }}" class="px-2.5 py-1 rounded-lg bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold">PDF</a>
+                                    <a href="{{ route('payroll.slip.pdf', $s->id) }}" class="px-2.5 py-1 rounded-lg bg-[#43125F] hover:bg-[#340D4B] text-white font-bold">PDF</a>
                                 </td>
                             </tr>
                         @empty

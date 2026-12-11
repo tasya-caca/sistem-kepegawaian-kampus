@@ -1,6 +1,6 @@
 <x-layouts.app title="Jadwal Shift Keamanan (Satpam)" :breadcrumbs="[['label' => 'Admin SDM'], ['label' => 'Jadwal Shift']]">
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-[#1A1A1A]">Jadwal Shift Petugas Keamanan (Satpam BAU)</h1>
+        <h1 class="text-xl font-bold text-[#1F082E]">Jadwal Shift Petugas Keamanan (Satpam BAU)</h1>
         <p class="text-xs text-gray-500 mt-1">Atur penjadwalan shift pagi, siang, dan malam di pos keamanan kampus Bendan Duwur.</p>
     </div>
 
@@ -33,7 +33,7 @@
                     <label class="block text-xs font-semibold mb-1">Lokasi Pos</label>
                     <input type="text" name="lokasi_pos" value="Gerbang Utama Bendan Duwur" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
                 </div>
-                <button type="submit" class="w-full rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold py-2.5 text-sm cursor-pointer">
+                <button type="submit" class="w-full rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold py-2.5 text-sm cursor-pointer">
                     Simpan Shift
                 </button>
             </form>
@@ -43,7 +43,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-xs text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-gray-200 uppercase text-gray-500 bg-[#F5F6F8]">
+                        <tr class="border-b border-gray-200 uppercase text-gray-500 bg-[#FAF7FC]">
                             <th class="py-3 px-4">Tanggal</th>
                             <th class="py-3 px-4">Petugas</th>
                             <th class="py-3 px-4">Shift & Jam</th>

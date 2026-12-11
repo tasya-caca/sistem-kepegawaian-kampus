@@ -33,6 +33,7 @@ class OperasionalAndPayrollSeeder extends Seeder
             ['jam_masuk_kerja', '08:00', 'presensi', 'Jam Masuk Standar'],
             ['jam_pulang_kerja', '16:30', 'presensi', 'Jam Pulang Standar'],
             ['toleransi_terlambat_menit', '15', 'presensi', 'Toleransi Terlambat (Menit)'],
+            ['toleransi_lembur_menit', '30', 'presensi', 'Ambang Lembur Setelah Jam Pulang (Menit)'],
             ['tahun_akademik_aktif', '2026/2027', 'akademik', 'Tahun Akademik Aktif'],
             ['semester_aktif', 'gasal', 'akademik', 'Semester Berjalan'],
             ['kalender_semester_json', '{"gasal_awal":[8,9,10,11,12],"gasal_akhir":[1],"genap":[2,3,4,5,6,7]}', 'akademik', 'Pemetaan Bulan ke Semester (JSON)'],

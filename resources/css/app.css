@@ -6,21 +6,23 @@
 
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --color-unika-yellow: #FFD500;
-    --color-unika-yellow-hover: #E6C000;
-    --color-unika-black: #1A1A1A;
-    --color-unika-surface: #F5F6F8;
+    --color-unika-purple: #43125F;
+    --color-unika-purple-hover: #340D4B;
+    --color-unika-imperial: #29093C;
+    --color-unika-gold: #FFCD00;
+    --color-unika-ink: #1F082E;
+    --color-unika-surface: #FAF7FC;
 }
 
 @layer base {
     body {
         font-family: var(--font-sans);
-        background-color: #F5F6F8;
-        color: #1A1A1A;
+        background-color: #FAF7FC;
+        color: #1F082E;
     }
 
     :focus-visible {
-        outline: 2px solid #FFD500;
+        outline: 2px solid #43125F;
         outline-offset: 2px;
     }
 }

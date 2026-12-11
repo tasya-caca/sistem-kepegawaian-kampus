@@ -4,23 +4,23 @@
     <meta charset="UTF-8">
     <title>Slip Gaji {{ $slip->nip_snapshot }}</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1A1A1A; margin: 0; padding: 24px; }
-        .header { border-bottom: 4px solid #FFD500; padding-bottom: 12px; margin-bottom: 18px; }
-        .header-top { background: #1A1A1A; color: #FFFFFF; padding: 14px 18px; border-radius: 6px; }
-        .univ { font-size: 15px; font-weight: bold; color: #FFD500; margin: 0; }
-        .sub { font-size: 10px; color: #E5E7EB; margin-top: 3px; }
+        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1F082E; margin: 0; padding: 24px; }
+        .header { border-bottom: 4px solid #FFCD00; padding-bottom: 12px; margin-bottom: 18px; }
+        .header-top { background: #29093C; color: #FFFFFF; padding: 14px 18px; border-radius: 6px; }
+        .univ { font-size: 15px; font-weight: bold; color: #FDE047; margin: 0; }
+        .sub { font-size: 10px; color: #EFE4F7; margin-top: 3px; }
         .title-box { text-align: center; margin: 16px 0; }
-        .title-box h2 { margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+        .title-box h2 { margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #29093C; }
         .title-box p { margin: 3px 0 0; font-size: 11px; color: #4B5563; }
         .info-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
         .info-table td { padding: 4px 6px; font-size: 11px; }
         .grid-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-        .grid-table th { background: #F5F6F8; border: 1px solid #D1D5DB; padding: 7px 10px; text-align: left; font-size: 10px; text-transform: uppercase; }
+        .grid-table th { background: #FAF7FC; border: 1px solid #E2CCF0; padding: 7px 10px; text-align: left; font-size: 10px; text-transform: uppercase; color: #43125F; }
         .grid-table td { border: 1px solid #E5E7EB; padding: 7px 10px; }
         .text-right { text-align: right; }
-        .total-box { background: #1A1A1A; color: #FFFFFF; padding: 12px 16px; border-radius: 6px; margin-top: 10px; }
+        .total-box { background: #29093C; color: #FFFFFF; padding: 12px 16px; border-radius: 6px; margin-top: 10px; }
         .total-table { width: 100%; border-collapse: collapse; }
-        .total-amount { font-size: 16px; font-weight: bold; color: #FFD500; text-align: right; }
+        .total-amount { font-size: 16px; font-weight: bold; color: #FDE047; text-align: right; }
         .footer { margin-top: 28px; width: 100%; font-size: 10px; color: #4B5563; }
     </style>
 </head>

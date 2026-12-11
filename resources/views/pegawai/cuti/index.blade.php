@@ -1,6 +1,6 @@
 <x-layouts.app title="Pengajuan Cuti & Izin" :breadcrumbs="[['label' => 'Cuti & Izin']]">
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-[#1A1A1A]">Pengajuan Cuti, Izin & Sakit</h1>
+        <h1 class="text-xl font-bold text-[#1F082E]">Pengajuan Cuti, Izin & Sakit</h1>
         <p class="text-xs text-gray-500 mt-1">Ajukan permohonan cuti secara daring. Hari akhir pekan & tanggal merah otomatis tidak dihitung dalam pemotongan kuota.</p>
     </div>
 
@@ -18,7 +18,7 @@
                     @csrf
                     <div>
                         <label class="block text-xs font-semibold mb-1">Jenis Cuti / Izin *</label>
-                        <select name="jenis_cuti_id" required class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#FFD500] focus:outline-none">
+                        <select name="jenis_cuti_id" required class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#43125F] focus:outline-none">
                             @foreach($jenisCutis as $jc)
                                 <option value="{{ $jc->id }}" @selected(old('jenis_cuti_id') == $jc->id)>
                                     {{ $jc->nama }} {{ $jc->perlu_lampiran ? '(Wajib Lampiran)' : '' }}
@@ -56,14 +56,14 @@
                         @error('lampiran') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
-                    <button type="submit" class="w-full rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold py-2.5 text-sm cursor-pointer">
+                    <button type="submit" class="w-full rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold py-2.5 text-sm cursor-pointer">
                         Kirim Pengajuan
                     </button>
                 </form>
 
                 @if($hariLibur->isNotEmpty())
                     <div class="mt-5 pt-4 border-t border-gray-100">
-                        <div class="text-xs font-bold text-[#1A1A1A] mb-2">Kalender Libur Terdaftar</div>
+                        <div class="text-xs font-bold text-[#1F082E] mb-2">Kalender Libur Terdaftar</div>
                         <div class="space-y-1 text-xs text-gray-600 max-h-36 overflow-y-auto">
                             @foreach($hariLibur as $hl)
                                 <div class="flex justify-between">
@@ -86,7 +86,7 @@
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm text-left border-collapse">
                             <thead>
-                                <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#F5F6F8]">
+                                <tr class="border-b border-gray-200 text-xs uppercase text-gray-500 bg-[#FAF7FC]">
                                     <th class="py-3 px-4">Jenis & Alasan</th>
                                     <th class="py-3 px-4">Tanggal</th>
                                     <th class="py-3 px-4">Durasi</th>
@@ -98,7 +98,7 @@
                                 @foreach($riwayatCuti as $c)
                                     <tr class="hover:bg-gray-50">
                                         <td class="py-3 px-4">
-                                            <div class="font-semibold text-[#1A1A1A]">{{ $c->jenisCuti->nama }}</div>
+                                            <div class="font-semibold text-[#1F082E]">{{ $c->jenisCuti->nama }}</div>
                                             <div class="text-xs text-gray-500">{{ $c->alasan }}</div>
                                             @if($c->catatan_atasan)
                                                 <div class="text-[11px] text-gray-600 mt-1">Catatan: <em>{{ $c->catatan_atasan }}</em></div>

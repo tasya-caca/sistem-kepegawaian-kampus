@@ -13,11 +13,20 @@ class PegawaiPolicy
     }
 
     /**
-     * Semua pengguna terautentikasi dapat melihat Profil Publik pegawai aktif di Direktori.
+     * Profil Publik hanya untuk pihak berwenang (Admin SDM, Admin Payroll, Pimpinan,
+     * Atasan untuk anggota unitnya) atau pemilik data itu sendiri.
+     * Pegawai biasa dan Super Admin dilarang melihat profil pegawai lain.
      */
     public function viewPublic(User $user, Pegawai $pegawai): bool
     {
-        return (bool) $pegawai->is_aktif || $this->viewFull($user, $pegawai);
+        if ($this->viewFull($user, $pegawai)) {
+            return true;
+        }
+
+        return $user->hasRole('atasan')
+            && $user->pegawai
+            && (bool) $pegawai->is_aktif
+            && $pegawai->unit_kerja_id === $user->pegawai->unit_kerja_id;
     }
 
     /**

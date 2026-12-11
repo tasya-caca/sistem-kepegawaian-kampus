@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <title>Laporan Kepegawaian & Kehadiran Unika</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #1A1A1A; }
-        .head { background: #1A1A1A; color: #FFFFFF; padding: 12px 16px; border-bottom: 4px solid #FFD500; margin-bottom: 14px; }
-        .head h2 { margin: 0; color: #FFD500; font-size: 14px; }
-        .head p { margin: 3px 0 0; font-size: 10px; }
+        body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #1F082E; }
+        .head { background: #29093C; color: #FFFFFF; padding: 12px 16px; border-bottom: 4px solid #FFCD00; margin-bottom: 14px; }
+        .head h2 { margin: 0; color: #FDE047; font-size: 14px; }
+        .head p { margin: 3px 0 0; font-size: 10px; color: #EFE4F7; }
         table { width: 100%; border-collapse: collapse; }
-        th { background: #F5F6F8; border: 1px solid #D1D5DB; padding: 6px; text-align: left; font-size: 9px; text-transform: uppercase; }
+        th { background: #FAF7FC; border: 1px solid #E2CCF0; padding: 6px; text-align: left; font-size: 9px; text-transform: uppercase; color: #43125F; }
         td { border: 1px solid #E5E7EB; padding: 5px 6px; }
         .center { text-align: center; }
     </style>

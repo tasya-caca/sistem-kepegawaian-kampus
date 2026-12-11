@@ -35,6 +35,8 @@ class TimController extends Controller
                 'izin' => $logs->where('status', 'izin')->count(),
                 'sakit' => $logs->where('status', 'sakit')->count(),
                 'alpa' => $logs->where('status', 'alpa')->count(),
+                'pulang_cepat' => $logs->where('status_pulang', 'pulang_cepat')->count(),
+                'lembur' => $logs->where('status_pulang', 'lembur')->count(),
             ];
         });
 
@@ -57,7 +59,7 @@ class TimController extends Controller
         return response()->streamDownload(function () use ($anggota, $awalBulan, $akhirBulan) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['NIP', 'Nama Pegawai', 'Unit Kerja', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa']);
+            fputcsv($out, ['NIP', 'Nama Pegawai', 'Unit Kerja', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa', 'Pulang Cepat', 'Lembur']);
             foreach ($anggota as $p) {
                 $logs = Presensi::where('pegawai_id', $p->id)
                     ->whereBetween('tanggal', [$awalBulan, $akhirBulan])
@@ -71,6 +73,8 @@ class TimController extends Controller
                     $logs->where('status', 'izin')->count(),
                     $logs->where('status', 'sakit')->count(),
                     $logs->where('status', 'alpa')->count(),
+                    $logs->where('status_pulang', 'pulang_cepat')->count(),
+                    $logs->where('status_pulang', 'lembur')->count(),
                 ]));
             }
             fclose($out);
@@ -82,10 +86,13 @@ class TimController extends Controller
         $query = Pegawai::with(['unitKerja', 'jabatans'])->where('is_aktif', true);
 
         if (! $user->hasAnyRole(['admin_sdm', 'pimpinan']) && $pegawai) {
-            $query->where(function ($q) use ($pegawai) {
+            $unit = $pegawai->unitKerja()->with('childrenRecursive')->first();
+            $unitScopeIds = $unit ? $unit->descendantIds() : [$pegawai->unit_kerja_id];
+
+            $query->where(function ($q) use ($pegawai, $unitScopeIds) {
                 $q->where('atasan_id', $pegawai->id)
-                    ->orWhere(function ($sub) use ($pegawai) {
-                        $sub->where('unit_kerja_id', $pegawai->unit_kerja_id)
+                    ->orWhere(function ($sub) use ($pegawai, $unitScopeIds) {
+                        $sub->whereIn('unit_kerja_id', $unitScopeIds)
                             ->where('id', '!=', $pegawai->id);
                     });
             });

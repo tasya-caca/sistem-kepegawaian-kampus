@@ -7,13 +7,13 @@
     <title>{{ $title ?? 'Masuk Sistem' }} — SIMPEG Unika Soegijapranata</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[#F5F6F8] text-[#1A1A1A] antialiased flex flex-col justify-center py-8 px-4">
+<body class="min-h-screen bg-[#FAF7FC] text-[#1F082E] antialiased flex flex-col justify-center py-8 px-4">
     <div class="sm:mx-auto sm:w-full sm:max-w-md">
         <div class="flex flex-col items-center text-center mb-6">
-            <div class="w-14 h-14 rounded-2xl bg-[#1A1A1A] flex items-center justify-center shadow-md border-2 border-[#FFD500] mb-3">
-                <span class="text-[#FFD500] font-bold text-xl tracking-tight">US</span>
+            <div class="w-14 h-14 rounded-2xl bg-[#29093C] flex items-center justify-center shadow-md border-2 border-[#FFCD00] mb-3">
+                <span class="text-[#FDE047] font-bold text-xl tracking-tight">US</span>
             </div>
-            <h1 class="text-xl font-bold tracking-tight text-[#1A1A1A]">SIMPEG Unika Soegijapranata</h1>
+            <h1 class="text-xl font-bold tracking-tight text-[#1F082E]">SIMPEG Unika Soegijapranata</h1>
             <p class="text-xs text-gray-500 mt-1">Jl. Pawiyatan Luhur IV/1, Bendan Duwur, Semarang 50234</p>
         </div>
 

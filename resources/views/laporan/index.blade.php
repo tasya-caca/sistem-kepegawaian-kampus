@@ -1,22 +1,22 @@
 <x-layouts.app title="Laporan Kehadiran & Kepegawaian" :breadcrumbs="[['label' => 'Laporan']]">
     <div class="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-            <h1 class="text-xl font-bold text-[#1A1A1A]">Laporan Kepegawaian &amp; Kehadiran</h1>
+            <h1 class="text-xl font-bold text-[#1F082E]">Laporan Kepegawaian &amp; Kehadiran</h1>
             <p class="text-xs text-gray-500 mt-1">Unduh rekapitulasi kehadiran pegawai resmi dalam format PDF maupun Spreadsheet (Excel CSV).</p>
         </div>
         <div class="flex flex-wrap gap-2">
             @if($bolehLihatLaporanGaji)
                 <a href="{{ route('laporan.gaji') }}"
-                   class="rounded-xl border border-[#1A1A1A] bg-white hover:bg-amber-50 text-[#1A1A1A] font-bold px-4 py-2 text-xs">
+                   class="rounded-xl border border-[#29093C] bg-white hover:bg-purple-50 text-[#1F082E] font-bold px-4 py-2 text-xs">
                     Laporan Anggaran Gaji
                 </a>
             @endif
             <a href="{{ route('laporan.pdf', ['bulan' => $bulan, 'tahun' => $tahun, 'unit_id' => $unitId]) }}"
-               class="rounded-xl bg-[#FFD500] hover:bg-[#E6C000] text-[#1A1A1A] font-bold px-4 py-2 text-xs">
+               class="rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold px-4 py-2 text-xs">
                 Ekspor PDF
             </a>
             <a href="{{ route('laporan.excel', ['bulan' => $bulan, 'tahun' => $tahun, 'unit_id' => $unitId]) }}"
-               class="rounded-xl bg-[#1A1A1A] text-white font-bold px-4 py-2 text-xs">
+               class="rounded-xl bg-[#29093C] text-white font-bold px-4 py-2 text-xs">
                 Ekspor Excel (.CSV)
             </a>
         </div>
@@ -36,7 +36,7 @@
                     <option value="{{ $u->id }}" @selected($unitId == $u->id)>{{ $u->nama }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="rounded-xl bg-[#FFD500] text-[#1A1A1A] font-bold px-4 py-2 text-sm cursor-pointer">Tampilkan</button>
+            <button type="submit" class="rounded-xl bg-[#43125F] text-white font-bold px-4 py-2 text-sm cursor-pointer">Tampilkan</button>
         </form>
     </x-card>
 
@@ -44,7 +44,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-xs text-left border-collapse">
                 <thead>
-                    <tr class="border-b border-gray-200 uppercase text-gray-500 bg-[#F5F6F8]">
+                    <tr class="border-b border-gray-200 uppercase text-gray-500 bg-[#FAF7FC]">
                         <th class="py-3 px-4">NIP &amp; Nama</th>
                         <th class="py-3 px-4">Unit Kerja &amp; Jabatan</th>
                         <th class="py-3 px-4 text-center">Hadir</th>
@@ -58,7 +58,7 @@
                     @foreach($rekapKehadiran as $row)
                         <tr class="hover:bg-gray-50">
                             <td class="py-2.5 px-4">
-                                <div class="font-semibold text-[#1A1A1A]">{{ $row['pegawai']->nama_bergelar }}</div>
+                                <div class="font-semibold text-[#1F082E]">{{ $row['pegawai']->nama_bergelar }}</div>
                                 <div class="font-mono text-gray-500">{{ $row['pegawai']->nip }}</div>
                             </td>
                             <td class="py-2.5 px-4">
