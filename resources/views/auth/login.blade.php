@@ -2,7 +2,7 @@
     <h2 class="text-lg font-bold text-[#1F082E] mb-1">Portal Login Terpadu</h2>
     <p class="text-xs text-gray-500 mb-5">Masuk menggunakan NIP atau NIDN dan kata sandi Anda.</p>
 
-    <form action="{{ route('login.post') }}" method="POST" class="space-y-4" x-data="{ loading: false }" @submit="loading = true">
+    <form id="login-form" action="{{ route('login.post') }}" method="POST" class="space-y-4" x-data="{ loading: false }" @submit="loading = true">
         @csrf
 
         <div>
@@ -39,11 +39,11 @@
         </button>
     </form>
 
-    <!-- Akun Contoh Pengujian (Klik untuk Isi Cepat) -->
-    <div class="mt-6 pt-5 border-t border-gray-100" x-data="{ showDemo: false }">
+    <!-- Akun Contoh Pengujian (Klik 1x untuk Isi Otomatis & Langsung Masuk) -->
+    <div class="mt-6 pt-5 border-t border-gray-100" x-data="{ showDemo: true }">
         <button type="button" @click="showDemo = !showDemo"
-                class="w-full flex items-center justify-between text-xs font-semibold text-gray-600 hover:text-[#1F082E]">
-            <span>Lihat Akun Contoh (6 Role)</span>
+                class="w-full flex items-center justify-between text-xs font-semibold text-[#43125F] hover:text-[#1F082E] cursor-pointer">
+            <span>Akun Demo Login Cepat (Klik 1x Langsung Masuk)</span>
             <span x-text="showDemo ? 'Tutup ▲' : 'Buka ▼'"></span>
         </button>
         <div x-show="showDemo" x-cloak class="mt-3 space-y-1.5 text-xs">
@@ -52,20 +52,25 @@
                     ['Super Admin (BMSI)', '198801012015011001'],
                     ['Admin SDM (LPSDM)', '198902142016032001'],
                     ['Admin Payroll (BAK)', '199003202017042001'],
+                    ['Pimpinan (Rektor)', '197206152000031001'],
                     ['Dekan FIKOM (Multi-Prodi)', '197808182005011001'],
                     ['Kaprodi SI / SIEGA (FIKOM)', '198405102012081001'],
+                    ['Kaprodi TI (FIKOM)', '198307142010081029'],
                     ['Dekan Psikologi (1 Prodi)', '197805042003022043'],
                     ['Kaprodi S1 Psikologi', '198611162013092044'],
-                    ['Pimpinan (Rektor)', '197206152000031001'],
                     ['Pegawai (Dosen SI - FIKOM)', '199208152020122001'],
+                    ['Pegawai (Dosen S1 Psikologi)', '198301252010052045'],
                 ];
             @endphp
             @foreach($demos as $d)
                 <button type="button"
-                        onclick="document.getElementById('nip_nidn').value='{{ $d[1] }}'; document.getElementById('password').value='Password123!';"
-                        class="w-full text-left px-3 py-1.5 rounded-lg bg-[#FAF7FC] hover:bg-purple-50 flex justify-between items-center">
-                    <span class="font-medium text-[#1F082E]">{{ $d[0] }}</span>
-                    <span class="font-mono text-[11px] text-gray-500">{{ $d[1] }}</span>
+                        onclick="document.getElementById('nip_nidn').value='{{ $d[1] }}'; document.getElementById('password').value='Password123!'; document.getElementById('login-form').requestSubmit();"
+                        class="w-full text-left px-3 py-2 rounded-lg bg-[#FAF7FC] hover:bg-purple-100 border border-transparent hover:border-[#E2CCF0] flex justify-between items-center gap-2 transition cursor-pointer group">
+                    <span class="font-medium text-[#1F082E] truncate">{{ $d[0] }}</span>
+                    <span class="flex items-center gap-2 shrink-0">
+                        <span class="font-mono text-[11px] text-gray-500">{{ $d[1] }}</span>
+                        <span class="text-[10px] font-bold text-[#43125F] opacity-70 group-hover:opacity-100">Masuk &rarr;</span>
+                    </span>
                 </button>
             @endforeach
             <p class="text-[11px] text-gray-400 pt-1">Password default semua akun contoh: <code>Password123!</code></p>
