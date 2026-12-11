@@ -5,7 +5,6 @@ use App\Http\Controllers\Admin\PresensiKoreksiController;
 use App\Http\Controllers\Admin\ShiftController;
 use App\Http\Controllers\Pegawai\BebanMengajarController;
 use App\Http\Controllers\Pegawai\CutiController;
-use App\Http\Controllers\Pegawai\JadwalPribadiController;
 use App\Http\Controllers\Pegawai\PresensiController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,11 +21,6 @@ Route::middleware(['auth', 'active.user'])->group(function () {
     Route::get('/sks', [BebanMengajarController::class, 'index'])->name('sks.index');
     Route::post('/sks', [BebanMengajarController::class, 'store'])->name('sks.store');
     Route::delete('/sks/{beban}', [BebanMengajarController::class, 'destroy'])->name('sks.destroy');
-
-    Route::get('/jadwal-pribadi', [JadwalPribadiController::class, 'index'])->name('jadwal.index');
-    Route::post('/jadwal-pribadi', [JadwalPribadiController::class, 'store'])->name('jadwal.store');
-    Route::put('/jadwal-pribadi/{jadwal}', [JadwalPribadiController::class, 'update'])->name('jadwal.update');
-    Route::delete('/jadwal-pribadi/{jadwal}', [JadwalPribadiController::class, 'destroy'])->name('jadwal.destroy');
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin_sdm')->group(function () {
         Route::get('/cuti-master', [CutiMasterController::class, 'index'])->name('cuti.master');

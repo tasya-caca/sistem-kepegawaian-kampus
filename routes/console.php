@@ -12,7 +12,3 @@ Schedule::command('presensi:tandai-alpa')
     ->dailyAt('23:55')
     ->weekdays()
     ->withoutOverlapping();
-
-Schedule::command('jadwal:kirim-pengingat')
-    ->everyMinute()
-    ->withoutOverlapping();

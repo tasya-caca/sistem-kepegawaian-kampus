@@ -18,7 +18,6 @@ Lokasi Kampus: **Jl. Pawiyatan Luhur IV/1, Bendan Duwur, Semarang 50234** (di ba
    - **Presensi Harian Server-Time:** Absen Masuk & Keluar memakai jam server `Asia/Jakarta`, deteksi keterlambatan otomatis berdasarkan pengaturan, pencegahan absen ganda, dan rekap bulanan responsif HP.
    - **Cuti & Izin:** Hitung hari kerja otomatis (mengabaikan akhir pekan & kalender libur), sisa kuota cuti tahunan, unggah lampiran PDF/JPG, riwayat pengajuan.
    - **Beban Mengajar (SKS):** Khusus Dosen, input mata kuliah/SKS/kelas, status verifikasi atasan.
-   - **Jadwal & Catatan Pribadi:** Dosen dapat mencatat kegiatan satu kali, melihat jadwal mendatang di Dashboard, serta menerima pengingat melalui notifikasi aplikasi saat kegiatan dimulai.
    - **Slip Gaji Saya & Cetak PDF:** Daftar slip dirilis per periode + unduh PDF resmi berkop Unika Soegijapranata (`barryvdh/laravel-dompdf`).
    - **Struktur Saya:** Hierarki unit, atasan, bawahan, dan rekan satu unit.
 4. **Modul Atasan (Dekan, Kaprodi, Kabiro, Kabag)**
@@ -91,11 +90,6 @@ Lokasi Kampus: **Jl. Pawiyatan Luhur IV/1, Bendan Duwur, Semarang 50234** (di ba
    php artisan serve
    ```
    Buka browser dan akses: **http://127.0.0.1:8000**
-6. **Jalankan scheduler di terminal terpisah** agar pengingat jadwal dan tugas otomatis berjalan:
-   ```bash
-   php artisan schedule:work
-   ```
-   Untuk produksi, konfigurasi scheduler server agar menjalankan `php artisan schedule:run` setiap menit.
 
 ---
 
