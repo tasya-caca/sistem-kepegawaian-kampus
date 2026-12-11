@@ -92,6 +92,7 @@ class DashboardController extends Controller
                 ->get()
                 ->map(function (UnitKerja $u) {
                     $ids = $u->tipe === 'rektorat' ? [$u->id] : $u->descendantIds();
+
                     return [
                         'nama' => $u->kode,
                         'nama_lengkap' => $u->nama,
@@ -106,6 +107,7 @@ class DashboardController extends Controller
                 $akhir = $dt->copy()->endOfMonth()->toDateString();
                 $total = Presensi::whereBetween('tanggal', [$awal, $akhir])->count();
                 $hadir = Presensi::whereBetween('tanggal', [$awal, $akhir])->whereIn('status', ['hadir', 'terlambat'])->count();
+
                 return [
                     'label' => $dt->translatedFormat('M Y'),
                     'persen' => $total > 0 ? round(($hadir / $total) * 100, 1) : 0,
@@ -130,13 +132,72 @@ class DashboardController extends Controller
                 'chart_gaji' => $trenGaji,
             ];
         } elseif ($role === 'atasan' && $pegawai) {
-            $bawahanIds = Pegawai::where('atasan_id', $pegawai->id)->pluck('id');
-            $dataRole = [
-                'jumlah_bawahan' => $bawahanIds->count(),
-                'cuti_menunggu' => PengajuanCuti::whereIn('pegawai_id', $bawahanIds)->where('status', 'menunggu')->count(),
-                'sks_menunggu' => BebanMengajar::whereIn('pegawai_id', $bawahanIds)->where('status_verifikasi', 'menunggu')->count(),
-                'bawahan' => Pegawai::with(['unitKerja', 'jabatans'])->where('atasan_id', $pegawai->id)->get(),
-            ];
+            if ($pegawai->unitKerja?->tipe === 'fakultas') {
+                $unitFakultas = $pegawai->unitKerja;
+                $unitFakultas->loadMissing('childrenRecursive');
+                $unitFakultasIds = $unitFakultas->descendantIds();
+                $pegawaiFakultasIds = Pegawai::where('is_aktif', true)
+                    ->whereIn('unit_kerja_id', $unitFakultasIds)
+                    ->pluck('id');
+                $programUnits = UnitKerja::with('childrenRecursive')
+                    ->whereIn('id', $unitFakultasIds)
+                    ->where('tipe', 'prodi')
+                    ->whereDoesntHave('children', fn ($query) => $query->where('tipe', 'prodi'))
+                    ->get();
+                $hadirBulanIni = Presensi::whereIn('pegawai_id', $pegawaiFakultasIds)
+                    ->whereBetween('tanggal', [$awalBulanIni, $akhirBulanIni])
+                    ->whereIn('status', ['hadir', 'terlambat'])
+                    ->count();
+                $totalLogBulanIni = Presensi::whereIn('pegawai_id', $pegawaiFakultasIds)
+                    ->whereBetween('tanggal', [$awalBulanIni, $akhirBulanIni])
+                    ->count();
+
+                $trenKehadiran = collect(range(5, 0))->map(function ($m) use ($pegawaiFakultasIds) {
+                    $dt = now()->subMonths($m);
+                    $awal = $dt->copy()->startOfMonth()->toDateString();
+                    $akhir = $dt->copy()->endOfMonth()->toDateString();
+                    $total = Presensi::whereIn('pegawai_id', $pegawaiFakultasIds)
+                        ->whereBetween('tanggal', [$awal, $akhir])
+                        ->count();
+                    $hadir = Presensi::whereIn('pegawai_id', $pegawaiFakultasIds)
+                        ->whereBetween('tanggal', [$awal, $akhir])
+                        ->whereIn('status', ['hadir', 'terlambat'])
+                        ->count();
+
+                    return [
+                        'label' => $dt->translatedFormat('M Y'),
+                        'persen' => $total > 0 ? round(($hadir / $total) * 100, 1) : 0,
+                    ];
+                });
+
+                $dataRole = [
+                    'is_dekan' => true,
+                    'total_pegawai' => $pegawaiFakultasIds->count(),
+                    'total_dosen' => Pegawai::whereIn('id', $pegawaiFakultasIds)->where('tipe_pegawai', 'dosen')->count(),
+                    'total_tendik' => Pegawai::whereIn('id', $pegawaiFakultasIds)->where('tipe_pegawai', 'tendik')->count(),
+                    'jumlah_prodi' => $programUnits->count(),
+                    'tingkat_kehadiran' => $totalLogBulanIni > 0 ? round(($hadirBulanIni / $totalLogBulanIni) * 100, 1) : 0,
+                    'cuti_menunggu' => PengajuanCuti::whereIn('pegawai_id', $pegawaiFakultasIds)->where('status', 'menunggu')->count(),
+                    'sks_menunggu' => BebanMengajar::whereIn('pegawai_id', $pegawaiFakultasIds)->where('status_verifikasi', 'menunggu')->count(),
+                    'chart_program' => $programUnits->map(function (UnitKerja $unit) {
+                        return [
+                            'nama' => $unit->nama,
+                            'jumlah' => Pegawai::where('is_aktif', true)
+                                ->whereIn('unit_kerja_id', $unit->descendantIds())
+                                ->count(),
+                        ];
+                    })->values(),
+                    'chart_kehadiran' => $trenKehadiran,
+                ];
+            } else {
+                $bawahanIds = Pegawai::where('atasan_id', $pegawai->id)->pluck('id');
+                $dataRole = [
+                    'jumlah_bawahan' => $bawahanIds->count(),
+                    'cuti_menunggu' => PengajuanCuti::whereIn('pegawai_id', $bawahanIds)->where('status', 'menunggu')->count(),
+                    'sks_menunggu' => BebanMengajar::whereIn('pegawai_id', $bawahanIds)->where('status_verifikasi', 'menunggu')->count(),
+                    'bawahan' => Pegawai::with(['unitKerja', 'jabatans'])->where('atasan_id', $pegawai->id)->get(),
+                ];
+            }
         } elseif ($role === 'admin_payroll') {
             $dataRole = [
                 'periode_terakhir' => Penggajian::orderByDesc('tahun')->orderByDesc('bulan')->first(),

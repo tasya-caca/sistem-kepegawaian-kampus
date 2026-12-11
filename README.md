@@ -21,6 +21,8 @@ Lokasi Kampus: **Jl. Pawiyatan Luhur IV/1, Bendan Duwur, Semarang 50234** (di ba
    - **Slip Gaji Saya & Cetak PDF:** Daftar slip dirilis per periode + unduh PDF resmi berkop Unika Soegijapranata (`barryvdh/laravel-dompdf`).
    - **Struktur Saya:** Hierarki unit, atasan, bawahan, dan rekan satu unit.
 4. **Modul Atasan (Dekan, Kaprodi, Kabiro, Kabag)**
+   - Dashboard Dekan merangkum pegawai aktif, dosen/tendik, jumlah program studi, tingkat kehadiran, pengajuan menunggu, sebaran pegawai per program studi, dan tren kehadiran fakultas enam bulan terakhir.
+   - Ringkasan pengajuan pada Dashboard Dekan mencakup fakultas untuk pemantauan; hak persetujuan tetap mengikuti atasan langsung.
    - Inbox Persetujuan Cuti/Izin (sinkronisasi otomatis ke presensi jika disetujui), Verifikasi SKS Dosen unitnya, Rekap Presensi Unit (ekspor CSV), dan Daftar Anggota Tim (tanpa melihat nominal gaji bawahan).
 5. **Modul Admin SDM (LPSDM)**
    - Dashboard SDM & peringatan kontrak berakhir (30 / 60 / 90 hari), grafik sebaran pegawai per unit.

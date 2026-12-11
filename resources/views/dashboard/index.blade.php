@@ -198,6 +198,75 @@
             });
         </script>
 
+    <!-- DASHBOARD DEKAN -->
+    @elseif($role === 'atasan' && ($dataRole['is_dekan'] ?? false))
+        <div class="mb-4">
+            <h2 class="text-lg font-bold text-[#1F082E]">Ringkasan Fakultas</h2>
+            <p class="text-xs text-gray-500">Pemantauan pegawai dan aktivitas akademik di seluruh unit fakultas.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <x-stat-card label="Pegawai Aktif Fakultas" :value="$dataRole['total_pegawai']" sub="Dosen: {{ $dataRole['total_dosen'] }} | Tendik: {{ $dataRole['total_tendik'] }}" />
+            <x-stat-card label="Program Studi" :value="$dataRole['jumlah_prodi']" sub="Unit program studi di bawah fakultas" />
+            <x-stat-card label="Kehadiran Bulan Ini" :value="$dataRole['tingkat_kehadiran'] . '%'" sub="Rata-rata presensi fakultas" :accent="true" />
+            <x-stat-card label="Pengajuan Menunggu" :value="$dataRole['cuti_menunggu'] + $dataRole['sks_menunggu']" sub="Cuti: {{ $dataRole['cuti_menunggu'] }} | SKS: {{ $dataRole['sks_menunggu'] }}" />
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+            <x-card title="Sebaran Pegawai per Program Studi">
+                <canvas id="dekanProgramChart" height="190"></canvas>
+            </x-card>
+            <x-card title="Tren Kehadiran Fakultas 6 Bulan Terakhir (%)">
+                <canvas id="dekanAttendanceChart" height="190"></canvas>
+            </x-card>
+        </div>
+
+        <p class="text-xs text-gray-500 mb-6">
+            Jumlah pengajuan menunggu merupakan ringkasan pemantauan fakultas. Hak persetujuan tetap mengikuti atasan langsung.
+        </p>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (!window.Chart) return;
+
+                const programData = @json($dataRole['chart_program']);
+                const attendanceData = @json($dataRole['chart_kehadiran']);
+
+                new window.Chart(document.getElementById('dekanProgramChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: programData.map(unit => unit.nama),
+                        datasets: [{
+                            label: 'Pegawai Aktif',
+                            data: programData.map(unit => unit.jumlah),
+                            backgroundColor: '#43125F',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+
+                new window.Chart(document.getElementById('dekanAttendanceChart'), {
+                    type: 'line',
+                    data: {
+                        labels: attendanceData.map(month => month.label),
+                        datasets: [{
+                            label: 'Kehadiran (%)',
+                            data: attendanceData.map(month => month.persen),
+                            borderColor: '#43125F',
+                            backgroundColor: '#FFCD00',
+                            tension: 0.3,
+                            fill: false
+                        }]
+                    },
+                    options: { scales: { y: { min: 0, max: 100 } } }
+                });
+            });
+        </script>
+
     <!-- DASHBOARD ATASAN -->
     @elseif($role === 'atasan')
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">

@@ -33,9 +33,26 @@ class DashboardAndPortalTest extends TestCase
             ->assertSee('Rasio Dosen vs Tenaga Kependidikan');
 
         $atasan = User::where('nip_nidn', '198405102012081001')->first();
-        $this->actingAs($atasan)->get(route('dashboard'))->assertOk();
+        $this->actingAs($atasan)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Anggota Tim Unit')
+            ->assertDontSee('Ringkasan Fakultas');
         $this->actingAs($atasan)->get(route('atasan.tim.index'))->assertOk()->assertSee('Anggota Tim');
         $this->actingAs($atasan)->get(route('atasan.tim.export'))->assertOk();
+
+        $dekan = User::where('nip_nidn', '197808182005011001')->first();
+        $this->actingAs($dekan)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Ringkasan Fakultas')
+            ->assertSee('Sebaran Pegawai per Program Studi')
+            ->assertSee('Tren Kehadiran Fakultas 6 Bulan Terakhir')
+            ->assertDontSee('Anggota Tim Unit')
+            ->assertSee('S1 Teknik Informatika')
+            ->assertSee('S1 Sistem Informasi (SIEGA)')
+            ->assertDontSee('Program Studi SIEGA')
+            ->assertDontSee('S1 Manajemen');
 
         $pegawai = User::where('nip_nidn', '199208152020122001')->first();
         $this->actingAs($pegawai)->get(route('struktur.saya'))->assertOk()->assertSee('Jalur Hierarki Unit Kerja');
