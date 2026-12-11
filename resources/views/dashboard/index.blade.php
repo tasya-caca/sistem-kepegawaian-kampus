@@ -47,6 +47,36 @@
         </div>
     @endif
 
+    @if($pegawai?->tipe_pegawai === 'dosen')
+        <x-card title="Jadwal & Catatan Mendatang" subtitle="Pengingat pribadi dosen">
+            <x-slot:actions>
+                <a href="{{ route('jadwal.index') }}" class="rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white px-3 py-1.5 text-xs font-semibold">
+                    Kelola Jadwal
+                </a>
+            </x-slot:actions>
+
+            @if($jadwalMendatang->isEmpty())
+                <x-empty-state title="Belum Ada Jadwal" description="Tambahkan kegiatan agar muncul di dashboard dan mendapat pengingat." />
+            @else
+                <div class="space-y-3">
+                    @foreach($jadwalMendatang as $jadwal)
+                        <div class="rounded-xl border border-gray-200 bg-[#FAF7FC] p-3">
+                            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1">
+                                <div class="font-semibold text-sm text-[#1F082E]">{{ $jadwal->judul }}</div>
+                                <div class="text-xs font-medium text-[#43125F] whitespace-nowrap">
+                                    {{ $jadwal->waktu_mulai->translatedFormat('D, d M Y H:i') }} WIB
+                                </div>
+                            </div>
+                            @if($jadwal->catatan)
+                                <p class="text-xs text-gray-600 mt-1">{{ $jadwal->catatan }}</p>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </x-card>
+    @endif
+
     <!-- DASHBOARD KHUSUS ADMIN SDM (LPSDM) -->
     @if($role === 'admin_sdm')
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">

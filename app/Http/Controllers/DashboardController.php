@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BebanMengajar;
+use App\Models\JadwalPribadi;
 use App\Models\JenisCuti;
 use App\Models\Kontrak;
 use App\Models\Pegawai;
@@ -57,6 +58,13 @@ class DashboardController extends Controller
                 ->sum('jumlah_hari')
             : 0;
         $sisaCuti = max(0, $kuotaTahunan - $cutiTerpakai);
+        $jadwalMendatang = $pegawai?->tipe_pegawai === 'dosen'
+            ? JadwalPribadi::where('user_id', $user->id)
+                ->where('waktu_mulai', '>=', now())
+                ->orderBy('waktu_mulai')
+                ->limit(5)
+                ->get()
+            : collect();
 
         $dataRole = [];
 
@@ -220,6 +228,7 @@ class DashboardController extends Controller
             'presensiHariIni',
             'rekapPribadi',
             'sisaCuti',
+            'jadwalMendatang',
             'dataRole'
         ));
     }

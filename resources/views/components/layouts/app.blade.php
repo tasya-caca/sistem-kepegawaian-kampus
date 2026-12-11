@@ -152,6 +152,14 @@
                     </a>
                     @endif
 
+                    @if($pegawaiUser->tipe_pegawai === 'dosen' && \Illuminate\Support\Facades\Route::has('jadwal.index'))
+                    <a href="{{ route('jadwal.index') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('jadwal.*') ? 'bg-[#5B1C80] text-white font-semibold border-l-4 border-[#FFCD00]' : 'text-gray-300 hover:bg-white/10 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2zm2-6h.01M12 15h.01M16 15h.01"/></svg>
+                        <span x-show="sidebarOpen" class="truncate">Jadwal & Catatan</span>
+                    </a>
+                    @endif
+
                     @if(\Illuminate\Support\Facades\Route::has('slip-gaji.index'))
                     <a href="{{ route('slip-gaji.index') }}"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('slip-gaji.*') ? 'bg-[#5B1C80] text-white font-semibold border-l-4 border-[#FFCD00]' : 'text-gray-300 hover:bg-white/10 hover:text-white' }}">
