@@ -160,4 +160,70 @@ class Pegawai extends Model
 
         return $this->jabatans->pluck('nama')->implode(' / ');
     }
+
+    /**
+     * Cek apakah pegawai memegang peran akademik pengelola kurikulum/prodi (Kaprodi / Dekan).
+     */
+    public function managesAcademicCourses(): bool
+    {
+        $unit = $this->unitKerja;
+        if (! $unit) {
+            return false;
+        }
+
+        return in_array($unit->tipe, ['fakultas', 'prodi'], true)
+            || $this->jabatans()->whereIn('kode', ['STR-DEKAN', 'STR-KAPRODI'])->exists();
+    }
+
+    /**
+     * Daftar ID unit kerja (fakultas/prodi) yang boleh dikelola mata kuliahnya oleh Kaprodi/Dekan ini.
+     *
+     * @return array<int>
+     */
+    public function managedAcademicUnitIds(): array
+    {
+        $unit = UnitKerja::with('childrenRecursive')->find($this->unit_kerja_id);
+        if (! $unit) {
+            return [];
+        }
+
+        $descendantIds = $unit->descendantIds();
+
+        return UnitKerja::whereIn('id', $descendantIds)
+            ->whereIn('tipe', ['fakultas', 'prodi'])
+            ->pluck('id')
+            ->all();
+    }
+
+    /**
+     * Daftar ID unit kerja asal mata kuliah yang boleh dipilih oleh dosen saat input SKS.
+     *
+     * @return array<int>
+     */
+    public function lecturingCourseUnitIds(): array
+    {
+        $unit = UnitKerja::with(['parent.parent', 'childrenRecursive'])->find($this->unit_kerja_id);
+        if (! $unit) {
+            return [];
+        }
+
+        $ids = [$unit->id];
+
+        // Sertakan unit prodi turunan jika dosen berada di level fakultas/rumpun (mis. Dekan atau SIEGA)
+        foreach ($unit->descendantIds() as $descId) {
+            $ids[] = $descId;
+        }
+
+        // Sertakan induk hingga level fakultas agar MK tingkat fakultas / rumpun juga tersedia
+        $cursor = $unit->parent;
+        while ($cursor && in_array($cursor->tipe, ['prodi', 'fakultas'], true)) {
+            $ids[] = $cursor->id;
+            if ($cursor->tipe === 'fakultas') {
+                break;
+            }
+            $cursor = $cursor->parent;
+        }
+
+        return array_values(array_unique($ids));
+    }
 }

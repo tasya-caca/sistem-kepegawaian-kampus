@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\Admin\UnitKerjaController;
 use App\Http\Controllers\Admin\UserAccountController;
 use App\Http\Controllers\Atasan\CutiApprovalController;
+use App\Http\Controllers\Atasan\MataKuliahController;
 use App\Http\Controllers\Atasan\SksVerifikasiController;
 use App\Http\Controllers\Atasan\TimController;
 use App\Http\Controllers\Auth\AuthController;
@@ -52,6 +53,10 @@ Route::middleware(['auth', 'active.user'])->group(function () {
         Route::post('/cuti/{cuti}/decide', [CutiApprovalController::class, 'decide'])->name('cuti.decide');
         Route::get('/sks', [SksVerifikasiController::class, 'index'])->name('sks.index');
         Route::post('/sks/{beban}/decide', [SksVerifikasiController::class, 'decide'])->name('sks.decide');
+        Route::get('/mata-kuliah', [MataKuliahController::class, 'index'])->name('mata-kuliah.index');
+        Route::post('/mata-kuliah', [MataKuliahController::class, 'store'])->name('mata-kuliah.store');
+        Route::put('/mata-kuliah/{mataKuliah}', [MataKuliahController::class, 'update'])->name('mata-kuliah.update');
+        Route::patch('/mata-kuliah/{mataKuliah}/toggle', [MataKuliahController::class, 'toggleStatus'])->name('mata-kuliah.toggle');
         Route::get('/tim', [TimController::class, 'index'])->name('tim.index');
         Route::get('/tim/export', [TimController::class, 'exportCsv'])->name('tim.export');
     });

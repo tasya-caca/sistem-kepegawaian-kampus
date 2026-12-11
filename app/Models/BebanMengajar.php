@@ -14,6 +14,7 @@ class BebanMengajar extends Model
 
     protected $fillable = [
         'pegawai_id',
+        'mata_kuliah_id',
         'tahun_akademik',
         'semester',
         'kode_mk',
@@ -28,6 +29,11 @@ class BebanMengajar extends Model
     public function pegawai(): BelongsTo
     {
         return $this->belongsTo(Pegawai::class, 'pegawai_id');
+    }
+
+    public function mataKuliah(): BelongsTo
+    {
+        return $this->belongsTo(MataKuliah::class, 'mata_kuliah_id');
     }
 
     public function verifikator(): BelongsTo

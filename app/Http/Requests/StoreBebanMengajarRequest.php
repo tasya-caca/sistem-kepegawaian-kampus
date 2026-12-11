@@ -15,11 +15,9 @@ class StoreBebanMengajarRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'mata_kuliah_id' => ['required', 'integer', 'exists:mata_kuliah,id'],
             'tahun_akademik' => ['required', 'string', 'max:20'],
             'semester' => ['required', Rule::in(['gasal', 'genap', 'pendek'])],
-            'kode_mk' => ['required', 'string', 'max:30'],
-            'nama_mk' => ['required', 'string', 'max:150'],
-            'sks' => ['required', 'integer', 'min:1', 'max:8'],
             'kelas' => ['required', 'string', 'max:20'],
         ];
     }
@@ -27,13 +25,10 @@ class StoreBebanMengajarRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'mata_kuliah_id.required' => 'Mata kuliah wajib dipilih dari daftar resmi prodi/fakultas.',
+            'mata_kuliah_id.exists' => 'Mata kuliah yang dipilih tidak ditemukan di master kurikulum.',
             'tahun_akademik.required' => 'Tahun akademik wajib diisi.',
             'semester.required' => 'Semester wajib dipilih.',
-            'kode_mk.required' => 'Kode mata kuliah wajib diisi.',
-            'nama_mk.required' => 'Nama mata kuliah wajib diisi.',
-            'sks.required' => 'Jumlah SKS wajib diisi.',
-            'sks.min' => 'Minimal 1 SKS.',
-            'sks.max' => 'Maksimal 8 SKS per mata kuliah.',
             'kelas.required' => 'Kelas wajib diisi.',
         ];
     }

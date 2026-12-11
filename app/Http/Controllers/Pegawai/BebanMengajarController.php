@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pegawai;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreBebanMengajarRequest;
 use App\Models\BebanMengajar;
+use App\Models\MataKuliah;
 use App\Models\Notifikasi;
 use App\Models\Pengaturan;
 use Illuminate\Http\RedirectResponse;
@@ -34,9 +35,16 @@ class BebanMengajarController extends Controller
         $totalSksDisetujui = $bebans->where('status_verifikasi', 'disetujui')->sum('sks');
         $totalSksMenunggu = $bebans->where('status_verifikasi', 'menunggu')->sum('sks');
 
+        $masterMataKuliah = MataKuliah::with('unitKerja')
+            ->whereIn('unit_kerja_id', $pegawai->lecturingCourseUnitIds())
+            ->where('is_aktif', true)
+            ->orderBy('kode_mk')
+            ->get();
+
         return view('pegawai.sks.index', compact(
             'pegawai',
             'bebans',
+            'masterMataKuliah',
             'tahunAkademik',
             'semester',
             'totalSksDisetujui',
@@ -48,7 +56,21 @@ class BebanMengajarController extends Controller
     {
         $pegawai = $request->user()->pegawai;
         $data = $request->validated();
-        $kodeMk = strtoupper(trim($data['kode_mk']));
+        $mk = MataKuliah::findOrFail((int) $data['mata_kuliah_id']);
+
+        if (! $mk->is_aktif) {
+            return back()->withInput()->withErrors([
+                'mata_kuliah_id' => "Mata kuliah {$mk->kode_mk} sedang dinonaktifkan dan tidak dapat diambil.",
+            ]);
+        }
+
+        if (! in_array($mk->unit_kerja_id, $pegawai->lecturingCourseUnitIds(), true)) {
+            return back()->withInput()->withErrors([
+                'mata_kuliah_id' => 'Anda hanya dapat memilih mata kuliah dari program studi atau fakultas Anda sendiri.',
+            ]);
+        }
+
+        $kodeMk = $mk->kode_mk;
         $kelas = strtoupper(trim($data['kelas']));
 
         $duplikat = BebanMengajar::where('pegawai_id', $pegawai->id)
@@ -67,11 +89,12 @@ class BebanMengajarController extends Controller
 
         $beban = BebanMengajar::create([
             'pegawai_id' => $pegawai->id,
+            'mata_kuliah_id' => $mk->id,
             'tahun_akademik' => $data['tahun_akademik'],
             'semester' => $data['semester'],
-            'kode_mk' => $kodeMk,
-            'nama_mk' => $data['nama_mk'],
-            'sks' => $data['sks'],
+            'kode_mk' => $mk->kode_mk,
+            'nama_mk' => $mk->nama_mk,
+            'sks' => $mk->sks,
             'kelas' => $kelas,
             'status_verifikasi' => 'menunggu',
         ]);

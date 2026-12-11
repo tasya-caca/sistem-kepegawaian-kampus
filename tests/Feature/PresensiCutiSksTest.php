@@ -6,10 +6,12 @@ use App\Models\BebanMengajar;
 use App\Models\JadwalShift;
 use App\Models\JenisCuti;
 use App\Models\KalenderLibur;
+use App\Models\MataKuliah;
 use App\Models\Pegawai;
 use App\Models\PengajuanCuti;
 use App\Models\Penggajian;
 use App\Models\Presensi;
+use App\Models\UnitKerja;
 use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\DatabaseSeeder;
@@ -88,6 +90,22 @@ class PresensiCutiSksTest extends TestCase
         $atasanUser = User::where('nip_nidn', '198405102012081001')->first();
         $jenisCuti = JenisCuti::where('kode', 'CT')->first();
 
+        // Tanggal yang sudah berlalu dibekukan di UI & ditolak validasi backend
+        $kemarin = now()->subDay()->format('Y-m-d');
+        $this->actingAs($dosenUser)
+            ->get(route('cuti.index'))
+            ->assertOk()
+            ->assertSee('min="' . now()->format('Y-m-d') . '"', false);
+
+        $this->actingAs($dosenUser)
+            ->post(route('cuti.store'), [
+                'jenis_cuti_id' => $jenisCuti->id,
+                'tanggal_mulai' => $kemarin,
+                'tanggal_selesai' => now()->format('Y-m-d'),
+                'alasan' => 'Mencoba memilih tanggal kemarin',
+            ])
+            ->assertSessionHasErrors('tanggal_mulai');
+
         // Pilih Senin-Selasa minggu depan agar pasti hari kerja
         $senin = now()->next(\Carbon\Carbon::MONDAY);
         $selasa = $senin->copy()->addDay();
@@ -135,14 +153,65 @@ class PresensiCutiSksTest extends TestCase
         // Tendik tidak boleh mengakses modul SKS
         $this->actingAs($tendikUser)->get(route('sks.index'))->assertForbidden();
 
-        // Dosen menginput SKS baru
-        $this->actingAs($dosenUser)
-            ->post(route('sks.store'), [
-                'tahun_akademik' => '2026/2027',
-                'semester' => 'gasal',
+        // Dosen biasa, Admin SDM, & Kepala TU non-akademik tidak boleh mengakses Master Mata Kuliah
+        $this->actingAs($dosenUser)->get(route('atasan.mata-kuliah.index'))->assertForbidden();
+        $adminSdm = User::where('nip_nidn', '198902142016032001')->firstOrFail();
+        $this->actingAs($adminSdm)->get(route('atasan.mata-kuliah.index'))->assertForbidden();
+        $kepalaTu = User::where('nip_nidn', '198811092014021032')->firstOrFail(); // FIKOM-TU
+        $this->actingAs($kepalaTu)->get(route('atasan.mata-kuliah.index'))->assertForbidden();
+
+        // Kaprodi SI menambahkan mata kuliah baru pada prodi FIKOM-SI (langsung aktif)
+        $fikomSiUnit = UnitKerja::where('kode', 'FIKOM-SI')->firstOrFail();
+        $this->actingAs($atasanUser)
+            ->post(route('atasan.mata-kuliah.store'), [
+                'unit_kerja_id' => $fikomSiUnit->id,
                 'kode_mk' => 'SI-999',
                 'nama_mk' => 'Arsitektur Enterprise Kampus',
                 'sks' => 3,
+                'semester_rekomendasi' => 'gasal',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $mkBaru = MataKuliah::where('kode_mk', 'SI-999')->firstOrFail();
+        $this->assertTrue($mkBaru->is_aktif);
+
+        // Kaprodi SI tidak boleh mengubah mata kuliah milik Psikologi (403)
+        $mkPsikologi = MataKuliah::where('kode_mk', 'PSI-201')->firstOrFail();
+        $this->actingAs($atasanUser)
+            ->patch(route('atasan.mata-kuliah.toggle', $mkPsikologi->id))
+            ->assertForbidden();
+
+        // Dekan FIKOM berhak mengelola mata kuliah lintas prodi di bawah fakultasnya (FIKOM-TI & FIKOM-SI)
+        $dekanFikom = User::where('nip_nidn', '197808182005011001')->firstOrFail();
+        $this->actingAs($dekanFikom)
+            ->put(route('atasan.mata-kuliah.update', $mkBaru->id), [
+                'unit_kerja_id' => $fikomSiUnit->id,
+                'kode_mk' => 'SI-999',
+                'nama_mk' => 'Arsitektur Enterprise Kampus Lanjut',
+                'sks' => 4,
+                'semester_rekomendasi' => 'gasal',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+        $this->assertSame(4, $mkBaru->fresh()->sks);
+
+        // Dosen tidak boleh memilih mata kuliah dari prodi/fakultas lain
+        $this->actingAs($dosenUser)
+            ->post(route('sks.store'), [
+                'mata_kuliah_id' => $mkPsikologi->id,
+                'tahun_akademik' => '2026/2027',
+                'semester' => 'gasal',
+                'kelas' => 'A',
+            ])
+            ->assertSessionHasErrors('mata_kuliah_id');
+
+        // Dosen memilih MK dari Master Mata Kuliah prodi sendiri (kode/nama/sks diambil otomatis dari master)
+        $this->actingAs($dosenUser)
+            ->post(route('sks.store'), [
+                'mata_kuliah_id' => $mkBaru->id,
+                'tahun_akademik' => '2026/2027',
+                'semester' => 'gasal',
                 'kelas' => 'A',
             ])
             ->assertRedirect()
@@ -150,6 +219,8 @@ class PresensiCutiSksTest extends TestCase
 
         $beban = BebanMengajar::where('kode_mk', 'SI-999')->first();
         $this->assertEquals('menunggu', $beban->status_verifikasi);
+        $this->assertSame($mkBaru->id, $beban->mata_kuliah_id);
+        $this->assertSame(4, $beban->sks);
 
         // Atasan memverifikasi SKS
         $this->actingAs($atasanUser)
@@ -161,14 +232,12 @@ class PresensiCutiSksTest extends TestCase
 
         $this->assertEquals('disetujui', $beban->fresh()->status_verifikasi);
 
-        // Input duplikat kode MK + kelas pada semester & TA yang sama ditolak dengan ramah
+        // Input duplikat MK + kelas pada semester & TA yang sama ditolak dengan ramah
         $this->actingAs($dosenUser)
             ->post(route('sks.store'), [
+                'mata_kuliah_id' => $mkBaru->id,
                 'tahun_akademik' => '2026/2027',
                 'semester' => 'gasal',
-                'kode_mk' => 'si-999',
-                'nama_mk' => 'Duplikat MK',
-                'sks' => 3,
                 'kelas' => 'a',
             ])
             ->assertSessionHas('error');
@@ -194,6 +263,22 @@ class PresensiCutiSksTest extends TestCase
             ->get(route('atasan.sks.index'))
             ->assertOk()
             ->assertDontSee('SI-KPD');
+
+        // Mata kuliah & total SKS tiap prodi/jabatan berbeda sesuai bidang masing-masing
+        $dosenPsikologi = User::where('nip_nidn', '198301252010052045')->firstOrFail();
+
+        $this->actingAs($dosenPsikologi)
+            ->get(route('sks.index'))
+            ->assertOk()
+            ->assertSee('PSI-')
+            ->assertDontSee('Manajemen Proyek Sistem Informasi');
+
+        $this->actingAs($dekanFikom)
+            ->get(route('sks.index'))
+            ->assertOk()
+            ->assertSee('FKM-401')
+            ->assertSee('6 SKS')
+            ->assertDontSee('Tata Kelola &amp; Audit TI');
     }
 
     public function test_command_presensi_alpa_harian_dan_proteksi_cuti_periode_terkunci(): void

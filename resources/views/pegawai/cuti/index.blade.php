@@ -28,17 +28,30 @@
                         @error('jenis_cuti_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
+                    @php($hariIni = now()->format('Y-m-d'))
+                    <div class="grid grid-cols-2 gap-3"
+                         x-data="{
+                             tanggalMulai: @js(old('tanggal_mulai', $hariIni)),
+                             tanggalSelesai: @js(old('tanggal_selesai', $hariIni))
+                         }">
                         <div>
                             <label class="block text-xs font-semibold mb-1">Tanggal Mulai *</label>
-                            <input type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai', date('Y-m-d')) }}" required
-                                   class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                            <input type="date" name="tanggal_mulai"
+                                   min="{{ $hariIni }}"
+                                   x-model="tanggalMulai"
+                                   @change="if (tanggalSelesai < tanggalMulai) tanggalSelesai = tanggalMulai"
+                                   required
+                                   class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#43125F] focus:outline-none">
                             @error('tanggal_mulai') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-semibold mb-1">Tanggal Selesai *</label>
-                            <input type="date" name="tanggal_selesai" value="{{ old('tanggal_selesai', date('Y-m-d')) }}" required
-                                   class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                            <input type="date" name="tanggal_selesai"
+                                   min="{{ $hariIni }}"
+                                   :min="tanggalMulai || '{{ $hariIni }}'"
+                                   x-model="tanggalSelesai"
+                                   required
+                                   class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#43125F] focus:outline-none">
                             @error('tanggal_selesai') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
                     </div>

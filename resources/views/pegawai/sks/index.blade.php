@@ -12,52 +12,69 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div class="lg:col-span-1">
-            <x-card title="Tambah Mata Kuliah Diampu">
-                <form action="{{ route('sks.store') }}" method="POST" class="space-y-3.5">
-                    @csrf
-                    <div class="grid grid-cols-2 gap-3">
+            <x-card title="Pilih Mata Kuliah Diampu"
+                    x-data="{
+                        selectedId: @js((string) old('mata_kuliah_id', '')),
+                        catalog: @js($masterMataKuliah->mapWithKeys(fn ($m) => [(string) $m->id => ['kode' => $m->kode_mk, 'nama' => $m->nama_mk, 'sks' => $m->sks, 'unit' => $m->unitKerja?->nama ?? '-']]))
+                    }">
+                @if($masterMataKuliah->isEmpty())
+                    <x-empty-state title="Daftar Mata Kuliah Kosong" description="Belum ada mata kuliah aktif yang didaftarkan oleh Kaprodi/Dekan pada prodi Anda." />
+                @else
+                    <form action="{{ route('sks.store') }}" method="POST" class="space-y-3.5">
+                        @csrf
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Semester *</label>
+                                <select name="semester" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#43125F] focus:outline-none">
+                                    <option value="gasal" @selected($semester === 'gasal')>Gasal</option>
+                                    <option value="genap" @selected($semester === 'genap')>Genap</option>
+                                    <option value="pendek" @selected($semester === 'pendek')>Pendek</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Tahun Akademik *</label>
+                                <input type="text" name="tahun_akademik" value="{{ old('tahun_akademik', $tahunAkademik !== 'semua' ? $tahunAkademik : '2026/2027') }}" required
+                                       class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#43125F] focus:outline-none">
+                            </div>
+                        </div>
+
                         <div>
-                            <label class="block text-xs font-semibold mb-1">Semester *</label>
-                            <select name="semester" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
-                                <option value="gasal" @selected($semester === 'gasal')>Gasal</option>
-                                <option value="genap" @selected($semester === 'genap')>Genap</option>
-                                <option value="pendek" @selected($semester === 'pendek')>Pendek</option>
+                            <label class="block text-xs font-semibold mb-1">Mata Kuliah (Kurikulum Prodi/Fakultas) *</label>
+                            <select name="mata_kuliah_id" x-model="selectedId" required
+                                    class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#43125F] focus:outline-none">
+                                <option value="">-- Pilih Mata Kuliah --</option>
+                                @foreach($masterMataKuliah as $mk)
+                                    <option value="{{ $mk->id }}">
+                                        {{ $mk->kode_mk }} — {{ $mk->nama_mk }} ({{ $mk->sks }} SKS)
+                                    </option>
+                                @endforeach
                             </select>
+                            @error('mata_kuliah_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
-                        <div>
-                            <label class="block text-xs font-semibold mb-1">Tahun Akademik *</label>
-                            <input type="text" name="tahun_akademik" value="{{ old('tahun_akademik', $tahunAkademik !== 'semua' ? $tahunAkademik : '2026/2027') }}" required
-                                   class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold mb-1">Kode Mata Kuliah *</label>
-                        <input type="text" name="kode_mk" value="{{ old('kode_mk') }}" required placeholder="Contoh: SI-204"
-                               class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
-                        @error('kode_mk') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold mb-1">Nama Mata Kuliah *</label>
-                        <input type="text" name="nama_mk" value="{{ old('nama_mk') }}" required placeholder="Contoh: Manajemen Proyek SI"
-                               class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
-                        @error('nama_mk') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold mb-1">Jumlah SKS *</label>
-                            <input type="number" name="sks" value="{{ old('sks', 3) }}" min="1" max="8" required
-                                   class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
-                        </div>
+
+                        <template x-if="selectedId && catalog[selectedId]">
+                            <div class="rounded-xl border border-[#E2CCF0] bg-[#FAF7FC] p-3 text-xs space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-mono font-bold text-[#43125F]" x-text="catalog[selectedId].kode"></span>
+                                    <span class="px-2 py-0.5 rounded-full bg-[#43125F] text-white font-bold" x-text="catalog[selectedId].sks + ' SKS'"></span>
+                                </div>
+                                <div class="font-semibold text-[#1F082E]" x-text="catalog[selectedId].nama"></div>
+                                <div class="text-[11px] text-gray-500" x-text="'Unit: ' + catalog[selectedId].unit"></div>
+                            </div>
+                        </template>
+
                         <div>
                             <label class="block text-xs font-semibold mb-1">Kelas *</label>
-                            <input type="text" name="kelas" value="{{ old('kelas', 'A') }}" required
-                                   class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                            <input type="text" name="kelas" value="{{ old('kelas', 'A') }}" required placeholder="Contoh: A, B, 01"
+                                   class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm uppercase focus:border-[#43125F] focus:outline-none">
+                            @error('kelas') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
-                    </div>
-                    <button type="submit" class="w-full rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold py-2.5 text-sm cursor-pointer">
-                        Simpan Beban Mengajar
-                    </button>
-                </form>
+
+                        <button type="submit" class="w-full rounded-xl bg-[#43125F] hover:bg-[#340D4B] text-white font-bold py-2.5 text-sm cursor-pointer">
+                            Ajukan Beban Mengajar
+                        </button>
+                    </form>
+                @endif
             </x-card>
         </div>
 
