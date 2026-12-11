@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
 use App\Models\BebanMengajar;
 use App\Models\JadwalShift;
 use App\Models\JenisCuti;
@@ -461,6 +462,126 @@ class PresensiCutiSksTest extends TestCase
                 ->assertOk()
                 ->assertSee('Pulang Cepat')
                 ->assertSee('Lembur');
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_riwayat_tanggal_soft_delete_dan_pengakhiran_sks_tengah_semester(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 11, 9, 0, 0));
+
+        try {
+            $dosenUser = User::where('nip_nidn', '199208152020122001')->firstOrFail();
+            $atasanUser = User::where('nip_nidn', '198405102012081001')->firstOrFail();
+            $mkExtra = MataKuliah::where('kode_mk', 'SI-408')->firstOrFail();
+
+            // 1. Dosen mengajukan MK dengan skema Paruh 1 (Pra-UTS), lalu membatalkan sebelum disetujui
+            $this->actingAs($dosenUser)
+                ->post(route('sks.store'), [
+                    'mata_kuliah_id' => $mkExtra->id,
+                    'tahun_akademik' => '2026/2027',
+                    'semester' => 'gasal',
+                    'kelas' => 'C',
+                    'skema_pengampuan' => 'paruh_1',
+                    'tanggal_mulai' => '2026-09-01',
+                ])
+                ->assertSessionHas('success');
+
+            $bebanAwal = BebanMengajar::where('pegawai_id', $dosenUser->pegawai->id)
+                ->where('kode_mk', 'SI-408')
+                ->where('kelas', 'C')
+                ->firstOrFail();
+
+            $this->actingAs($dosenUser)
+                ->delete(route('sks.destroy', $bebanAwal->id), [
+                    'alasan_hapus' => 'Salah memilih skema pengampuan kelas',
+                ])
+                ->assertSessionHas('success');
+
+            $this->assertSoftDeleted('beban_mengajar', ['id' => $bebanAwal->id]);
+            $this->assertSame('Salah memilih skema pengampuan kelas', BebanMengajar::withTrashed()->findOrFail($bebanAwal->id)->alasan_hapus);
+            $this->assertTrue(AuditLog::where('aksi', 'HAPUS_SKS')->where('model_id', $bebanAwal->id)->exists());
+
+            // Riwayat penghapusan muncul di halaman Dosen & tab Dihapus Dosen milik Kaprodi
+            $this->actingAs($dosenUser)
+                ->get(route('sks.index'))
+                ->assertOk()
+                ->assertSee('Riwayat Pembatalan / Penghapusan SKS')
+                ->assertSee('Salah memilih skema pengampuan kelas');
+
+            $this->actingAs($atasanUser)
+                ->get(route('atasan.sks.index', ['status' => 'dihapus']))
+                ->assertOk()
+                ->assertSee('Salah memilih skema pengampuan kelas');
+
+            // 2. Setelah soft-delete, Dosen dapat mengajukan ulang MK & kelas yang sama
+            $this->actingAs($dosenUser)
+                ->post(route('sks.store'), [
+                    'mata_kuliah_id' => $mkExtra->id,
+                    'tahun_akademik' => '2026/2027',
+                    'semester' => 'gasal',
+                    'kelas' => 'C',
+                    'skema_pengampuan' => 'team_teaching',
+                    'tanggal_mulai' => '2026-10-01',
+                ])
+                ->assertSessionHas('success');
+
+            $bebanBaru = BebanMengajar::where('pegawai_id', $dosenUser->pegawai->id)
+                ->where('kode_mk', 'SI-408')
+                ->where('kelas', 'C')
+                ->firstOrFail();
+
+            // 3. Kaprodi menyetujui -> diverifikasi_pada terisi & tidak bisa dihapus lagi oleh dosen
+            $this->actingAs($atasanUser)
+                ->post(route('atasan.sks.decide', $bebanBaru->id), ['status_verifikasi' => 'disetujui'])
+                ->assertSessionHas('success');
+
+            $this->assertNotNull($bebanBaru->fresh()->diverifikasi_pada);
+
+            $this->actingAs($dosenUser)
+                ->delete(route('sks.destroy', $bebanBaru->id))
+                ->assertSessionHas('error');
+            $this->assertNull($bebanBaru->fresh()->deleted_at);
+
+            // 4. Dosen tidak bisa menghentikan SKS sendiri (403); tanggal pada bulan payroll released ditolak; bulan terbuka berhasil
+            $this->actingAs($dosenUser)
+                ->post(route('atasan.sks.stop', $bebanBaru->id), [
+                    'tanggal_selesai' => '2026-12-11',
+                    'catatan_penghentian' => 'Mencoba akhiri sendiri',
+                ])
+                ->assertForbidden();
+
+            $this->actingAs($atasanUser)
+                ->post(route('atasan.sks.stop', $bebanBaru->id), [
+                    'tanggal_selesai' => '2026-11-15',
+                    'catatan_penghentian' => 'Mundur ke periode November yang sudah dirilis',
+                ])
+                ->assertSessionHas('error');
+
+            $this->actingAs($atasanUser)
+                ->post(route('atasan.sks.stop', $bebanBaru->id), [
+                    'tanggal_selesai' => '2026-12-11',
+                    'catatan_penghentian' => 'Pertukaran pengampu pasca-UTS dialihkan ke Dr. Bambang',
+                ])
+                ->assertSessionHas('success');
+
+            $bebanBaru->refresh();
+            $this->assertSame('2026-12-11', $bebanBaru->tanggal_selesai->format('Y-m-d'));
+            $this->assertSame($atasanUser->id, $bebanBaru->dihentikan_oleh);
+            $this->assertTrue(AuditLog::where('aksi', 'AKHIRI_SKS')->where('model_id', $bebanBaru->id)->exists());
+
+            // Riwayat tanggal tampil di halaman Dosen & tab Selesai / Dialihkan Atasan
+            $this->actingAs($dosenUser)
+                ->get(route('sks.index'))
+                ->assertOk()
+                ->assertSee('Selesai/Dialihkan: 11/12/2026')
+                ->assertSee('Pertukaran pengampu pasca-UTS dialihkan ke Dr. Bambang');
+
+            $this->actingAs($atasanUser)
+                ->get(route('atasan.sks.index', ['status' => 'selesai']))
+                ->assertOk()
+                ->assertSee('Pertukaran pengampu pasca-UTS dialihkan ke Dr. Bambang');
         } finally {
             Carbon::setTestNow();
         }

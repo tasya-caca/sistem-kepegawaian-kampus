@@ -8,6 +8,7 @@ use App\Models\BebanMengajar;
 use App\Models\MataKuliah;
 use App\Models\Notifikasi;
 use App\Models\Pengaturan;
+use App\Services\AuditLoggerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -22,18 +23,30 @@ class BebanMengajarController extends Controller
         $tahunAkademik = $request->query('tahun_akademik', Pengaturan::getValue('tahun_akademik_aktif', '2026/2027'));
         $semester = $request->query('semester', Pengaturan::getValue('semester_aktif', 'gasal'));
 
-        $query = BebanMengajar::with('verifikator')->where('pegawai_id', $pegawai->id);
+        $query = BebanMengajar::with(['verifikator', 'penghenti'])->where('pegawai_id', $pegawai->id);
+        $trashQuery = BebanMengajar::onlyTrashed()->where('pegawai_id', $pegawai->id);
 
         if ($tahunAkademik !== 'semua') {
             $query->where('tahun_akademik', $tahunAkademik);
+            $trashQuery->where('tahun_akademik', $tahunAkademik);
         }
         if ($semester !== 'semua') {
             $query->where('semester', $semester);
+            $trashQuery->where('semester', $semester);
         }
 
         $bebans = $query->orderByDesc('id')->get();
-        $totalSksDisetujui = $bebans->where('status_verifikasi', 'disetujui')->sum('sks');
+        $riwayatDihapus = $trashQuery->orderByDesc('deleted_at')->limit(15)->get();
+
+        $totalSksDisetujui = $bebans
+            ->where('status_verifikasi', 'disetujui')
+            ->filter(fn (BebanMengajar $b) => ! $b->tanggal_selesai || $b->tanggal_selesai->gte(today()))
+            ->sum('sks');
         $totalSksMenunggu = $bebans->where('status_verifikasi', 'menunggu')->sum('sks');
+        $totalSksSelesai = $bebans
+            ->where('status_verifikasi', 'disetujui')
+            ->filter(fn (BebanMengajar $b) => $b->tanggal_selesai && $b->tanggal_selesai->lt(today()))
+            ->sum('sks');
 
         $masterMataKuliah = MataKuliah::with('unitKerja')
             ->whereIn('unit_kerja_id', $pegawai->lecturingCourseUnitIds())
@@ -44,11 +57,13 @@ class BebanMengajarController extends Controller
         return view('pegawai.sks.index', compact(
             'pegawai',
             'bebans',
+            'riwayatDihapus',
             'masterMataKuliah',
             'tahunAkademik',
             'semester',
             'totalSksDisetujui',
-            'totalSksMenunggu'
+            'totalSksMenunggu',
+            'totalSksSelesai'
         ));
     }
 
@@ -96,8 +111,13 @@ class BebanMengajarController extends Controller
             'nama_mk' => $mk->nama_mk,
             'sks' => $mk->sks,
             'kelas' => $kelas,
+            'skema_pengampuan' => $data['skema_pengampuan'] ?? 'penuh',
+            'tanggal_mulai' => $data['tanggal_mulai'] ?? now()->toDateString(),
             'status_verifikasi' => 'menunggu',
+            'slot_aktif' => 1,
         ]);
+
+        AuditLoggerService::log('TAMBAH_SKS', BebanMengajar::class, $beban->id, null, $beban->toArray());
 
         if ($pegawai->atasan?->user_id) {
             Notifikasi::create([
@@ -118,11 +138,23 @@ class BebanMengajarController extends Controller
         abort_unless($pegawai && $beban->pegawai_id === $pegawai->id, 403);
 
         if ($beban->status_verifikasi === 'disetujui') {
-            return back()->with('error', 'Beban mengajar yang sudah disetujui tidak dapat dihapus.');
+            return back()->with('error', 'Beban mengajar yang sudah disetujui tidak dapat dihapus. Hubungi Kaprodi/Dekan jika ada pertukaran dosen di tengah semester.');
         }
 
+        $alasan = trim((string) $request->input('alasan_hapus', ''));
+        if ($alasan === '') {
+            $alasan = 'Dibatalkan oleh dosen sebelum disetujui';
+        }
+
+        $old = $beban->toArray();
+        $beban->update([
+            'slot_aktif' => null,
+            'alasan_hapus' => mb_substr($alasan, 0, 300),
+        ]);
         $beban->delete();
 
-        return back()->with('success', 'Data beban mengajar berhasil dihapus.');
+        AuditLoggerService::log('HAPUS_SKS', BebanMengajar::class, $beban->id, $old, $beban->fresh()->toArray());
+
+        return back()->with('success', "Data beban mengajar {$beban->kode_mk} Kelas {$beban->kelas} berhasil dibatalkan dan masuk riwayat penghapusan.");
     }
 }

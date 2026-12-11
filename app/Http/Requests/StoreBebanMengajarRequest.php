@@ -19,6 +19,8 @@ class StoreBebanMengajarRequest extends FormRequest
             'tahun_akademik' => ['required', 'string', 'max:20'],
             'semester' => ['required', Rule::in(['gasal', 'genap', 'pendek'])],
             'kelas' => ['required', 'string', 'max:20'],
+            'skema_pengampuan' => ['nullable', Rule::in(['penuh', 'paruh_1', 'paruh_2', 'team_teaching'])],
+            'tanggal_mulai' => ['nullable', 'date'],
         ];
     }
 
@@ -30,6 +32,8 @@ class StoreBebanMengajarRequest extends FormRequest
             'tahun_akademik.required' => 'Tahun akademik wajib diisi.',
             'semester.required' => 'Semester wajib dipilih.',
             'kelas.required' => 'Kelas wajib diisi.',
+            'skema_pengampuan.in' => 'Skema pengampuan tidak valid.',
+            'tanggal_mulai.date' => 'Format tanggal mulai mengajar tidak valid.',
         ];
     }
 }

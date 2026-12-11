@@ -193,6 +193,14 @@ class SalaryCalculatorService
                 ->where('semester', $periodeAkademik['semester'])
                 ->where('tahun_akademik', $periodeAkademik['tahun_akademik'])
                 ->where('status_verifikasi', 'disetujui')
+                ->where(function ($q) use ($akhirBulan) {
+                    $q->whereNull('tanggal_mulai')
+                        ->orWhere('tanggal_mulai', '<=', $akhirBulan);
+                })
+                ->where(function ($q) use ($awalBulan) {
+                    $q->whereNull('tanggal_selesai')
+                        ->orWhere('tanggal_selesai', '>=', $awalBulan);
+                })
                 ->sum('sks');
 
             $tarifSks = $this->toRupiahInt($honorSksKomp->nominal);

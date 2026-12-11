@@ -53,6 +53,7 @@ Route::middleware(['auth', 'active.user'])->group(function () {
         Route::post('/cuti/{cuti}/decide', [CutiApprovalController::class, 'decide'])->name('cuti.decide');
         Route::get('/sks', [SksVerifikasiController::class, 'index'])->name('sks.index');
         Route::post('/sks/{beban}/decide', [SksVerifikasiController::class, 'decide'])->name('sks.decide');
+        Route::post('/sks/{beban}/akhiri', [SksVerifikasiController::class, 'stop'])->name('sks.stop');
         Route::get('/mata-kuliah', [MataKuliahController::class, 'index'])->name('mata-kuliah.index');
         Route::post('/mata-kuliah', [MataKuliahController::class, 'store'])->name('mata-kuliah.store');
         Route::put('/mata-kuliah/{mataKuliah}', [MataKuliahController::class, 'update'])->name('mata-kuliah.update');

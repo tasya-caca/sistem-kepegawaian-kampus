@@ -469,6 +469,49 @@ class PayrollAndSalaryCalculatorTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_kalkulator_gaji_menghentikan_honor_sks_setelah_tanggal_selesai(): void
+    {
+        $dosen = Pegawai::where('nip', '199208152020122001')->firstOrFail();
+        BebanMengajar::where('pegawai_id', $dosen->id)->forceDelete();
+
+        // MK A berakhir 2026-11-30 (tetap dibayar di November, tidak dibayar di Desember)
+        BebanMengajar::create([
+            'pegawai_id' => $dosen->id,
+            'tahun_akademik' => '2026/2027',
+            'semester' => 'gasal',
+            'kode_mk' => 'SI-SWP1',
+            'nama_mk' => 'MK Paruh 1 Berakhir November',
+            'sks' => 3,
+            'kelas' => 'A',
+            'tanggal_mulai' => '2026-09-01',
+            'tanggal_selesai' => '2026-11-30',
+            'status_verifikasi' => 'disetujui',
+            'slot_aktif' => 1,
+        ]);
+
+        // MK B aktif terus sepanjang semester
+        BebanMengajar::create([
+            'pegawai_id' => $dosen->id,
+            'tahun_akademik' => '2026/2027',
+            'semester' => 'gasal',
+            'kode_mk' => 'SI-SWP2',
+            'nama_mk' => 'MK Penuh Semester',
+            'sks' => 2,
+            'kelas' => 'A',
+            'tanggal_mulai' => '2026-09-01',
+            'tanggal_selesai' => null,
+            'status_verifikasi' => 'disetujui',
+            'slot_aktif' => 1,
+        ]);
+
+        $calc = new SalaryCalculatorService();
+        $hasilNov = $calc->calculateForPegawai($dosen, 11, 2026);
+        $hasilDes = $calc->calculateForPegawai($dosen, 12, 2026);
+
+        $this->assertSame(5, $hasilNov['total_sks']);
+        $this->assertSame(2, $hasilDes['total_sks']);
+    }
+
     protected function expectExceptionMessageOrAssert(callable $fn): void
     {
         try {
